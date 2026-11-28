@@ -228,6 +228,8 @@ section.zu>.grid{display:none}.zu>.sech .chev{transform:rotate(-45deg);margin-bo
 .ct2{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.cst{color:var(--mu);font-size:13px}
 .mnu{position:relative}.mm{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:230px;background:var(--pn);border:1px solid var(--ln);border-radius:14px;box-shadow:var(--sh);padding:6px;display:grid;gap:2px}
 .mm[hidden]{display:none}.mm button{border:0;background:none;text-align:left;padding:12px 12px;border-radius:10px;display:flex;align-items:center;gap:10px}.mm button:hover,.mm button:focus-visible{background:var(--pn2)}.mm .dng{color:#ff8a78}
+#whi{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none;display:block}
+.pal button img,#wpv img{width:100%;height:100%;display:block;border-radius:inherit;pointer-events:none}#wpv{overflow:hidden}
 </style></head>
 <body>
 <header>
@@ -416,11 +418,11 @@ function deckStats(all,zu){ // Manakurve, Kartentypen und Manabasis der Decklist
  const types=tl.map(([l,v])=>`<div class="srw"><span>${esc(l)}</span>${bar(v.n,tm,'#f0bf4a')}<b>${v.n}</b></div>`).join('');
  const P={},S={};L.forEach(c=>{const p=pips(c.mc);for(const k in p)P[k]=(P[k]||0)+p[k]*c.q;for(const k of prod(c))S[k]=(S[k]||0)+c.q});
  const pt=Object.values(P).reduce((a,b)=>a+b,0),sm=Math.max(1,...MC.map(k=>S[k]||0)),used=MC.filter(k=>P[k]); // nur Farben, die das Deck tatsächlich braucht
- const mana=used.length?used.map(k=>`<div class="mrw"><span class="mi">${mi(k)}</span><div class="mcol"><div class="srw"><span>Bedarf</span>${bar(P[k]||0,pt,MCF[k])}<b>${P[k]||0}${pt?` (${Math.round((P[k]||0)/pt*100)} %)`:''}</b></div><div class="srw"><span>Erzeugung</span>${bar(S[k]||0,sm,MCF[k])}<b>${S[k]||0}</b></div></div></div>`).join(''):'<p class="hint">Noch keine farbigen Karten.</p>';
+ const mana=used.length?used.map(k=>`<div class="mrw"><span class="mi">${mi(k)}</span><div class="mcol"><div class="srw"><span>Bedarf</span>${bar(P[k]||0,pt,MCF[k])}<b>${P[k]||0}${pt?` (${Math.round((P[k]||0)/pt*100)} %)`:''}</b></div><div class="srw"><span>Quelle</span>${bar(S[k]||0,sm,MCF[k])}<b>${S[k]||0}</b></div></div></div>`).join(''):'<p class="hint">Noch keine farbigen Karten.</p>';
  return`<section class="dst${zu?' zu':''}"><h2 class="sech" data-sec="Analyse" role="button" tabindex="0" aria-expanded="${!zu}"><i class="chev"></i>Analyse<small>${tot} Karten, ${lands} Länder, Ø Manawert ${avg.toFixed(2).replace('.',',')}</small></h2>${zu?'':`<div class="dgrid">
 <div class="dbox"><h4>Manakurve</h4>${curve}<p class="hint">Ohne Länder, nach Manawert</p></div>
 <div class="dbox"><h4>Kartentypen</h4>${types}</div>
-<div class="dbox"><h4>Manabasis</h4>${mana}<p class="hint">Bedarf: Farbsymbole in den Manakosten. Erzeugung: Karten, die diese Farbe als Mana liefern (Länder, Artefakte …).</p></div></div>`}</section>`}
+<div class="dbox"><h4>Manabasis</h4>${mana}<p class="hint">Bedarf: Farbsymbole in den Manakosten. Quelle: Karten, die diese Farbe als Mana liefern (Länder, Artefakte …).</p></div></div>`}</section>`}
 function render(){
  stats();
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
@@ -938,11 +940,11 @@ Manakurve|Mana curve|Courbe de mana|Curva de maná
 Kartentypen|Card types|Types de cartes|Tipos de carta
 Manabasis|Mana base|Base de mana|Base de maná
 Bedarf|Demand|Besoin|Demanda
-Erzeugung|Production|Production|Producción
+Quelle|Sources|Sources|Fuentes
 Ohne Länder, nach Manawert|Without lands, by mana value|Sans terrains, par valeur de mana|Sin tierras, por valor de maná
 Ø Manawert|Avg. mana value|Valeur de mana moy.|Valor de maná medio
 Noch keine farbigen Karten.|No colored cards yet.|Pas encore de cartes colorées.|Aún no hay cartas de color.
-Bedarf: Farbsymbole in den Manakosten. Erzeugung: Karten, die diese Farbe als Mana liefern (Länder, Artefakte …).|Demand: colored symbols in mana costs. Production: cards that make this color of mana (lands, artifacts …).|Besoin : symboles colorés dans les coûts. Production : cartes produisant ce mana (terrains, artefacts …).|Demanda: símbolos de color en los costes. Producción: cartas que generan este maná (tierras, artefactos …).
+Bedarf: Farbsymbole in den Manakosten. Quelle: Karten, die diese Farbe als Mana liefern (Länder, Artefakte …).|Demand: colored symbols in mana costs. Sources: cards that make this color of mana (lands, artifacts …).|Besoin : symboles colorés dans les coûts. Sources : cartes produisant ce mana (terrains, artefacts …).|Demanda: símbolos de color en los costes. Fuentes: cartas que generan este maná (tierras, artefactos …).
 Profilname (nur bei Registrierung)|Profile name (sign-up only)|Nom de profil (inscription seulement)|Nombre de perfil (solo registro)
 Profilname|Profile name|Nom de profil|Nombre de perfil
 Prüfe Profilnamen …|Checking profile name …|Vérification du nom …|Comprobando nombre …
@@ -1251,10 +1253,17 @@ function hex2hsv(h){const n=parseInt((h||'#e3b341').slice(1),16),r=(n>>16)/255,g
 const HA=[[0,0],[45,30],[95,55],[130,65],[175,120],[220,185],[265,230],[315,290],[360,360]]; // mehr Platz im Rad für Orange und Gelb
 const lerp=(x,i,o)=>{for(let k=1;k<HA.length;k++)if(x<=HA[k][i]){const[a,b]=[HA[k-1],HA[k]];return a[o]+(x-a[i])/((b[i]-a[i])||1)*(b[o]-a[o])}return x};
 const a2h=a=>lerp(a,0,1),h2a=h=>lerp(h,1,0);
-$('#whl').style.background='radial-gradient(circle closest-side,#fff,rgba(255,255,255,0)),conic-gradient('+Array.from({length:37},(_,i)=>`hsl(${a2h(i*10).toFixed(1)} 100% 50%) ${i*10}deg`).join(',')+')';
+function wheelImg(){ // Farbkreis als Bild: volle Leuchtkraft, der Dunkelmodus des Browsers dunkelt Bilder nicht ab
+ const N=420,R=N/2,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),d=g.createImageData(N,N),p=d.data;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const dx=x-R+.5,dy=y-R+.5,r=Math.hypot(dx,dy)/R,i=(y*N+x)*4;if(r>1)continue;
+  const h=a2h((Math.atan2(dx,-dy)*180/Math.PI+360)%360)/60,s=r,f=n=>{const k=(n+h)%6;return 255*(1-s*Math.max(0,Math.min(k,4-k,1)))};
+  p[i]=f(5);p[i+1]=f(3);p[i+2]=f(1);p[i+3]=r>.985?255*(1-r)/.015:255}
+ g.putImageData(d,0,0);return c.toDataURL('image/png')}
+try{const im=document.createElement('img');im.id='whi';im.alt='';im.src=wheelImg();$('#whl').prepend(im);$('#whl').style.background='none'}
+catch(e){$('#whl').style.background='radial-gradient(circle closest-side,#fff,rgba(255,255,255,0)),conic-gradient('+Array.from({length:37},(_,i)=>`hsl(${a2h(i*10).toFixed(1)} 100% 50%) ${i*10}deg`).join(',')+')'}
 function cwDraw(){const R=$('#whl').offsetWidth/2,a=h2a(cwH)*Math.PI/180,c=hsv2hex(cwH,cwS,cwV);
  $('#wm').style.left=(R+Math.sin(a)*cwS*R)+'px';$('#wm').style.top=(R-Math.cos(a)*cwS*R)+'px';$('#wm').style.background=c;
- $('#wv').style.opacity=1-cwV;$('#wpv').style.background=c;$('#wb').value=Math.round(cwV*100);
+ $('#wv').style.opacity=1-cwV;$('#wpv').style.background=c;$('#wpv').innerHTML=`<img alt="" src="${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' fill='${c}'/></svg>`)}">`;$('#wb').value=Math.round(cwV*100);
  $('#wb').style.background=`linear-gradient(to right,#000,${hsv2hex(cwH,cwS,1)})`;if(document.activeElement!==$('#whx'))$('#whx').value=c;
  document.querySelectorAll('#wsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c))}
 function cwPick(e){const b=$('#whl').getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;
@@ -1265,7 +1274,7 @@ $('#whl').onpointermove=e=>{if(cwDrag)cwPick(e)};
 $('#whl').onpointerup=$('#whl').onpointercancel=()=>{cwDrag=false};
 $('#wb').oninput=e=>{cwV=e.target.value/100;cwDraw()};
 {const H=[0,20,35,45,52,60,95,140,185,215,260,310],row=(sat,val)=>H.map(h=>hsv2hex(h,sat,val)),G=['#ffffff','#e6e6e6','#c8c8c8','#a6a6a6','#858585','#666666','#4d4d4d','#383838','#262626','#171717','#0d0d0d','#000000'];
- $('#wsw').innerHTML=[...row(.35,1),...row(.8,.95),...row(.9,.6),...G].map(c=>`<button style="background:${c}" data-c="${c}" aria-label="${c}" aria-pressed="false"></button>`).join('')} // helle, kräftige und dunkle Töne aller Farben plus Grautöne
+ $('#wsw').innerHTML=[...row(.35,1),...row(.8,.95),...row(.9,.6),...G].map(c=>`<button style="background:${c}" data-c="${c}" aria-label="${c}" aria-pressed="false"><img alt="" src="${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' fill='${c}'/></svg>`)}"></button>`).join('')} // helle, kräftige und dunkle Töne aller Farben plus Grautöne
 $('#whx').oninput=e=>{let v=e.target.value.trim();if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v)){hex2hsv(v.toLowerCase());cwDraw()}};
 $('#wsw').onclick=e=>{const b=e.target.closest('button');if(b){hex2hsv(b.dataset.c);cwDraw()}};
 $('#wok').onclick=()=>{$('#cwd').close();cwCb&&cwCb(hsv2hex(cwH,cwS,cwV))};
