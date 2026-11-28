@@ -212,8 +212,8 @@ section.zu>.grid{display:none}.zu>.sech .chev{transform:rotate(-45deg);margin-bo
 .dbox{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:14px 16px}.dbox h4{margin:0 0 10px;font:600 14px "Segoe UI",system-ui,sans-serif}
 .cvs{width:100%;height:auto;display:block}.cvn{fill:var(--tx);font:600 12px "Segoe UI",sans-serif}.cvl{fill:var(--mu);font:12px "Segoe UI",sans-serif}
 .srw{display:grid;grid-template-columns:96px 1fr auto;gap:8px;align-items:center;font-size:13px;margin:5px 0}.srw>span:first-child{color:var(--mu)}.srw b{font-weight:600;min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
-.br{height:10px;background:var(--bg);border-radius:6px;overflow:hidden}.br i{display:block;height:100%;border-radius:6px}
-.mrw{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ln)}.mrw:last-of-type{border-bottom:0}.mi .ms{width:24px;height:24px;margin:0}.mcol{flex:1;min-width:0}.mcol .srw{grid-template-columns:62px 1fr auto;margin:2px 0}
+.br{height:10px;background:#0a1918;border-radius:6px;overflow:hidden;box-shadow:inset 0 0 0 1px #2b544e}.br img{display:block;height:100%;border-radius:6px}
+.mrw{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ln)}.mrw:last-of-type{border-bottom:0}.mi .ms{width:24px;height:24px;margin:0}.mcol{flex:1;min-width:0}.mcol .srw{grid-template-columns:80px 1fr auto;margin:2px 0}
 @media(prefers-reduced-motion:reduce){.chev{transition:none}}
 </style></head>
 <body>
@@ -378,30 +378,31 @@ function renderLists(){
  bindHead();
 }
 let CZ={};try{CZ=JSON.parse(localStorage.getItem('mtg-cz')||'{}')}catch(e){}
-const MC=['W','U','B','R','G','C'],MCN={W:'Weiß',U:'Blau',B:'Schwarz',R:'Rot',G:'Grün',C:'Farblos'},MCF={W:'#e9dfb4',U:'#4a9ad8',B:'#8c7f8a',R:'#e0573f',G:'#3fa266',C:'#b8bcc0'};
+const MC=['W','U','B','R','G','C'],MCN={W:'Weiß',U:'Blau',B:'Schwarz',R:'Rot',G:'Grün',C:'Farblos'},MCF={W:'#f4e7a1',U:'#5fb4ff',B:'#b694d6',R:'#ff6b4f',G:'#52d685',C:'#cfd4d8'};
+const svgSrc=v=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v); // als Bild, damit der Dunkelmodus des Browsers die Farben nicht abdunkelt
 function prod(c){ // welche Farben eine Karte erzeugt (Scryfall-Daten, sonst aus Typ und Text geschätzt)
  if(c.mp&&c.mp.length)return c.mp.filter(x=>MC.includes(x));
  const r=new Set(),t=c.t||'';[['Plains','W'],['Island','U'],['Swamp','B'],['Mountain','R'],['Forest','G']].forEach(([a,b])=>{if(t.includes(a))r.add(b)});
  if(/\bLand\b/.test(t)){if(/any color|beliebigen Farbe|einer Farbe deiner Wahl/i.test(c.o))MC.slice(0,5).forEach(x=>r.add(x));(c.o.match(/\{[WUBRGC]\}/g)||[]).forEach(x=>r.add(x[1]))}
  return[...r]}
 function pips(mc){const r={};for(const m of (mc||'').match(/\{[^}]+\}/g)||[])for(const x of m.slice(1,-1).split('/'))if(MC.includes(x))r[x]=(r[x]||0)+1;return r}
-const bar=(v,m,col)=>`<span class="br"><i style="width:${m?Math.round(v/m*100):0}%;background:${col}"></i></span>`;
+const bar=(v,m,col)=>`<span class="br"><img alt="" style="width:${m?Math.round(v/m*100):0}%" src="${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'><rect width='10' height='10' fill='${col}'/></svg>`)}"></span>`;
 function deckStats(all,zu){ // Manakurve, Kartentypen und Manabasis der Decklist
  const L=all.filter(c=>c.b!=='side'&&c.b!=='maybe'),isL=c=>/\bLand\b/.test(c.t),nl=L.filter(c=>!isL(c)),tot=L.reduce((a,c)=>a+c.q,0);
  if(!tot)return'';
  const cv=Array(8).fill(0);nl.forEach(c=>cv[Math.min(7,Math.floor(c.cmc||0))]+=c.q);const cm=Math.max(1,...cv);
  const nq=nl.reduce((a,c)=>a+c.q,0),avg=nq?nl.reduce((a,c)=>a+(c.cmc||0)*c.q,0)/nq:0,lands=L.filter(isL).reduce((a,c)=>a+c.q,0);
  const W=300,H=110,bw=W/8;
- const curve=`<svg viewBox="0 0 ${W} ${H+34}" class="cvs" role="img" aria-label="Manakurve">${cv.map((v,i)=>{const h=v/cm*H;return`<rect x="${i*bw+5}" y="${H-h+16}" width="${bw-10}" height="${h}" rx="4" fill="var(--ac)"/><text x="${i*bw+bw/2}" y="${H-h+11}" text-anchor="middle" class="cvn">${v||''}</text><text x="${i*bw+bw/2}" y="${H+31}" text-anchor="middle" class="cvl">${i===7?'7+':i}</text>`}).join('')}</svg>`;
+ const curve=`<img class="cvs" alt="Manakurve: ${cv.map((v,i)=>(i===7?'7+':i)+': '+v).join(', ')}" src="${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H+34}' font-family='Segoe UI,Roboto,Arial,sans-serif'>${cv.map((v,i)=>{const h=v/cm*H;return`<rect x='${i*bw+5}' y='${H-h+16}' width='${bw-10}' height='${h}' rx='4' fill='#f0bf4a'/><text x='${i*bw+bw/2}' y='${H-h+11}' text-anchor='middle' font-size='12' font-weight='600' fill='#eef3ec'>${v||''}</text><text x='${i*bw+bw/2}' y='${H+31}' text-anchor='middle' font-size='12' fill='#a9c4bc'>${i===7?'7+':i}</text>`}).join('')}</svg>`)}">`;
  const ty=new Map();L.forEach(c=>{const[o,l]=DG({...c,b:''});ty.set(l,{o,n:(ty.get(l)||{n:0}).n+c.q})});const tl=[...ty.entries()].sort((a,b)=>a[1].o-b[1].o),tm=Math.max(1,...tl.map(x=>x[1].n));
- const types=tl.map(([l,v])=>`<div class="srw"><span>${esc(l)}</span>${bar(v.n,tm,'var(--ac)')}<b>${v.n}</b></div>`).join('');
+ const types=tl.map(([l,v])=>`<div class="srw"><span>${esc(l)}</span>${bar(v.n,tm,'#f0bf4a')}<b>${v.n}</b></div>`).join('');
  const P={},S={};L.forEach(c=>{const p=pips(c.mc);for(const k in p)P[k]=(P[k]||0)+p[k]*c.q;for(const k of prod(c))S[k]=(S[k]||0)+c.q});
- const pt=Object.values(P).reduce((a,b)=>a+b,0),sm=Math.max(1,...MC.map(k=>S[k]||0)),used=MC.filter(k=>P[k]||S[k]);
- const mana=used.length?used.map(k=>`<div class="mrw"><span class="mi">${mi(k)}</span><div class="mcol"><div class="srw"><span>Symbole</span>${bar(P[k]||0,pt,MCF[k])}<b>${P[k]||0}${pt?` (${Math.round((P[k]||0)/pt*100)} %)`:''}</b></div><div class="srw"><span>Quellen</span>${bar(S[k]||0,sm,MCF[k])}<b>${S[k]||0}</b></div></div></div>`).join(''):'<p class="hint">Noch keine farbigen Karten.</p>';
+ const pt=Object.values(P).reduce((a,b)=>a+b,0),sm=Math.max(1,...MC.map(k=>S[k]||0)),used=MC.filter(k=>P[k]); // nur Farben, die das Deck tatsächlich braucht
+ const mana=used.length?used.map(k=>`<div class="mrw"><span class="mi">${mi(k)}</span><div class="mcol"><div class="srw"><span>Bedarf</span>${bar(P[k]||0,pt,MCF[k])}<b>${P[k]||0}${pt?` (${Math.round((P[k]||0)/pt*100)} %)`:''}</b></div><div class="srw"><span>Erzeugung</span>${bar(S[k]||0,sm,MCF[k])}<b>${S[k]||0}</b></div></div></div>`).join(''):'<p class="hint">Noch keine farbigen Karten.</p>';
  return`<section class="dst${zu?' zu':''}"><h2 class="sech" data-sec="Analyse" role="button" tabindex="0" aria-expanded="${!zu}"><i class="chev"></i>Analyse<small>${tot} Karten, ${lands} Länder, Ø Manawert ${avg.toFixed(2).replace('.',',')}</small></h2>${zu?'':`<div class="dgrid">
 <div class="dbox"><h4>Manakurve</h4>${curve}<p class="hint">Ohne Länder, nach Manawert</p></div>
 <div class="dbox"><h4>Kartentypen</h4>${types}</div>
-<div class="dbox"><h4>Manabasis</h4>${mana}<p class="hint">Symbole: Manasymbole in den Kosten. Quellen: Karten, die diese Farbe erzeugen.</p></div></div>`}</section>`}
+<div class="dbox"><h4>Manabasis</h4>${mana}<p class="hint">Bedarf: Farbsymbole in den Manakosten. Erzeugung: Karten, die diese Farbe als Mana liefern (Länder, Artefakte …).</p></div></div>`}</section>`}
 function render(){
  stats();
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
@@ -910,12 +911,12 @@ Analyse|Analysis|Analyse|Análisis
 Manakurve|Mana curve|Courbe de mana|Curva de maná
 Kartentypen|Card types|Types de cartes|Tipos de carta
 Manabasis|Mana base|Base de mana|Base de maná
-Symbole|Symbols|Symboles|Símbolos
-Quellen|Sources|Sources|Fuentes
+Bedarf|Demand|Besoin|Demanda
+Erzeugung|Production|Production|Producción
 Ohne Länder, nach Manawert|Without lands, by mana value|Sans terrains, par valeur de mana|Sin tierras, por valor de maná
 Ø Manawert|Avg. mana value|Valeur de mana moy.|Valor de maná medio
 Noch keine farbigen Karten.|No colored cards yet.|Pas encore de cartes colorées.|Aún no hay cartas de color.
-Symbole: Manasymbole in den Kosten. Quellen: Karten, die diese Farbe erzeugen.|Symbols: mana symbols in costs. Sources: cards that produce this color.|Symboles : symboles de mana dans les coûts. Sources : cartes produisant cette couleur.|Símbolos: símbolos de maná en los costes. Fuentes: cartas que producen este color.
+Bedarf: Farbsymbole in den Manakosten. Erzeugung: Karten, die diese Farbe als Mana liefern (Länder, Artefakte …).|Demand: colored symbols in mana costs. Production: cards that make this color of mana (lands, artifacts …).|Besoin : symboles colorés dans les coûts. Production : cartes produisant ce mana (terrains, artefacts …).|Demanda: símbolos de color en los costes. Producción: cartas que generan este maná (tierras, artefactos …).
 Profilname (nur bei Registrierung)|Profile name (sign-up only)|Nom de profil (inscription seulement)|Nombre de perfil (solo registro)
 Profilname|Profile name|Nom de profil|Nombre de perfil
 Prüfe Profilnamen …|Checking profile name …|Vérification du nom …|Comprobando nombre …
