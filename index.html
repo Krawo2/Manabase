@@ -205,6 +205,16 @@ dialog::backdrop{background:rgba(5,15,14,.55);-webkit-backdrop-filter:blur(3px);
 .pnm:hover{border-color:var(--ln)}.pnm:focus{background:var(--bg);border-color:var(--ac);outline:0}.pnm::placeholder{color:var(--mu);font-weight:400}.pnm:disabled{opacity:.7}
 #pem{color:var(--mu);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}#pem[hidden]{display:none}
 .sfoot{display:flex;justify-content:flex-end;margin-top:24px}#aout[hidden],#acc[hidden],#acch[hidden]{display:none}
+.sech{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px}.sech:hover{color:var(--ac)}
+.chev{width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 4px -2px 2px;transition:transform .15s;flex:none}
+section.zu>.grid{display:none}.zu>.sech .chev{transform:rotate(-45deg);margin-bottom:0}.zu{margin-bottom:6px}.tsec.zu{margin-bottom:8px}.tsec h3.sech{display:flex}
+.dst{margin-top:18px}.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.dbox{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:14px 16px}.dbox h4{margin:0 0 10px;font:600 14px "Segoe UI",system-ui,sans-serif}
+.cvs{width:100%;height:auto;display:block}.cvn{fill:var(--tx);font:600 12px "Segoe UI",sans-serif}.cvl{fill:var(--mu);font:12px "Segoe UI",sans-serif}
+.srw{display:grid;grid-template-columns:96px 1fr auto;gap:8px;align-items:center;font-size:13px;margin:5px 0}.srw>span:first-child{color:var(--mu)}.srw b{font-weight:600;min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+.br{height:10px;background:var(--bg);border-radius:6px;overflow:hidden}.br i{display:block;height:100%;border-radius:6px}
+.mrw{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ln)}.mrw:last-of-type{border-bottom:0}.mi .ms{width:24px;height:24px;margin:0}.mcol{flex:1;min-width:0}.mcol .srw{grid-template-columns:62px 1fr auto;margin:2px 0}
+@media(prefers-reduced-motion:reduce){.chev{transition:none}}
 </style></head>
 <body>
 <header>
@@ -340,7 +350,7 @@ const small=u=>u.replace('/normal/','/small/'),big=u=>u.replace('/normal/','/lar
 function slim(c){
  const f=(c.card_faces||[])[0]||{},im=c.image_uris||f.image_uris||{},b=(c.card_faces||[])[1];
  return{id:c.id,n:c.name,d:c.printed_name||f.printed_name||'',mc:c.mana_cost||f.mana_cost||'',cmc:c.cmc||0,co:c.colors||f.colors||[],t:c.type_line,r:c.rarity,s:c.set,sn:c.set_name,cn:c.collector_number,
- i:im.normal||'',i2:!c.image_uris&&b&&b.image_uris?b.image_uris.normal:'',p:parseFloat((c.prices||{}).eur)||0,pf:parseFloat((c.prices||{}).eur_foil)||0,pu:parseFloat((c.prices||{}).usd)||0,puf:parseFloat((c.prices||{}).usd_foil)||0,pue:parseFloat((c.prices||{}).usd_etched)||0,pe:parseFloat((c.prices||{}).eur_etched)||0,fin:c.finishes||[],lg:c.lang||'',pm:c.promo_types||[],oi:c.oracle_id||'',o:c.printed_text||f.printed_text||c.oracle_text||f.oracle_text||''};
+ i:im.normal||'',i2:!c.image_uris&&b&&b.image_uris?b.image_uris.normal:'',p:parseFloat((c.prices||{}).eur)||0,pf:parseFloat((c.prices||{}).eur_foil)||0,pu:parseFloat((c.prices||{}).usd)||0,puf:parseFloat((c.prices||{}).usd_foil)||0,pue:parseFloat((c.prices||{}).usd_etched)||0,pe:parseFloat((c.prices||{}).eur_etched)||0,fin:c.finishes||[],lg:c.lang||'',mp:c.produced_mana||[],pm:c.promo_types||[],oi:c.oracle_id||'',o:c.printed_text||f.printed_text||c.oracle_text||f.oracle_text||''};
 }
 
 function stats(){
@@ -367,6 +377,31 @@ function renderLists(){
  if($('#mkd'))$('#mkd').onclick=()=>openImp('new');
  bindHead();
 }
+let CZ={};try{CZ=JSON.parse(localStorage.getItem('mtg-cz')||'{}')}catch(e){}
+const MC=['W','U','B','R','G','C'],MCN={W:'Weiß',U:'Blau',B:'Schwarz',R:'Rot',G:'Grün',C:'Farblos'},MCF={W:'#e9dfb4',U:'#4a9ad8',B:'#8c7f8a',R:'#e0573f',G:'#3fa266',C:'#b8bcc0'};
+function prod(c){ // welche Farben eine Karte erzeugt (Scryfall-Daten, sonst aus Typ und Text geschätzt)
+ if(c.mp&&c.mp.length)return c.mp.filter(x=>MC.includes(x));
+ const r=new Set(),t=c.t||'';[['Plains','W'],['Island','U'],['Swamp','B'],['Mountain','R'],['Forest','G']].forEach(([a,b])=>{if(t.includes(a))r.add(b)});
+ if(/\bLand\b/.test(t)){if(/any color|beliebigen Farbe|einer Farbe deiner Wahl/i.test(c.o))MC.slice(0,5).forEach(x=>r.add(x));(c.o.match(/\{[WUBRGC]\}/g)||[]).forEach(x=>r.add(x[1]))}
+ return[...r]}
+function pips(mc){const r={};for(const m of (mc||'').match(/\{[^}]+\}/g)||[])for(const x of m.slice(1,-1).split('/'))if(MC.includes(x))r[x]=(r[x]||0)+1;return r}
+const bar=(v,m,col)=>`<span class="br"><i style="width:${m?Math.round(v/m*100):0}%;background:${col}"></i></span>`;
+function deckStats(all,zu){ // Manakurve, Kartentypen und Manabasis der Decklist
+ const L=all.filter(c=>c.b!=='side'&&c.b!=='maybe'),isL=c=>/\bLand\b/.test(c.t),nl=L.filter(c=>!isL(c)),tot=L.reduce((a,c)=>a+c.q,0);
+ if(!tot)return'';
+ const cv=Array(8).fill(0);nl.forEach(c=>cv[Math.min(7,Math.floor(c.cmc||0))]+=c.q);const cm=Math.max(1,...cv);
+ const nq=nl.reduce((a,c)=>a+c.q,0),avg=nq?nl.reduce((a,c)=>a+(c.cmc||0)*c.q,0)/nq:0,lands=L.filter(isL).reduce((a,c)=>a+c.q,0);
+ const W=300,H=110,bw=W/8;
+ const curve=`<svg viewBox="0 0 ${W} ${H+34}" class="cvs" role="img" aria-label="Manakurve">${cv.map((v,i)=>{const h=v/cm*H;return`<rect x="${i*bw+5}" y="${H-h+16}" width="${bw-10}" height="${h}" rx="4" fill="var(--ac)"/><text x="${i*bw+bw/2}" y="${H-h+11}" text-anchor="middle" class="cvn">${v||''}</text><text x="${i*bw+bw/2}" y="${H+31}" text-anchor="middle" class="cvl">${i===7?'7+':i}</text>`}).join('')}</svg>`;
+ const ty=new Map();L.forEach(c=>{const[o,l]=DG({...c,b:''});ty.set(l,{o,n:(ty.get(l)||{n:0}).n+c.q})});const tl=[...ty.entries()].sort((a,b)=>a[1].o-b[1].o),tm=Math.max(1,...tl.map(x=>x[1].n));
+ const types=tl.map(([l,v])=>`<div class="srw"><span>${esc(l)}</span>${bar(v.n,tm,'var(--ac)')}<b>${v.n}</b></div>`).join('');
+ const P={},S={};L.forEach(c=>{const p=pips(c.mc);for(const k in p)P[k]=(P[k]||0)+p[k]*c.q;for(const k of prod(c))S[k]=(S[k]||0)+c.q});
+ const pt=Object.values(P).reduce((a,b)=>a+b,0),sm=Math.max(1,...MC.map(k=>S[k]||0)),used=MC.filter(k=>P[k]||S[k]);
+ const mana=used.length?used.map(k=>`<div class="mrw"><span class="mi">${mi(k)}</span><div class="mcol"><div class="srw"><span>Symbole</span>${bar(P[k]||0,pt,MCF[k])}<b>${P[k]||0}${pt?` (${Math.round((P[k]||0)/pt*100)} %)`:''}</b></div><div class="srw"><span>Quellen</span>${bar(S[k]||0,sm,MCF[k])}<b>${S[k]||0}</b></div></div></div>`).join(''):'<p class="hint">Noch keine farbigen Karten.</p>';
+ return`<section class="dst${zu?' zu':''}"><h2 class="sech" data-sec="Analyse" role="button" tabindex="0" aria-expanded="${!zu}"><i class="chev"></i>Analyse<small>${tot} Karten, ${lands} Länder, Ø Manawert ${avg.toFixed(2).replace('.',',')}</small></h2>${zu?'':`<div class="dgrid">
+<div class="dbox"><h4>Manakurve</h4>${curve}<p class="hint">Ohne Länder, nach Manawert</p></div>
+<div class="dbox"><h4>Kartentypen</h4>${types}</div>
+<div class="dbox"><h4>Manabasis</h4>${mana}<p class="hint">Symbole: Manasymbole in den Kosten. Quellen: Karten, die diese Farbe erzeugen.</p></div></div>`}</section>`}
 function render(){
  stats();
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
@@ -389,7 +424,9 @@ function render(){
  {const f=SO[$('#so').value];list.sort((a,b)=>dir*f(a,b))}
  for(const c of list){const[o,l]=g(c);if(!gs.has(l))gs.set(l,{o,l,a:[]});gs.get(l).a.push(c)}
  const secs=[...gs.values()].sort((a,b)=>a.o-b.o||a.l.localeCompare(b.l));
- $('#main').innerHTML=head+(!deck&&!selMode&&list.length&&!seenTip()?'<p class="hint">Karte doppelt antippen, um mehrere auszuwählen.</p>':'')+(deck&&cmdPick?'<p class="hint">Tippe die Karte an, die Commander sein soll.</p>':deck&&!all.some(c=>c.b==='cmd')?'<p class="hint">Tippe eine Karte an und wähle unter „Bereich“ den Commander.</p>':'')+(list.length&&deck&&dView==='text'?`<div class="tcol">${secs.map(s=>`<section class="tsec"><h3>${esc(s.l)} <small>(${s.a.reduce((n,c)=>n+c.q,0)})</small></h3>${s.a.map(c=>`<div class="tl card" tabindex="0" data-k="${esc(c.k)}"><span class="tq">${c.q}</span><span class="tn" translate="no">${c.fav?'★ ':''}${esc(c.n)}${c.f?' <i class="tf">'+FL[c.f]+'</i>':''}</span><span class="tm">${sym(c.mc)}</span><span class="tp">${c.pr?eur(c.pr*c.q):''}</span></div>`).join('')}</section>`).join('')}</div>`:list.length?secs.map(s=>`<section>${secs.length===1&&!deck&&s.l==='Alle Karten'?'':`<h2>${esc(s.l)}<small>${s.a.reduce((n,c)=>n+c.q,0)} Karten</small></h2>`}<div class="grid${s.o===-1?' big':''}">${s.a.map(c=>`<div class="card${sel.has(c.k)?' sel':''}" tabindex="0" data-k="${esc(c.k)}" title="${esc(c.n)}"><div class="ci">${c.i?`<img loading="lazy" src="${s.o===-1?big(c.i):c.i}" alt="${esc(c.n)}">`:`<span class="nm">${esc(c.n)}</span>`}${c.q>1?`<b class="q">${c.q}x</b>`:''}${c.fo&&sc===''&&ct[c.fo]?`<i class="fdot" title="${esc(ct[c.fo].n)}" style="background:${ct[c.fo].c||'var(--ac)'}"></i>`:''}${c.f?`<i class="fo">${FL[c.f]}</i>`:''}${c.lang!=='en'?`<i class="lgb">${c.lang.toUpperCase()}</i>`:''}${c.pr?`<i class="pb">${eur(c.pr)}</i>`:''}</div><div class="cap" translate="no"><button class="fvb" data-k="${esc(c.k)}" aria-label="Favorit" aria-pressed="${c.fav}">${c.fav?'★':'☆'}</button> ${esc(c.n)}</div><span class="lq">${c.q}x</span><span class="lq" translate="no">${c.fav?'★ ':''}${esc(c.n)}</span><span class="lq">${sym(c.mc)}</span><span class="lq x">${esc(c.t)}</span><span class="lq x">${esc(c.s.toUpperCase())} ${esc(c.cn)}${c.lang!=='en'?' '+c.lang.toUpperCase():''}${c.f?' ★'+FL[c.f]:''}</span><span class="lq">${c.pr?eur(c.pr):''}</span></div>`).join('')}</div></section>`).join(''):'<div class="empty"><p>Keine Karte passt zu den Filtern.</p></div>');
+ if(deck&&all.some(c=>c.mp===undefined)&&!window.mpR){window.mpR=1;refresh()} // ältere Karten: erzeugtes Mana nachladen
+ const cz=l=>deck&&!!CZ[sc+'|'+l],sh=(l,n,t)=>deck?`<${t} class="sech" data-sec="${esc(l)}" role="button" tabindex="0" aria-expanded="${!cz(l)}"><i class="chev"></i>${esc(l)}${n}</${t}>`:'';
+ $('#main').innerHTML=head+(deck?deckStats(all,cz('Analyse')):'')+(!deck&&!selMode&&list.length&&!seenTip()?'<p class="hint">Karte doppelt antippen, um mehrere auszuwählen.</p>':'')+(deck&&cmdPick?'<p class="hint">Tippe die Karte an, die Commander sein soll.</p>':deck&&!all.some(c=>c.b==='cmd')?'<p class="hint">Tippe eine Karte an und wähle unter „Bereich“ den Commander.</p>':'')+(list.length&&deck&&dView==='text'?`<div class="tcol">${secs.map(s=>`<section class="tsec${cz(s.l)?' zu':''}">${sh(s.l,` <small>(${s.a.reduce((n,c)=>n+c.q,0)})</small>`,'h3')}${cz(s.l)?'':s.a.map(c=>`<div class="tl card" tabindex="0" data-k="${esc(c.k)}"><span class="tq">${c.q}</span><span class="tn" translate="no">${c.fav?'★ ':''}${esc(c.n)}${c.f?' <i class="tf">'+FL[c.f]+'</i>':''}</span><span class="tm">${sym(c.mc)}</span><span class="tp">${c.pr?eur(c.pr*c.q):''}</span></div>`).join('')}</section>`).join('')}</div>`:list.length?secs.map(s=>`<section${cz(s.l)?' class="zu"':''}>${deck?sh(s.l,`<small>${s.a.reduce((n,c)=>n+c.q,0)} Karten</small>`,'h2'):secs.length===1&&s.l==='Alle Karten'?'':`<h2>${esc(s.l)}<small>${s.a.reduce((n,c)=>n+c.q,0)} Karten</small></h2>`}<div class="grid${s.o===-1?' big':''}">${s.a.map(c=>`<div class="card${sel.has(c.k)?' sel':''}" tabindex="0" data-k="${esc(c.k)}" title="${esc(c.n)}"><div class="ci">${c.i?`<img loading="lazy" src="${s.o===-1?big(c.i):c.i}" alt="${esc(c.n)}">`:`<span class="nm">${esc(c.n)}</span>`}${c.q>1?`<b class="q">${c.q}x</b>`:''}${c.fo&&sc===''&&ct[c.fo]?`<i class="fdot" title="${esc(ct[c.fo].n)}" style="background:${ct[c.fo].c||'var(--ac)'}"></i>`:''}${c.f?`<i class="fo">${FL[c.f]}</i>`:''}${c.lang!=='en'?`<i class="lgb">${c.lang.toUpperCase()}</i>`:''}${c.pr?`<i class="pb">${eur(c.pr)}</i>`:''}</div><div class="cap" translate="no"><button class="fvb" data-k="${esc(c.k)}" aria-label="Favorit" aria-pressed="${c.fav}">${c.fav?'★':'☆'}</button> ${esc(c.n)}</div><span class="lq">${c.q}x</span><span class="lq" translate="no">${c.fav?'★ ':''}${esc(c.n)}</span><span class="lq">${sym(c.mc)}</span><span class="lq x">${esc(c.t)}</span><span class="lq x">${esc(c.s.toUpperCase())} ${esc(c.cn)}${c.lang!=='en'?' '+c.lang.toUpperCase():''}${c.f?' ★'+FL[c.f]:''}</span><span class="lq">${c.pr?eur(c.pr):''}</span></div>`).join('')}</div></section>`).join(''):'<div class="empty"><p>Keine Karte passt zu den Filtern.</p></div>');
  bindHead();
 }
 
@@ -443,7 +480,9 @@ function detail(k,back){
  if($('#dbd'))$('#dbd').onchange=e=>detail(setBoard(k,e.target.value),back);
  detPrints(k,back);detLangs(k,back);
 }
-$('#main').onclick=e=>{const f=e.target.closest('.fvb');if(f&&f.dataset.k){const x=col[f.dataset.k];if(x){x.fav=!x.fav;save();render()}return}const k=e.target.closest('.card');if(k)openCard(k)};
+const togSec=h=>{const k=cur+'|'+h.dataset.sec;CZ[k]?delete CZ[k]:CZ[k]=1;try{localStorage.setItem('mtg-cz',JSON.stringify(CZ))}catch(x){}render()};
+$('#main').addEventListener('keydown',e=>{const h=e.target.closest&&e.target.closest('[data-sec]');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();togSec(h)}});
+$('#main').onclick=e=>{const h=e.target.closest('[data-sec]');if(h)return togSec(h);const f=e.target.closest('.fvb');if(f&&f.dataset.k){const x=col[f.dataset.k];if(x){x.fav=!x.fav;save();render()}return}const k=e.target.closest('.card');if(k)openCard(k)};
 $('#main').onkeydown=e=>{if(e.key==='Enter'&&!e.target.closest('.fvb')){const k=e.target.closest('.card');if(k)openCard(k)}};
 for(const d of ['#det','#imp'])$(d).addEventListener('click',e=>{if(e.target===$(d))$(d).close()});
 
@@ -867,6 +906,16 @@ setTitle();pfDraw();
 $('#pr').onclick=refresh;
 // Sprache der Oberfläche: deutsche Texte werden beim Anzeigen übersetzt
 const P=`Meine Sammlung|My collection|Ma collection|Mi colección
+Analyse|Analysis|Analyse|Análisis
+Manakurve|Mana curve|Courbe de mana|Curva de maná
+Kartentypen|Card types|Types de cartes|Tipos de carta
+Manabasis|Mana base|Base de mana|Base de maná
+Symbole|Symbols|Symboles|Símbolos
+Quellen|Sources|Sources|Fuentes
+Ohne Länder, nach Manawert|Without lands, by mana value|Sans terrains, par valeur de mana|Sin tierras, por valor de maná
+Ø Manawert|Avg. mana value|Valeur de mana moy.|Valor de maná medio
+Noch keine farbigen Karten.|No colored cards yet.|Pas encore de cartes colorées.|Aún no hay cartas de color.
+Symbole: Manasymbole in den Kosten. Quellen: Karten, die diese Farbe erzeugen.|Symbols: mana symbols in costs. Sources: cards that produce this color.|Symboles : symboles de mana dans les coûts. Sources : cartes produisant cette couleur.|Símbolos: símbolos de maná en los costes. Fuentes: cartas que producen este color.
 Profilname (nur bei Registrierung)|Profile name (sign-up only)|Nom de profil (inscription seulement)|Nombre de perfil (solo registro)
 Profilname|Profile name|Nom de profil|Nombre de perfil
 Prüfe Profilnamen …|Checking profile name …|Vérification du nom …|Comprobando nombre …
