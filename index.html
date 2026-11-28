@@ -201,6 +201,10 @@ dialog::backdrop{background:rgba(5,15,14,.55);-webkit-backdrop-filter:blur(3px);
  .dl{padding:18px 16px 28px}.grid{gap:14px 10px}
 }
 @media(prefers-reduced-motion:reduce){.ci,.fi,button{transition:none}}
+.pnm{font:600 18px "Segoe UI",system-ui,sans-serif;color:var(--tx);background:transparent;border:1px solid transparent;border-radius:8px;padding:4px 8px;margin-left:-8px;width:100%}
+.pnm:hover{border-color:var(--ln)}.pnm:focus{background:var(--bg);border-color:var(--ac);outline:0}.pnm::placeholder{color:var(--mu);font-weight:400}.pnm:disabled{opacity:.7}
+#pem{color:var(--mu);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}#pem[hidden]{display:none}
+.sfoot{display:flex;justify-content:flex-end;margin-top:24px}#aout[hidden],#acc[hidden],#acch[hidden]{display:none}
 </style></head>
 <body>
 <header>
@@ -223,8 +227,8 @@ dialog::backdrop{background:rgba(5,15,14,.55);-webkit-backdrop-filter:blur(3px);
 <dialog id="imp"><div class="dl"><div style="width:100%">
 <h2>Karten importieren</h2>
 <p>Liste einfügen, eine Karte pro Zeile, z. B. <b>4 Lightning Bolt</b> oder <b>1 Sol Ring (C21) 263</b>. Auch Exporte aus ManaBox, Moxfield oder Archidekt (Text oder CSV) funktionieren. Kartennamen können Deutsch oder Englisch sein (deutsche Namen werden einzeln gesucht, das dauert etwas länger).</p>
-<div class="row"><input id="url" type="url" placeholder="Deck-URL (Moxfield, Archidekt, TappedOut, MTGGoldfish)" aria-label="Deck-URL"><button id="gu">Von URL laden</button></div>
-<p class="hint" style="margin:4px 0 8px">Blockiert eine Seite den direkten Abruf, wird die URL über öffentliche Proxys (corsproxy.io, allorigins.win) geladen. Klappt das nicht, füge die Decklist als Text ein.</p>
+<div class="row"><input id="url" type="url" placeholder="Deck-URL (Moxfield, Archidekt, TappedOut, MTGGoldfish)" aria-label="Deck-URL"><button id="gu">Von URL laden</button><button id="gclip">Aus Zwischenablage einfügen</button></div>
+<p class="hint" style="margin:4px 0 8px">Die Adresse wird direkt oder über öffentliche Weiterleitungsdienste (corsproxy.io, codetabs.com, allorigins.win) geladen, die dabei die Deck-Adresse sehen. Blockiert die Seite das, kopiere die Liste dort über „Export“ und tippe auf „Aus Zwischenablage einfügen“.</p>
 <textarea id="txt" spellcheck="false" placeholder="4 Lightning Bolt&#10;2 Counterspell&#10;1 Sol Ring"></textarea>
 <div class="row"><label>Ziel <select id="tgt"></select></label><input id="dn" placeholder="Name der neuen Decklist" aria-label="Name der Decklist" style="display:none;flex:1;min-width:140px;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:7px 11px"></div>
 <div class="row"><label><input type="checkbox" id="rep"> Inhalt des Ziels ersetzen</label></div>
@@ -246,18 +250,19 @@ dialog::backdrop{background:rgba(5,15,14,.55);-webkit-backdrop-filter:blur(3px);
 
 <dialog id="set" class="sheet"><div class="sp">
 <div class="shd"><h2>Profil und Einstellungen</h2><button id="setx">Schließen</button></div>
-<section class="pcard"><button class="av big" id="pfa" title="Profilbild ändern" aria-label="Profilbild ändern">?</button><input type="file" id="pfi" class="vh" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif"><div><b id="pfn"></b><small id="pfs"></small></div></section>
-<h3 class="sh">Konto</h3>
+<section class="pcard"><button class="av big" id="pfa" title="Profilbild ändern" aria-label="Profilbild ändern">?</button><input type="file" id="pfi" class="vh" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif"><div><input id="pun" class="pnm" maxlength="24" placeholder="Profilname" autocomplete="nickname" aria-label="Profilname" enterkeyhint="done"><small id="pem" translate="no"></small><small id="pfs"></small></div></section>
+<h3 class="sh" id="acch">Konto</h3>
 <div class="sg" id="acc"></div>
 <p class="hint" id="accm" aria-live="polite"></p>
-<h3 class="sh">Profil</h3>
 <p class="hint" id="plk" hidden>Melde dich an, um ein Profil anzulegen.</p>
-<div class="sg"><label class="srow"><span>Dein Name</span><input id="pun" maxlength="40" placeholder="Name eingeben" autocomplete="nickname"></label><label class="srow"><span>Name der Sammlung</span><input id="pcn" maxlength="60" placeholder="Meine Sammlung"></label></div>
+<h3 class="sh">Sammlung</h3>
+<div class="sg"><label class="srow"><span>Name der Sammlung</span><input id="pcn" maxlength="60" placeholder="Meine Sammlung"></label></div>
 <h3 class="sh">Allgemein</h3>
 <div class="sg"><label class="srow"><span>Sprache</span><select id="lg" translate="no"><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select></label><label class="srow"><span>Land / Region</span><select id="rg" translate="no"></select></label></div>
 <p class="hint">Preise von Cardmarket (Europa) oder TCGplayer (übrige Länder) über Scryfall, in andere Währungen mit EZB-Kursen umgerechnet.</p>
 <h3 class="sh">Daten</h3>
 <div class="sg"><button id="pr" class="sb">Preise aktualisieren</button><button id="cp" class="sb">Als Text kopieren</button><button id="bk" class="sb">Backup speichern</button><button id="ld" class="sb">Backup laden</button></div>
+<div class="sfoot"><button id="aout" hidden>Abmelden</button></div>
 </div></dialog>
 <dialog id="cwd"><div class="dl" style="display:block"><h2>Farbe wählen</h2><div id="whl" aria-label="Farbrad"><div id="wv"></div><i id="wm"></i></div>
 <label class="fld">Helligkeit<input type="range" id="wb" min="15" max="100" value="100"></label><div class="row" id="wsw"></div>
@@ -494,9 +499,10 @@ async function lookup(es,prog){
  }
  return{res,bad};
 }
-const PX=u=>[u,'https://corsproxy.io/?url='+encodeURIComponent(u),'https://api.allorigins.win/raw?url='+encodeURIComponent(u)];
+const DECK_PROXY=''; // optional: eigene Weiterleitung (z. B. Cloudflare Worker), Aufruf als DECK_PROXY+'?url='+Adresse
+const PX=u=>{const e=encodeURIComponent(u);return[...(DECK_PROXY?[DECK_PROXY+'?url='+e]:[]),u,'https://corsproxy.io/?url='+e,'https://api.codetabs.com/v1/proxy/?quest='+e,'https://api.allorigins.win/raw?url='+e,{w:'https://api.allorigins.win/get?url='+e}]};
 async function getTxt(u,json){ // direkt abrufen, bei CORS-Sperre über öffentliche Proxys
- let err;for(const x of PX(u)){try{const r=await fetch(x);if(!r.ok){err=r.status;continue}const t=await r.text();if(json)JSON.parse(t);return t}catch(e){err=e}}
+ let err;for(const x of PX(u)){try{const r=await fetch(x.w||x);if(!r.ok){err=r.status;continue}let t=await r.text();if(x.w)t=JSON.parse(t).contents||'';if(!t||/^\s*<!doctype html/i.test(t)&&json)throw 0;if(json)JSON.parse(t);return t}catch(e){err=e}}
  throw err||new Error('fetch')}
 const getJson=async u=>JSON.parse(await getTxt(u,true));
 const dline=x=>`${x.q} ${x.name}${x.set&&x.cn?` (${String(x.set).toUpperCase()}) ${x.cn}`:''}${x.f==='foil'?' *F*':x.f==='etched'?' *E*':''}`;
@@ -516,6 +522,11 @@ async function fromUrl(u){ // liefert {name,text} im Moxfield-Textformat
  if(m=u.match(/tappedout\.net\/mtg-decks\/([^\/?#]+)/i))return{name:m[1].replace(/-/g,' '),text:await getTxt(`https://tappedout.net/mtg-decks/${m[1]}/?fmt=txt`)};
  if(m=u.match(/mtggoldfish\.com\/deck\/(\d+)/i))return{name:'',text:await getTxt(`https://www.mtggoldfish.com/deck/download/${m[1]}`)};
  const t=await getTxt(u);if(!/^\s*\d+x?\s+\S/m.test(t))throw 0;return{name:'',text:t}}
+$('#gclip').onclick=async()=>{ // Decklist aus der Zwischenablage übernehmen
+ const st=$('#st');try{const t=await navigator.clipboard.readText();if(!t.trim())throw 0;$('#txt').value=t;
+  const n=[...parse(t).values()].reduce((a,e)=>a+e.q,0);if($('#tgt').value==='')$('#tgt').value='new',$('#dn').style.display='';
+  st.textContent=n?`Eingefügt: ${n} Karten. Ziel prüfen und auf „Importieren“ tippen.`:'Eingefügt. Keine Karten erkannt, bitte prüfen.'}
+ catch(e){st.textContent='Zwischenablage nicht lesbar. Halte im Textfeld gedrückt und wähle „Einfügen“.'}};
 $('#gu').onclick=async()=>{
  const u=$('#url').value.trim(),st=$('#st');if(!u)return;
  st.textContent='Lade Deck von URL …';
@@ -523,7 +534,7 @@ $('#gu').onclick=async()=>{
   if(!n)throw 0;
   $('#txt').value=d.text;$('#tgt').value='new';$('#dn').style.display='';if(d.name)$('#dn').value=d.name;
   st.textContent=`Deck geladen: ${n} Karten. Ziel prüfen und auf „Importieren“ tippen.`}
- catch(e){st.textContent='Das Deck konnte nicht geladen werden. Viele Seiten blockieren den Abruf aus dem Browser. Kopiere die Decklist dort über „Export“ als Text und füge sie hier ein.'}
+ catch(e){st.innerHTML='';st.append(tr('Die Seite blockiert den direkten Abruf. So geht es trotzdem: Seite öffnen, dort „Export“ bzw. „Copy to clipboard“ wählen, zurückkommen und „Aus Zwischenablage einfügen“ tippen.'));const b=document.createElement('button');b.textContent=tr('Seite öffnen');b.style.marginTop='8px';b.onclick=()=>window.open(u,'_blank','noopener');st.append(document.createElement('br'),b)}
 };
 function openImp(t){
  $('#tgt').innerHTML='<option value="">Sammlung</option>'+Object.entries(ct).map(([id,o])=>`<option value="${id}">${esc(o.n)}${o.k==='d'?' (Decklist)':''}</option>`).join('')+'<option value="new">➕ Neue Decklist …</option>';
@@ -826,11 +837,11 @@ let colName='';try{colName=localStorage.getItem('mtg-name')||''}catch(e){}
 function setTitle(){const h=$('header h1');h.textContent=colName||'Meine Sammlung';h.setAttribute('translate',colName?'no':'yes');document.title=colName||'Magic-Sammlung'}
 const uName=()=>{try{return localStorage.getItem('mtg-user')||''}catch(e){return''}};
 function pfDraw(){ // Profilkarte und Avatar
- const u=uName(),em=window.accEmail||'',ini=((u||em||'?').trim()[0]||'?').toUpperCase(),n=$('#pfn'); // Profil zeigt nur den Profilnamen, nie den Sammlungsnamen
+ const u=uName(),em=window.accEmail||'',ini=((u||em||'?').trim()[0]||'?').toUpperCase(); // Profil zeigt nur den Profilnamen, nie den Sammlungsnamen
  let img='';try{img=localStorage.getItem('mtg-avatar')||''}catch(e){}
  for(const a of [$('#pf'),$('#pfa')]){a.innerHTML=img?`<img src="${esc(img)}" alt="">`:esc(ini);a.style.backgroundImage='';a.classList.toggle('img',!!img)}
 
- n.textContent=u||em||'Dein Profil';n.setAttribute('translate',u||em?'no':'yes');
+ if(document.activeElement!==$('#pun'))$('#pun').value=u;$('#pem').textContent=em;$('#pem').hidden=!em;
  const a=Object.values(col).filter(own),q=a.reduce((t,e)=>t+e.q,0),v=Object.values(col).filter(e=>e.b!=='maybe').reduce((t,e)=>t+price(e)*e.q,0),cs=Object.values(ct);
  $('#pfs').textContent=`${q} Karten, ${cs.filter(x=>x.k==='f').length} Ordner, ${cs.filter(x=>x.k==='d').length} Decklisten, Wert ca. ${eur(v)}`}
 const hasAv=()=>{try{return!!localStorage.getItem('mtg-avatar')}catch(e){return false}};
@@ -846,12 +857,26 @@ $('#pfi').onchange=async e=>{ // Bild quadratisch zuschneiden und verkleinert sp
  catch(x){alert(tr('Das Bild konnte nicht gespeichert werden.'))}};
 
 $('#set').addEventListener('click',e=>{if(e.target===$('#set'))$('#set').close()});
-$('#pun').oninput=e=>{try{localStorage.setItem('mtg-user',e.target.value.trim())}catch(x){}pfDraw();if(window.accDraw)window.accDraw();cloud()};
+$('#pun').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+$('#pun').onchange=async e=>{ // angemeldet: Name im Konto reservieren (keine Dopplungen), sonst nur lokal
+ const v=e.target.value.trim();
+ if(window.accRename){const ok=await window.accRename(v);if(!ok)e.target.value=uName();return}
+ try{localStorage.setItem('mtg-user',v)}catch(x){}pfDraw();cloud()};
 $('#pcn').oninput=e=>{const v=e.target.value.trim();colName=v==='Meine Sammlung'?'':v;try{localStorage.setItem('mtg-name',colName)}catch(x){}setTitle();pfDraw();cloud()};
 setTitle();pfDraw();
 $('#pr').onclick=refresh;
 // Sprache der Oberfläche: deutsche Texte werden beim Anzeigen übersetzt
 const P=`Meine Sammlung|My collection|Ma collection|Mi colección
+Profilname (nur bei Registrierung)|Profile name (sign-up only)|Nom de profil (inscription seulement)|Nombre de perfil (solo registro)
+Profilname|Profile name|Nom de profil|Nombre de perfil
+Prüfe Profilnamen …|Checking profile name …|Vérification du nom …|Comprobando nombre …
+Profilname gespeichert.|Profile name saved.|Nom de profil enregistré.|Nombre de perfil guardado.
+Dieser Profilname ist schon vergeben.|This profile name is already taken.|Ce nom de profil est déjà pris.|Este nombre de perfil ya está en uso.
+Bitte einen Profilnamen eingeben.|Please enter a profile name.|Saisissez un nom de profil.|Introduce un nombre de perfil.
+Bitte lege oben neben dem Profilbild einen Profilnamen fest.|Please set a profile name next to your picture above.|Définissez un nom de profil à côté de la photo.|Define un nombre de perfil junto a la foto.
+Aus Zwischenablage einfügen|Paste from clipboard|Coller depuis le presse-papiers|Pegar del portapapeles
+Seite öffnen|Open page|Ouvrir la page|Abrir página
+Bitte bestätige deine E-Mail-Adresse. Wir haben dir einen Link geschickt (auch im Spam-Ordner nachsehen).|Please confirm your email address. We sent you a link (check your spam folder too).|Confirme ton adresse e-mail. Nous t’avons envoyé un lien (vérifie aussi les spams).|Confirma tu correo. Te enviamos un enlace (revisa también el spam).
 Dein Profil|Your profile|Ton profil|Tu perfil
 Scannen|Scan|Scanner|Escanear
 Importieren|Import|Importer|Importar
@@ -1182,7 +1207,10 @@ const lock=on=>{for(const s of ['#pun','#pcn','#pfa'])$(s).disabled=on;$('#plk')
 let dev=ls.get('mtg-dev');if(!dev){dev=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2));ls.set('mtg-dev',dev)}
 const done=()=>{const f=window.afterSync;window.afterSync=null;if(f)f()};
 const ERR={'auth/invalid-email':'Ungültige E-Mail-Adresse.','auth/invalid-credential':'E-Mail oder Passwort falsch.','auth/wrong-password':'E-Mail oder Passwort falsch.','auth/user-not-found':'E-Mail oder Passwort falsch.','auth/missing-password':'Das Passwort muss mindestens 6 Zeichen haben.','auth/weak-password':'Das Passwort muss mindestens 6 Zeichen haben.','auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto. Bitte anmelden.','auth/too-many-requests':'Zu viele Versuche. Bitte später erneut probieren.','auth/network-request-failed':'Keine Verbindung zum Internet.'};
+Object.assign(ERR,{'name-taken':'Dieser Profilname ist schon vergeben.','name-invalid':'Profilname: 3 bis 24 Zeichen aus Buchstaben, Zahlen, Leerzeichen, _ . -','name-missing':'Bitte einen Profilnamen eingeben.','permission-denied':'Keine Berechtigung. Sind die Firestore-Regeln für Profilnamen eingetragen?'});
 const fail=e=>{console.warn(e);say(ERR[e&&e.code]||'Das hat nicht geklappt.',true)};
+const nkey=n=>n.trim().toLowerCase().replace(/\s+/g,' '); // ein Name zählt unabhängig von Groß- und Kleinschreibung nur einmal
+const nchk=n=>{n=n.trim();if(!n)throw{code:'name-missing'};if(!/^[\p{L}\p{N} _.\-]{3,24}$/u.test(n)||!/[\p{L}\p{N}]/u.test(n))throw{code:'name-invalid'};return n};
 
 if(!FB.apiKey){lock(false);box.innerHTML='<div class="arow"><p>Cloud-Sync ist noch nicht eingerichtet.</p></div>';done()}
 else{
@@ -1195,7 +1223,19 @@ else{
  const auth=A.getAuth(app),db=S.getFirestore(app);auth.languageCode=ui;
  let me=null,uid=null,stop=null,tm=0,rn=0,applying=false,busy=null;
  const st=()=>+ls.get('mtg-st')||0,lt=()=>+ls.get('mtg-lt')||0,dirty=()=>lt()>st();
- const ref=()=>S.doc(db,'users',uid);
+ const ref=()=>S.doc(db,'users',uid),nref=n=>S.doc(db,'usernames',nkey(n));
+ async function claim(id,name,old){ // Profilnamen exklusiv reservieren, alten Namen freigeben
+  await S.runTransaction(db,async t=>{
+   const r=nref(name),d=await t.get(r),o=old&&nkey(old)!==nkey(name)?nref(old):null,od=o?await t.get(o):null;
+   if(d.exists()&&d.data().uid!==id)throw{code:'name-taken'};
+   t.set(r,{uid:id,name});if(od&&od.exists()&&od.data().uid===id)t.delete(o)})}
+ window.accRename=async v=>{
+  if(!me||!me.emailVerified)return false;
+  try{const n=nchk(v),old=uName();if(n===old)return true;say('Prüfe Profilnamen …');await claim(me.uid,n,old);ls.set('mtg-user',n);pfDraw();window.cloudSync();say('Profilname gespeichert.');return true}
+  catch(x){fail(x);return false}};
+ async function ensureName(){ // ältere Konten: vorhandenen Namen nachträglich reservieren
+  const n=uName();if(!n){say('Bitte lege oben neben dem Profilbild einen Profilnamen fest.',true);return}
+  try{const d=await S.getDoc(nref(n));if(!d.exists())await claim(uid,n);else if(d.data().uid!==uid)say('Dein Profilname ist schon vergeben. Bitte wähle oben einen anderen.',true)}catch(e){console.warn(e)}}
 
  window.cloudSync=()=>{if(applying)return;ls.set('mtg-lt',Date.now());if(!uid)return;clearTimeout(tm);say('Speichere …');tm=setTimeout(push,1200)};
  async function push(){ // ganze Sammlung und Profil hochladen
@@ -1224,6 +1264,7 @@ else{
   try{
    if(!snap.exists()){ls.set('mtg-st',0);if(!lt())ls.set('mtg-lt',Date.now());await push();return} // neues Profil: Daten dieses Geräts hochladen
    const m=snap.data();
+   if(!window.nameChecked){window.nameChecked=true;setTimeout(ensureName,500)}
    if(m.t===st()){if(dirty())await push();else say('In der Cloud gespeichert.');return}
    if(m.dev===dev&&m.t<=lt()){ls.set('mtg-st',m.t);return} // eigene Änderung
    const d=await pull(m),local=Object.keys(col).length||uName()||colName;
@@ -1235,21 +1276,29 @@ else{
   if(ls.get('mtg-uid')!==uid){ls.set('mtg-st',0);ls.set('mtg-uid',uid);if(Object.keys(col).length||uName()||colName)ls.set('mtg-lt',Date.now())} // erste Anmeldung auf diesem Gerät: vorhandene Daten zusammenführen statt überschreiben
   say('Verbinde …');stop=S.onSnapshot(ref(),onSnap,fail)}
  function draw(){
-  const em=me?`<b translate="no">${esc(uName()||me.email||'')}</b>`:''; // Profilname, sonst E-Mail
+  const ab=$('#aout');ab.hidden=!me;ab.onclick=out;$('#acc').hidden=false;$('#acch').hidden=false;
   if(!me){lock(true);box.innerHTML=`<form id="afm" class="arow" style="display:grid;gap:10px" novalidate><p class="hint" style="margin:0">Melde dich mit deiner E-Mail an, um ein Profil anzulegen. Es wird online gespeichert, damit du auf Handy und PC dieselbe Sammlung hast.</p>
 <label class="srow" style="padding:0;border:0"><span>E-Mail</span><input id="aem" type="email" autocomplete="email" inputmode="email" required></label>
 <label class="srow" style="padding:0;border:0"><span>Passwort (mind. 6 Zeichen)</span><input id="apw" type="password" autocomplete="current-password" minlength="6" required></label>
+<label class="srow" style="padding:0;border:0"><span>Profilname (nur bei Registrierung)</span><input id="anm" maxlength="24" autocomplete="nickname"></label>
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="pri" id="ain">Anmelden</button><button type="button" id="aup">Registrieren</button><button type="button" class="lnk" id="arp">Passwort vergessen?</button></div></form>`;
    const E=()=>$('#aem').value.trim(),P=()=>$('#apw').value;
    $('#afm').onsubmit=async e=>{e.preventDefault();say('Verbinde …');try{await A.signInWithEmailAndPassword(auth,E(),P());say('')}catch(x){fail(x)}};
-   $('#aup').onclick=async()=>{say('Verbinde …');try{const c=await A.createUserWithEmailAndPassword(auth,E(),P());await A.sendEmailVerification(c.user);say('')}catch(x){fail(x)}};
+   $('#aup').onclick=async()=>{ // Registrieren nur mit freiem Profilnamen
+    let n;try{n=nchk($('#anm').value)}catch(x){$('#anm').focus();return fail(x)}
+    say('Prüfe Profilnamen …');
+    try{if((await S.getDoc(nref(n))).exists())throw{code:'name-taken'}}catch(x){return fail(x)}
+    let c;try{c=await A.createUserWithEmailAndPassword(auth,E(),P())}catch(x){return fail(x)}
+    ls.set('mtg-user',n);pfDraw();
+    try{await claim(c.user.uid,n)}catch(x){ls.set('mtg-user','');pfDraw();say('Konto erstellt, aber der Profilname wurde gerade vergeben. Bitte wähle oben einen anderen.',true)}
+    try{await A.sendEmailVerification(c.user)}catch(x){}
+    if(!$('#accm').style.color)say('')};
    $('#arp').onclick=async()=>{if(!E())return say('Bitte E-Mail eingeben.',true);try{await A.sendPasswordResetEmail(auth,E());say('E-Mail zum Zurücksetzen gesendet.')}catch(x){fail(x)}};
    return}
-  if(!me.emailVerified){lock(true);box.innerHTML=`<div class="arow"><p>Angemeldet als ${em}</p><p class="hint" style="margin:0">Bitte bestätige deine E-Mail-Adresse. Wir haben dir einen Link geschickt (auch im Spam-Ordner nachsehen).</p><button class="pri" id="avf">Ich habe bestätigt</button><button id="ars">Link erneut senden</button><button id="aout">Abmelden</button></div>`;
+  if(!me.emailVerified){lock(true);box.innerHTML=`<div class="arow"><p>Bitte bestätige deine E-Mail-Adresse. Wir haben dir einen Link geschickt (auch im Spam-Ordner nachsehen).</p><button class="pri" id="avf">Ich habe bestätigt</button><button id="ars">Link erneut senden</button></div>`;
    $('#avf').onclick=check;
-   $('#ars').onclick=async()=>{try{await A.sendEmailVerification(me);say('Link gesendet.')}catch(x){fail(x)}};
-   $('#aout').onclick=out;return}
-  lock(false);box.innerHTML=`<div class="arow"><p>Angemeldet als ${em}</p><button id="aout">Abmelden</button></div>`;$('#aout').onclick=out}
+   $('#ars').onclick=async()=>{try{await A.sendEmailVerification(me);say('Link gesendet.')}catch(x){fail(x)}};return}
+  lock(false);box.innerHTML='';$('#acc').hidden=true;$('#acch').hidden=true}
  async function check(quiet){
   if(!me||me.emailVerified)return;
   try{await me.reload();if(auth.currentUser.emailVerified){me=auth.currentUser;await me.getIdToken(true);draw();start(me)}else if(quiet!==true)say('Noch nicht bestätigt. Öffne zuerst den Link in der E-Mail.',true)}catch(x){if(quiet!==true)fail(x)}}
@@ -1257,7 +1306,7 @@ else{
   if(!confirm(tr('Abmelden? Deine Daten bleiben in deinem Konto gespeichert und werden von diesem Gerät entfernt.')))return;
   clearTimeout(tm);if(uid&&dirty())await push();
   if(stop)stop();stop=null;uid=null;await A.signOut(auth);
-  window.accEmail='';applying=true;col={};ct={};colName='';save();applying=false;
+  window.accEmail='';window.nameChecked=false;applying=true;col={};ct={};colName='';save();applying=false;
   for(const k of ['mtg-user','mtg-name','mtg-avatar','mtg-uid','mtg-st','mtg-lt'])ls.del(k);
   $('#pun').value='';$('#pcn').value='';setTitle();pfDraw();render();say('')}
  window.accDraw=()=>{if(me)draw()};
