@@ -231,6 +231,10 @@ section.zu>.grid{display:none}.zu>.sech .chev{transform:rotate(-45deg);margin-bo
 #whi{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none;display:block}
 .pal button img,#wpv img{width:100%;height:100%;display:block;border-radius:inherit;pointer-events:none}#wpv{overflow:hidden}
 .fi.all{background:linear-gradient(135deg,#2a4f2c,#173431);border-color:var(--ac)}.fi.all b{color:var(--ac)}
+.fr[hidden]{display:none}
+.mb{position:absolute;left:50%;top:6px;transform:translateX(-50%);font:700 11px "Segoe UI",sans-serif;font-style:normal;padding:2px 8px;border-radius:20px;white-space:nowrap;box-shadow:0 1px 4px #0008}
+.mb.ok{background:#1f8f4e;color:#fff}.mb.no{background:#c8402c;color:#fff}.list .card .mb{display:none}
+.tmb{font-style:normal;font-size:11px;font-weight:700;padding:1px 6px;border-radius:10px}.tmb.ok{color:#5fd28a}.tmb.no{background:#c8402c;color:#fff}
 </style></head>
 <body>
 <header>
@@ -299,7 +303,7 @@ section.zu>.grid{display:none}.zu>.sech .chev{transform:rotate(-45deg);margin-bo
 
 <script>
 const $=s=>document.querySelector(s), LS='mtg-sammlung-v1';
-let col={},ct={},F={col:new Set(),rar:new Set(),typ:new Set(),fol:new Set(),fav:new Set()},tab='ord',cur='',selMode=false,sel=new Set(),shown=[],selTo='',cmdPick=false,favL=false,dView='grid';
+let col={},ct={},F={col:new Set(),rar:new Set(),typ:new Set(),fol:new Set(),fav:new Set(),has:new Set()},tab='ord',cur='',selMode=false,sel=new Set(),shown=[],selTo='',cmdPick=false,favL=false,dView='grid';
 try{dView=localStorage.getItem('mtg-dv')||'grid'}catch(e){}
 const own=e=>e.fo===''||(ct[e.fo]&&ct[e.fo].k==='f');
 const FL={'':'Normal',foil:'Foil',etched:'Geätzt'};
@@ -426,7 +430,7 @@ function deckStats(all,zu){ // Manakurve, Kartentypen und Manabasis der Decklist
 <div class="dbox"><h4>Kartentypen</h4>${types}</div>
 <div class="dbox"><h4>Manabasis</h4>${mana}<p class="hint">Bedarf: Farbsymbole in den Manakosten. Quelle: Karten, die diese Farbe als Mana liefern (Länder, Artefakte …).</p></div></div>`}</section>`}
 function render(){
- stats();
+ stats();{const hr=document.querySelector('[data-fg="has"]');if(hr)hr.hidden=!(tab==='dek'&&cur&&ct[cur])} // Filter „In Sammlung/Fehlt“ nur in Decklisten
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='ord'?tab!=='dek':b.dataset.t===tab)); // Reiter Sammlung: komplette Sammlung und Ordner
  const lst=tab!=='sam'&&(!cur||!ct[cur]);if(lst)cur='';
  if(!(tab==='dek'&&cur))cmdPick=false;$('#sbar').hidden=!(selMode&&tab!=='dek'&&!lst);
@@ -435,10 +439,15 @@ function render(){
  const sc=tab==='sam'?'':cur,qs=$('#q').value.toLowerCase().trim();
  const all=Object.entries(col).filter(([,e])=>sc===''?(own(e)&&!(selMode&&selTo&&e.fo===selTo)):e.fo===sc).map(([k,e])=>({...e.c,n:e.c.d||e.c.n,en:e.c.n,q:e.q,_t:e.t,k,f:e.f,fo:e.fo,b:e.b||'',fav:!!e.fav,pr:price(e),lang:e.c.lg||(e.c.d?'de':'en')}));
  const flt=(S,fn)=>!S.size||[...S].some(fn);
- const list=all.filter(c=>(!qs||(c.n+' '+c.en+' '+c.t+' '+c.o).toLowerCase().includes(qs))&&flt(F.col,x=>x==='C'?!c.co.length:c.co.includes(x))&&flt(F.rar,x=>c.r===x)&&flt(F.typ,x=>c.t.includes(x))&&flt(F.fol,x=>x==='foil'?c.f!=='':c.f==='')&&flt(F.fav,()=>c.fav));
+ if(tab==='dek'&&sc){ // Abgleich mit der Sammlung: gleiche Karte, egal welche Edition, Sprache oder Ausführung
+  const has=new Map(),need=new Map();for(const e of Object.values(col))if(own(e))has.set(e.c.n,(has.get(e.c.n)||0)+e.q);
+  for(const c of all)if(c.b!=='maybe')need.set(c.en,(need.get(c.en)||0)+c.q);
+  for(const c of all)c.miss=Math.min(c.q,Math.max(0,(need.get(c.en)||c.q)-(has.get(c.en)||0)))}
+ {const hr=document.querySelector('[data-fg="has"]');if(hr)hr.hidden=!(tab==='dek'&&sc)}
+ const list=all.filter(c=>(!qs||(c.n+' '+c.en+' '+c.t+' '+c.o).toLowerCase().includes(qs))&&flt(F.col,x=>x==='C'?!c.co.length:c.co.includes(x))&&flt(F.rar,x=>c.r===x)&&flt(F.typ,x=>c.t.includes(x))&&flt(F.fol,x=>x==='foil'?c.f!=='':c.f==='')&&flt(F.fav,()=>c.fav)&&(c.miss===undefined||flt(F.has,x=>x==='yes'?!c.miss:c.miss>0)));
  shown=list.map(c=>c.k);
  const tot=all.reduce((a,c)=>a+c.q,0),val=all.reduce((a,c)=>a+c.pr*c.q,0);
- const deck=tab==='dek'&&!!sc,mq=all.filter(c=>c.b!=='side'&&c.b!=='maybe'),dstat=`${mq.reduce((a,c)=>a+c.q,0)} Karten, Wert ca. ${eur(mq.reduce((a,c)=>a+c.pr*c.q,0))}${all.length>mq.length?', Sideboard '+all.filter(c=>c.b==='side').reduce((a,c)=>a+c.q,0):''}`;
+ const deck=tab==='dek'&&!!sc,mq=all.filter(c=>c.b!=='side'&&c.b!=='maybe'),mis=deck?all.filter(c=>c.b!=='maybe'&&c.miss):[],dstat=`${mq.reduce((a,c)=>a+c.q,0)} Karten, Wert ca. ${eur(mq.reduce((a,c)=>a+c.pr*c.q,0))}${deck?(mis.length?`, ${mis.reduce((a,c)=>a+c.miss,0)} fehlen (ca. ${eur(mis.reduce((a,c)=>a+c.pr*c.miss,0))})`:', alle in deiner Sammlung'):''}${all.length>mq.length?', Sideboard '+all.filter(c=>c.b==='side').reduce((a,c)=>a+c.q,0):''}`;
  let head='';
  if(tab==='sam')head=`<div class="chd2"><div class="ct1"><button id="bk2" class="icb" aria-label="Zurück" title="Zurück">‹</button><h2 class="ctt">Komplette Sammlung</h2></div><div class="ct2"><small class="cst">${tot} Karten, Wert ca. ${eur(val)}</small></div></div>`;
  if(sc){const o=ct[sc],subs=Object.entries(ct).filter(([,x])=>x.p===sc);
@@ -452,7 +461,7 @@ function render(){
  const secs=[...gs.values()].sort((a,b)=>a.o-b.o||a.l.localeCompare(b.l));
  if(deck&&all.some(c=>c.mp===undefined)&&!window.mpR){window.mpR=1;refresh()} // ältere Karten: erzeugtes Mana nachladen
  const cz=l=>deck&&!!CZ[sc+'|'+l],sh=(l,n,t)=>deck?`<${t} class="sech" data-sec="${esc(l)}" role="button" tabindex="0" aria-expanded="${!cz(l)}"><i class="chev"></i>${esc(l)}${n}</${t}>`:'';
- $('#main').innerHTML=head+(deck?deckStats(all,cz('Analyse')):'')+(!deck&&!selMode&&list.length&&!seenTip()?'<p class="hint">Karte doppelt antippen, um mehrere auszuwählen.</p>':'')+(deck&&cmdPick?'<p class="hint">Tippe die Karte an, die Commander sein soll.</p>':deck&&!all.some(c=>c.b==='cmd')?'<p class="hint">Tippe eine Karte an und wähle unter „Bereich“ den Commander.</p>':'')+(list.length&&deck&&dView==='text'?`<div class="tcol">${secs.map(s=>`<section class="tsec${cz(s.l)?' zu':''}">${sh(s.l,` <small>(${s.a.reduce((n,c)=>n+c.q,0)})</small>`,'h3')}${cz(s.l)?'':s.a.map(c=>`<div class="tl card" tabindex="0" data-k="${esc(c.k)}"><span class="tq">${c.q}</span><span class="tn" translate="no">${c.fav?'★ ':''}${esc(c.n)}${c.f?' <i class="tf">'+FL[c.f]+'</i>':''}</span><span class="tm">${sym(c.mc)}</span><span class="tp">${c.pr?eur(c.pr*c.q):''}</span></div>`).join('')}</section>`).join('')}</div>`:list.length?secs.map(s=>`<section${cz(s.l)?' class="zu"':''}>${deck?sh(s.l,`<small>${s.a.reduce((n,c)=>n+c.q,0)} Karten</small>`,'h2'):secs.length===1&&s.l==='Alle Karten'?'':`<h2>${esc(s.l)}<small>${s.a.reduce((n,c)=>n+c.q,0)} Karten</small></h2>`}<div class="grid${s.o===-1?' big':''}">${s.a.map(c=>`<div class="card${sel.has(c.k)?' sel':''}" tabindex="0" data-k="${esc(c.k)}" title="${esc(c.n)}"><div class="ci">${c.i?`<img loading="lazy" src="${s.o===-1?big(c.i):c.i}" alt="${esc(c.n)}">`:`<span class="nm">${esc(c.n)}</span>`}${c.q>1?`<b class="q">${c.q}x</b>`:''}${c.fo&&sc===''&&ct[c.fo]?`<i class="fdot" title="${esc(ct[c.fo].n)}" style="background:${ct[c.fo].c||'var(--ac)'}"></i>`:''}${c.f?`<i class="fo">${FL[c.f]}</i>`:''}${c.lang!=='en'?`<i class="lgb">${c.lang.toUpperCase()}</i>`:''}${c.pr?`<i class="pb">${eur(c.pr)}</i>`:''}</div><div class="cap" translate="no"><button class="fvb" data-k="${esc(c.k)}" aria-label="Favorit" aria-pressed="${c.fav}">${c.fav?'★':'☆'}</button> ${esc(c.n)}</div><span class="lq">${c.q}x</span><span class="lq" translate="no">${c.fav?'★ ':''}${esc(c.n)}</span><span class="lq">${sym(c.mc)}</span><span class="lq x">${esc(c.t)}</span><span class="lq x">${esc(c.s.toUpperCase())} ${esc(c.cn)}${c.lang!=='en'?' '+c.lang.toUpperCase():''}${c.f?' ★'+FL[c.f]:''}</span><span class="lq">${c.pr?eur(c.pr):''}</span></div>`).join('')}</div></section>`).join(''):'<div class="empty"><p>Keine Karte passt zu den Filtern.</p></div>');
+ $('#main').innerHTML=head+(deck?deckStats(all,cz('Analyse')):'')+(!deck&&!selMode&&list.length&&!seenTip()?'<p class="hint">Karte doppelt antippen, um mehrere auszuwählen.</p>':'')+(deck&&cmdPick?'<p class="hint">Tippe die Karte an, die Commander sein soll.</p>':deck&&!all.some(c=>c.b==='cmd')?'<p class="hint">Tippe eine Karte an und wähle unter „Bereich“ den Commander.</p>':'')+(list.length&&deck&&dView==='text'?`<div class="tcol">${secs.map(s=>`<section class="tsec${cz(s.l)?' zu':''}">${sh(s.l,` <small>(${s.a.reduce((n,c)=>n+c.q,0)})</small>`,'h3')}${cz(s.l)?'':s.a.map(c=>`<div class="tl card" tabindex="0" data-k="${esc(c.k)}"><span class="tq">${c.q}</span><span class="tn" translate="no">${c.fav?'★ ':''}${esc(c.n)}${c.f?' <i class="tf">'+FL[c.f]+'</i>':''}${c.miss===undefined?'':c.miss?` <i class="tmb no" translate="yes">fehlt ${c.miss}</i>`:' <i class="tmb ok" title="In Sammlung">✓</i>'}</span><span class="tm">${sym(c.mc)}</span><span class="tp">${c.pr?eur(c.pr*c.q):''}</span></div>`).join('')}</section>`).join('')}</div>`:list.length?secs.map(s=>`<section${cz(s.l)?' class="zu"':''}>${deck?sh(s.l,`<small>${s.a.reduce((n,c)=>n+c.q,0)} Karten</small>`,'h2'):secs.length===1&&s.l==='Alle Karten'?'':`<h2>${esc(s.l)}<small>${s.a.reduce((n,c)=>n+c.q,0)} Karten</small></h2>`}<div class="grid${s.o===-1?' big':''}">${s.a.map(c=>`<div class="card${sel.has(c.k)?' sel':''}" tabindex="0" data-k="${esc(c.k)}" title="${esc(c.n)}"><div class="ci">${c.i?`<img loading="lazy" src="${s.o===-1?big(c.i):c.i}" alt="${esc(c.n)}">`:`<span class="nm">${esc(c.n)}</span>`}${c.q>1?`<b class="q">${c.q}x</b>`:''}${c.fo&&sc===''&&ct[c.fo]?`<i class="fdot" title="${esc(ct[c.fo].n)}" style="background:${ct[c.fo].c||'var(--ac)'}"></i>`:''}${c.f?`<i class="fo">${FL[c.f]}</i>`:''}${c.miss===undefined?'':c.miss?`<i class="mb no">fehlt ${c.miss}</i>`:'<i class="mb ok" title="In Sammlung">✓</i>'}${c.lang!=='en'?`<i class="lgb">${c.lang.toUpperCase()}</i>`:''}${c.pr?`<i class="pb">${eur(c.pr)}</i>`:''}</div><div class="cap" translate="no"><button class="fvb" data-k="${esc(c.k)}" aria-label="Favorit" aria-pressed="${c.fav}">${c.fav?'★':'☆'}</button> ${esc(c.n)}</div><span class="lq">${c.q}x</span><span class="lq" translate="no">${c.fav?'★ ':''}${esc(c.n)}</span><span class="lq">${sym(c.mc)}</span><span class="lq x">${esc(c.t)}</span><span class="lq x">${esc(c.s.toUpperCase())} ${esc(c.cn)}${c.lang!=='en'?' '+c.lang.toUpperCase():''}${c.f?' ★'+FL[c.f]:''}</span><span class="lq">${c.pr?eur(c.pr):''}</span></div>`).join('')}</div></section>`).join(''):'<div class="empty"><p>Keine Karte passt zu den Filtern.</p></div>');
  bindHead();
 }
 
@@ -630,9 +639,9 @@ $('#bk').onclick=()=>dl('magic-sammlung-backup.json',JSON.stringify({v:2,col,ct,
 $('#ld').onclick=()=>{$('#set').close();$('#file').click()};
 $('#file').onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());if(typeof o!=='object')throw 0;col=migrate(o.v===2?o.col:o);ct=o.v===2?(o.ct||{}):{};if(o.v===2&&o.name!==undefined){colName=o.name;try{localStorage.setItem('mtg-name',colName)}catch(x){}setTitle()}save();render()}catch(x){alert('Datei konnte nicht gelesen werden.')}e.target.value=''};
 $('#cp').onclick=async()=>{const t=exportText();try{await navigator.clipboard.writeText(t);$('#cp').textContent='Kopiert'}catch(e){prompt('Text kopieren:',t)}setTimeout(()=>$('#cp').textContent='Als Text kopieren',1500)};
-const FD=[...['W','U','B','R','G','C'].map(k=>['col',k,mi(k),CN[k],'mc']),...[['common','Gew.'],['uncommon','Ung.'],['rare','Selten'],['mythic','Mythisch']].map(([k,l])=>['rar',k,l,l,'t']),...[['Creature','Kreatur'],['Instant','Instant'],['Sorcery','Hexerei'],['Enchantment','Verzauberung'],['Artifact','Artefakt'],['Planeswalker','Planeswalker'],['Land','Land']].map(([k,l])=>['typ',k,l,l,'t']),['fol','foil','Foil','Foil','t'],['fol','plain','Nicht foil','Nicht foil','t'],['fav','1','★ Favoriten','Favoriten','t']];
-const FG=[['col','Farbe'],['rar','Seltenheit'],['typ','Kartentyp'],['fol','Sonstiges']];
-$('#chips').innerHTML=FG.map(([g,l])=>`<div class="fr"><span class="fl">${l}</span>${FD.filter(d=>d[0]===g||(g==='fol'&&d[0]==='fav')).map(([g2,k,lb,t,c])=>`<button class="chip ${c}" data-g="${g2}" data-k="${k}" aria-pressed="false" title="${t}">${lb}</button>`).join('')}${g==='fol'?'<button class="chip t" id="fx" title="Alle Filter löschen">✕ Filter</button>':''}</div>`).join('');
+const FD=[...['W','U','B','R','G','C'].map(k=>['col',k,mi(k),CN[k],'mc']),...[['common','Gew.'],['uncommon','Ung.'],['rare','Selten'],['mythic','Mythisch']].map(([k,l])=>['rar',k,l,l,'t']),...[['Creature','Kreatur'],['Instant','Instant'],['Sorcery','Hexerei'],['Enchantment','Verzauberung'],['Artifact','Artefakt'],['Planeswalker','Planeswalker'],['Land','Land']].map(([k,l])=>['typ',k,l,l,'t']),['fol','foil','Foil','Foil','t'],['fol','plain','Nicht foil','Nicht foil','t'],['fav','1','★ Favoriten','Favoriten','t'],['has','yes','✓ In Sammlung','In Sammlung','t'],['has','no','✗ Fehlt','Fehlt','t']];
+const FG=[['has','Sammlung'],['col','Farbe'],['rar','Seltenheit'],['typ','Kartentyp'],['fol','Sonstiges']];
+$('#chips').innerHTML=FG.map(([g,l])=>`<div class="fr" data-fg="${g}"><span class="fl">${l}</span>${FD.filter(d=>d[0]===g||(g==='fol'&&d[0]==='fav')).map(([g2,k,lb,t,c])=>`<button class="chip ${c}" data-g="${g2}" data-k="${k}" aria-pressed="false" title="${t}">${lb}</button>`).join('')}${g==='fol'?'<button class="chip t" id="fx" title="Alle Filter löschen">✕ Filter</button>':''}</div>`).join('');
 function fcount(){const n=Object.values(F).reduce((a,S)=>a+S.size,0);$('#tg').textContent=n?`Filter (${n})`:'Filter';$('#tg').classList.toggle('act',!!n)}
 $('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;
  if(b.id==='fx'){for(const g in F)F[g].clear();document.querySelectorAll('#chips [data-g]').forEach(x=>x.setAttribute('aria-pressed','false'))}
@@ -934,6 +943,12 @@ setTitle();pfDraw();
 $('#pr').onclick=refresh;
 // Sprache der Oberfläche: deutsche Texte werden beim Anzeigen übersetzt
 const P=`Meine Sammlung|My collection|Ma collection|Mi colección
+✓ In Sammlung|✓ In collection|✓ Dans la collection|✓ En la colección
+✗ Fehlt|✗ Missing|✗ Manquante|✗ Falta
+In Sammlung|In collection|Dans la collection|En la colección
+alle in deiner Sammlung|all in your collection|toutes dans ta collection|todas en tu colección
+fehlen|missing|manquantes|faltan
+fehlt|missing|manque|falta
 Komplette Sammlung|Complete collection|Collection complète|Colección completa
 Alle Karten, auch die in Ordnern|All cards, including those in folders|Toutes les cartes, y compris celles des dossiers|Todas las cartas, también las de carpetas
 Weitere Aktionen|More actions|Autres actions|Más acciones
