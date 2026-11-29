@@ -230,6 +230,8 @@ section.zu>.grid{display:none}.zu>.sech .chev{transform:rotate(-45deg);margin-bo
 .mm[hidden]{display:none}.mm button{border:0;background:none;text-align:left;padding:12px 12px;border-radius:10px;display:flex;align-items:center;gap:10px}.mm button:hover,.mm button:focus-visible{background:var(--pn2)}.mm .dng{color:#ff8a78}
 #whi{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none;display:block}
 .pal button img,#wpv img{width:100%;height:100%;display:block;border-radius:inherit;pointer-events:none}#wpv{overflow:hidden}
+#subt{margin:12px 20px 0;display:inline-flex}#subt[hidden]{display:none}#subt button{padding:7px 16px}
+@media(max-width:640px){#subt{margin:10px 14px 0;display:flex}#subt button{flex:1}}
 </style></head>
 <body>
 <header>
@@ -237,7 +239,8 @@ section.zu>.grid{display:none}.zu>.sech .chev{transform:rotate(-45deg);margin-bo
 <div class="acts"><button class="pri" id="sc">Scannen</button><button id="open">Importieren</button></div>
 <button id="pf" class="av" aria-label="Profil und Einstellungen" title="Profil und Einstellungen">?</button><input type="file" id="file" accept=".json" hidden>
 </header>
-<nav id="tabs"><button data-t="sam">Sammlung</button><button data-t="ord">Ordner</button><button data-t="dek">Decklisten</button></nav>
+<nav id="tabs"><button data-t="sam">Sammlung</button><button data-t="dek">Decklisten</button></nav>
+<div id="subt" class="seg" role="group" aria-label="Sammlung"><button data-t="sam">Alle Karten</button><button data-t="ord">Ordner</button></div>
 <div class="bar" id="bar">
 <div class="srch"><input type="search" id="q" placeholder="Suchen (Name, Typ, Text)" aria-label="Suchen"><button id="tg" aria-expanded="false">Filter</button></div><div id="opts">
 <div id="chips"></div>
@@ -425,7 +428,8 @@ function deckStats(all,zu){ // Manakurve, Kartentypen und Manabasis der Decklist
 <div class="dbox"><h4>Manabasis</h4>${mana}<p class="hint">Bedarf: Farbsymbole in den Manakosten. Quelle: Karten, die diese Farbe als Mana liefern (Länder, Artefakte …).</p></div></div>`}</section>`}
 function render(){
  stats();
- document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='sam'?tab!=='dek':b.dataset.t===tab)); // Sammlung umfasst alle Karten und Ordner
+ $('#subt').hidden=tab==='dek';document.querySelectorAll('#subt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
  const lst=tab!=='sam'&&(!cur||!ct[cur]);if(lst)cur='';
  if(!(tab==='dek'&&cur))cmdPick=false;$('#sbar').hidden=!(selMode&&tab!=='dek'&&!lst);
  $('#bar').style.display=lst?'none':'';
@@ -852,7 +856,7 @@ $('#sfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
 $('#sfind').onclick=()=>{const n=$('#sname').value.trim();n&&search(n)};
 $('#sname').onkeydown=e=>{if(e.key==='Enter')$('#sfind').click()};
 $('#tg').onclick=()=>{const o=$('#opts').classList.toggle('on');$('#tg').setAttribute('aria-expanded',o)};
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;cur='';if(selMode)setSel(false);else render()});
+document.querySelectorAll('#tabs button,#subt button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;cur='';if(selMode)setSel(false);else render()});
 async function refresh(){
  const ids=[...new Set(Object.values(col).map(e=>e.c.id))],b=$('#pr');
  for(let i=0;i<ids.length;i+=75){
