@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="de"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">
+<script>try{if(localStorage.getItem('mtg-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){} // vor dem Zeichnen setzen, damit nichts aufblitzt</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Magic-Sammlung</title>
 <style>
 :root{--bg:#16312f;--pn:#1f423f;--ln:#34625d;--tx:#eef2ea;--mu:#9fbab3;--ac:#e3b341;color-scheme:dark}
@@ -238,22 +239,32 @@ section.zu>.grid{display:none}.zu>.sech .chev{transform:rotate(-45deg);margin-bo
 .mb.ok{background:#1f8f4e;color:#fff}.mb.no{background:#c8402c;color:#fff}.list .card .mb{display:none}
 .tmb{font-style:normal;font-size:11px;font-weight:700;padding:1px 6px;border-radius:10px}.tmb.ok{color:#5fd28a}.tmb.no{background:#c8402c;color:#fff}
 /* ===== Modernes, ruhiges Design: neutrale Grautöne, ein Akzent, Systemschrift, wenige Rahmen ===== */
-:root{--bg:#0c0d10;--pn:#15161a;--pn2:#1d1f24;--ln:rgba(255,255,255,.08);--ln2:rgba(255,255,255,.14);--tx:#ececef;--mu:#8e909b;--ac:#a99bff;--on:#15112e;--sh:0 10px 30px rgba(0,0,0,.45);--r:12px;
+/* Hell (Standard) */
+:root{color-scheme:light;--bg:#f5f6f8;--pn:#ffffff;--pn2:#eff0f3;--ln:rgba(16,19,32,.09);--ln2:rgba(16,19,32,.16);--tx:#15171c;--mu:#666b7a;--ac:#6c5ce7;--ach:#5b4bd8;--acs:108,92,231;--on:#ffffff;
+ --hov:#e6e7ec;--hov2:#e6e7ec;--hdr:rgba(245,246,248,.85);--glass:rgba(255,255,255,.92);--star:#d99a00;--err:#d6342c;
+ --cs1:0 1px 3px rgba(16,19,32,.12),0 4px 12px rgba(16,19,32,.08);--cs2:0 12px 28px rgba(16,19,32,.18);--sh:0 10px 30px rgba(16,19,32,.14);--r:12px;
  --ff:"Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif}
+/* Dunkel */
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c0d10;--pn:#15161a;--pn2:#1d1f24;--ln:rgba(255,255,255,.08);--ln2:rgba(255,255,255,.14);--tx:#ececef;--mu:#8e909b;--ac:#a99bff;--ach:#bbb0ff;--acs:169,155,255;--on:#15112e;
+ --hov:#25272d;--hov2:#2a2c33;--hdr:rgba(12,13,16,.85);--glass:rgba(21,22,26,.92);--star:#f2c14e;--err:#ff9b8f;
+ --cs1:0 4px 14px rgba(0,0,0,.35);--cs2:0 14px 30px rgba(0,0,0,.55);--sh:0 10px 30px rgba(0,0,0,.45)}
+.chip.mc[aria-pressed=true]{border-color:var(--tx)}
+:root:not([data-theme=dark]) dialog::backdrop{background:rgba(16,19,32,.35)}
+:root:not([data-theme=dark]) .fic.im{box-shadow:0 0 0 1px var(--ln2)}
 body{background:var(--bg);font:15px/1.5 var(--ff);letter-spacing:-.005em}
 h1,h2,h3,h4,#stats .sv b,.ctt{font-family:var(--ff);letter-spacing:-.02em}
 h1{font-weight:650}h2{font-weight:600}
 button,select,input,textarea,.cvn,.cvl,.pb,.lgb,.fo,.fd,.mb,.m,.av,.sh,.tsec h3,.dbox h4,section h2,section h2 small,.pnm{font-family:var(--ff)}
 /* Kopfzeile */
-header{background:rgba(12,13,16,.8);border-bottom:1px solid var(--ln);padding:14px 24px}
+header{background:var(--hdr);border-bottom:1px solid var(--ln);padding:14px 24px}
 header h1{font-size:20px}
 #stats .sv b{font-size:20px;font-weight:650}#stats .sv,#stats .sd{color:var(--mu)}
 /* Knöpfe und Eingaben */
 button,select,input[type=search],input[type=url],textarea,#sname,#url,#nn,#dn,.lb2{background:var(--pn2);border:1px solid var(--ln);border-radius:10px;color:var(--tx);padding:8px 14px;font-weight:500}
-button:hover{background:#25272d;border-color:var(--ln2)}
+button:hover{background:var(--hov);border-color:var(--ln2)}
 button.pri,.lb{background:var(--ac);border-color:transparent;color:var(--on);font-weight:600}
-button.pri:hover,.lb:hover{background:#bbb0ff;border-color:transparent}
-input:focus,select:focus,textarea:focus,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(169,155,255,.22)}
+button.pri:hover,.lb:hover{background:var(--ach);border-color:transparent}
+input:focus,select:focus,textarea:focus,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(var(--acs),.22)}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .srow input,.srow select{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:9px 12px}
 .lnk{color:var(--ac);text-decoration:none;font-weight:500}.lnk:hover{text-decoration:underline;background:none}
@@ -276,8 +287,8 @@ section h2 small{background:var(--pn2);border:0;color:var(--mu)}
 .hint,.cst{color:var(--mu)}
 .ctt{font-size:24px;font-weight:650}
 .grid{gap:18px 14px}
-.ci{background:var(--pn);border-radius:4.75%;box-shadow:0 4px 14px rgba(0,0,0,.35)}
-.card:not(.tl):hover .ci{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.55)}
+.ci{background:var(--pn);border-radius:4.75%;box-shadow:var(--cs1)}
+.card:not(.tl):hover .ci{transform:translateY(-3px);box-shadow:var(--cs2)}
 .cap{color:var(--mu);font-size:12.5px}
 .card span.nm{color:var(--mu)}
 .list .card:hover,.tl.card:hover{background:var(--pn)}
@@ -288,8 +299,8 @@ section h2 small{background:var(--pn2);border:0;color:var(--mu)}
 .mb{box-shadow:none;font-weight:600}.mb.no{background:#e5484d}.mb.ok{background:#30a46c}.tmb.no{background:#e5484d}.tmb.ok{color:#4cc38a}
 /* Ordner-Kacheln */
 .fi{background:var(--pn);border:1px solid var(--ln);border-radius:14px;box-shadow:none}
-.fi:hover{border-color:var(--ln2);background:#18191e;transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
-.fi.all{background:var(--pn);border-color:rgba(169,155,255,.45)}.fi.all b{color:var(--tx)}.fi .fvb,.fvb{color:#f2c14e}.icb.fv{color:#f2c14e}
+.fi:hover{border-color:var(--ln2);background:var(--pn2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.fi.all{background:var(--pn);border-color:rgba(var(--acs),.45)}.fi.all b{color:var(--tx)}.fi .fvb,.fvb{color:var(--star)}.icb.fv{color:var(--star)}
 /* Statistik */
 .dbox{background:var(--pn);border:1px solid var(--ln)}
 .br{background:var(--pn2);box-shadow:none}
@@ -302,20 +313,20 @@ dialog.sheet{background:var(--bg);border:0;border-left:1px solid var(--ln);borde
 .srow,.sb{border-bottom-color:var(--ln)}.sb:hover{background:var(--pn2)}
 .sh{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
 .av{background:var(--pn2);color:var(--tx);border:1px solid var(--ln2)}#pf:hover{border-color:var(--tx)}
-.mm{background:var(--pn2);border:1px solid var(--ln)}.mm button:hover,.mm button:focus-visible{background:#2a2c33}
-#sbar{background:rgba(21,22,26,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--ln2)}
+.mm{background:var(--pn2);border:1px solid var(--ln)}.mm button:hover,.mm button:focus-visible{background:var(--hov2)}
+#sbar{background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--ln2)}
 .sst,#sres{background:var(--bg);border-color:var(--ln)}
 @media(max-width:640px){
  header{background:var(--bg);padding:12px 16px}
  #tabs{margin:12px 16px 0}.bar{padding:12px 16px}main{padding:0 16px calc(110px + env(safe-area-inset-bottom))}
- .acts{background:rgba(21,22,26,.92);border:1px solid var(--ln2)}
+ .acts{background:var(--glass);border:1px solid var(--ln2)}
  dialog:not(.sheet){border:0;border-top:1px solid var(--ln)}
 }
 /* ===== Formen und Aufbau ===== */
 button,select,input[type=search],input[type=url],#sname,#url,#dn,.lb,.lb2{border-radius:999px;padding:8px 16px;min-height:38px}
 .icb{border-radius:50%}
 /* Kopfzeile: Titel links, Aktionen rechts, Kennzahlen als eigene Karte darunter */
-header{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;padding:14px 28px;border-bottom:0;background:rgba(12,13,16,.85);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+header{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;padding:14px 28px;border-bottom:0;background:var(--hdr);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 header h1{font-size:19px;margin-right:auto}
 .acts{gap:8px}#pf{order:0;margin-left:4px;width:38px;height:38px}
 /* Reiter als Unterstreichung über die ganze Breite */
@@ -324,7 +335,7 @@ header h1{font-size:19px;margin-right:auto}
 #tabs button.on{color:var(--tx)}
 #tabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--ac)}
 /* Kennzahlen */
-#stats.hero{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:4px 24px;margin:22px 28px 0;padding:20px 24px;border-radius:20px;background:linear-gradient(135deg,rgba(169,155,255,.14),rgba(169,155,255,.03) 60%),var(--pn);border:1px solid var(--ln);min-width:0;flex:none;font-size:13px}
+#stats.hero{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:4px 24px;margin:22px 28px 0;padding:20px 24px;border-radius:20px;background:linear-gradient(135deg,rgba(var(--acs),.14),rgba(var(--acs),.03) 60%),var(--pn);border:1px solid var(--ln);min-width:0;flex:none;font-size:13px}
 #stats.hero:empty{display:none}
 .hero .sv{display:flex;flex-direction:column;gap:2px;color:var(--mu)}
 .hero .sv small{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
@@ -340,7 +351,7 @@ main{padding:0 28px 56px}
 .lhd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 14px}
 .lhd h2{font-size:17px;font-weight:650;margin:0;padding:0;border:0}
 .pill{min-height:32px;padding:5px 14px;font-size:13px;background:transparent;border:1px solid var(--ln2);color:var(--mu)}
-.pill:hover{color:var(--tx)}.pill.on{background:rgba(242,193,78,.12);border-color:rgba(242,193,78,.5);color:#f2c14e}
+.pill:hover{color:var(--tx)}.pill.on{background:rgba(242,193,78,.12);border-color:rgba(242,193,78,.5);color:var(--star)}
 .fgrid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:0}
 .fi{display:flex;align-items:center;gap:14px;min-height:0;padding:14px 16px;border-radius:16px;background:var(--pn);border:1px solid var(--ln);position:relative;transform:none}
 .fi:hover{background:var(--pn2);border-color:var(--ln2);transform:none;box-shadow:none}
@@ -349,12 +360,12 @@ main{padding:0 28px 56px}
 .fit{flex:1;min-width:0;display:grid;gap:2px}
 .fit b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fit small{color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fi .fvb{position:static;font-size:20px;padding:4px;min-height:0;flex:none;color:#f2c14e;background:none;border:0}
+.fi .fvb{position:static;font-size:20px;padding:4px;min-height:0;flex:none;color:var(--star);background:none;border:0}
 .fch{width:8px;height:8px;border-right:2px solid var(--mu);border-top:2px solid var(--mu);transform:rotate(45deg);margin-right:4px;flex:none}
-.fi.all{border-color:rgba(169,155,255,.35);background:linear-gradient(135deg,rgba(169,155,255,.1),transparent 70%),var(--pn)}
+.fi.all{border-color:rgba(var(--acs),.35);background:linear-gradient(135deg,rgba(var(--acs),.1),transparent 70%),var(--pn)}
 .fadd{display:flex;align-items:center;justify-content:center;gap:10px;min-height:74px;border-radius:16px;border:1.5px dashed var(--ln2);background:transparent;color:var(--mu);font-weight:500}
 .fadd span{font-size:22px;line-height:1;font-weight:400}
-.fadd:hover{border-color:var(--ac);color:var(--tx);background:rgba(169,155,255,.06)}
+.fadd:hover{border-color:var(--ac);color:var(--tx);background:rgba(var(--acs),.06)}
 /* Farbige Kacheln: Farbe/Verlauf als Bild hinter dem Inhalt */
 .fi.cl{border-color:transparent;overflow:hidden}
 .fbg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
@@ -457,7 +468,7 @@ dialog{border-radius:24px}
 <h3 class="sh">Sammlung</h3>
 <div class="sg"><label class="srow"><span>Name der Sammlung</span><input id="pcn" maxlength="60" placeholder="Meine Sammlung"></label></div>
 <h3 class="sh">Allgemein</h3>
-<div class="sg"><label class="srow"><span>Sprache</span><select id="lg" translate="no"><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select></label><label class="srow"><span>Land / Region</span><select id="rg" translate="no"></select></label></div>
+<div class="sg"><label class="srow"><span>Darstellung</span><select id="thm"><option value="light">Hell</option><option value="dark">Dunkel</option></select></label><label class="srow"><span>Sprache</span><select id="lg" translate="no"><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select></label><label class="srow"><span>Land / Region</span><select id="rg" translate="no"></select></label></div>
 <p class="hint">Preise von Cardmarket (Europa) oder TCGplayer (übrige Länder) über Scryfall, in andere Währungen mit EZB-Kursen umgerechnet.</p>
 <h3 class="sh">Daten</h3>
 <div class="sg"><button id="pr" class="sb">Preise aktualisieren</button><button id="cp" class="sb">Als Text kopieren</button><button id="bk" class="sb">Backup speichern</button><button id="ld" class="sb">Backup laden</button></div>
@@ -596,8 +607,8 @@ function deckStats(all,zu){ // Manakurve, Kartentypen und Manabasis der Decklist
  if(!tot)return'';
  const cv=Array(8).fill(0);nl.forEach(c=>cv[Math.min(7,Math.floor(c.cmc||0))]+=c.q);const cm=Math.max(1,...cv);
  const nq=nl.reduce((a,c)=>a+c.q,0),avg=nq?nl.reduce((a,c)=>a+(c.cmc||0)*c.q,0)/nq:0,lands=L.filter(isL).reduce((a,c)=>a+c.q,0);
- const W=300,H=110,bw=W/8;
- const curve=`<img class="cvs" alt="Manakurve: ${cv.map((v,i)=>(i===7?'7+':i)+': '+v).join(', ')}" src="${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H+34}' font-family='Segoe UI,Roboto,Arial,sans-serif'>${cv.map((v,i)=>{const h=v/cm*H;return`<rect x='${i*bw+5}' y='${H-h+16}' width='${bw-10}' height='${h}' rx='4' fill='#f0bf4a'/><text x='${i*bw+bw/2}' y='${H-h+11}' text-anchor='middle' font-size='12' font-weight='600' fill='#eef3ec'>${v||''}</text><text x='${i*bw+bw/2}' y='${H+31}' text-anchor='middle' font-size='12' fill='#a9c4bc'>${i===7?'7+':i}</text>`}).join('')}</svg>`)}">`;
+ const W=300,H=110,bw=W/8,dk=document.documentElement.dataset.theme==='dark',tc=dk?'#eef3ec':'#15171c',lc=dk?'#8e909b':'#666b7a'; // Bild: Schriftfarben passend zu Hell/Dunkel
+ const curve=`<img class="cvs" alt="Manakurve: ${cv.map((v,i)=>(i===7?'7+':i)+': '+v).join(', ')}" src="${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H+34}' font-family='Segoe UI,Roboto,Arial,sans-serif'>${cv.map((v,i)=>{const h=v/cm*H;return`<rect x='${i*bw+5}' y='${H-h+16}' width='${bw-10}' height='${h}' rx='4' fill='#f0bf4a'/><text x='${i*bw+bw/2}' y='${H-h+11}' text-anchor='middle' font-size='12' font-weight='600' fill='${tc}'>${v||''}</text><text x='${i*bw+bw/2}' y='${H+31}' text-anchor='middle' font-size='12' fill='${lc}'>${i===7?'7+':i}</text>`}).join('')}</svg>`)}">`;
  const ty=new Map();L.forEach(c=>{const[o,l]=DG({...c,b:''});ty.set(l,{o,n:(ty.get(l)||{n:0}).n+c.q})});const tl=[...ty.entries()].sort((a,b)=>a[1].o-b[1].o),tm=Math.max(1,...tl.map(x=>x[1].n));
  const types=tl.map(([l,v])=>`<div class="srw"><span>${esc(l)}</span>${bar(v.n,tm,'#f0bf4a')}<b>${v.n}</b></div>`).join('');
  const P={},S={};L.forEach(c=>{const p=pips(c.mc);for(const k in p)P[k]=(P[k]||0)+p[k]*c.q;for(const k of prod(c))S[k]=(S[k]||0)+c.q});
@@ -1188,6 +1199,9 @@ Preise aktualisieren|Update prices|Actualiser les prix|Actualizar precios
 Kopiert|Copied|Copié|Copiado
 Sprache (gilt für 1 Exemplar)|Language (applies to 1 copy)|Langue (pour 1 exemplaire)|Idioma (para 1 ejemplar)
 Sprache|Language|Langue|Idioma
+Darstellung|Appearance|Apparence|Apariencia
+Hell|Light|Clair|Claro
+Dunkel|Dark|Sombre|Oscuro
 Sammlung|Collection|Collection|Colección
 Ordner|Folders|Dossiers|Carpetas
 Decklisten|Decklists|Listes de decks|Listas de mazos
@@ -1481,6 +1495,8 @@ function walk(r){
   if(st.t!==cur)st.o=cur;const t=tr(st.o);st.t=t;if(t!==cur)e.setAttribute(a,t)}
 }
 $('#lg').value=ui;document.documentElement.lang=ui;
+$('#thm').value=document.documentElement.dataset.theme==='dark'?'dark':'light'; // Hell ist Standard, gilt pro Gerät
+$('#thm').onchange=e=>{const d=e.target.value==='dark';if(d)document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme;try{localStorage.setItem('mtg-theme',d?'dark':'light')}catch(x){}render()};
 $('#lg').onchange=e=>{ui=e.target.value;try{localStorage.setItem('mtg-ui',ui)}catch(x){}document.documentElement.lang=ui;render();walk(document.body)};
 function regOpts(){ // Länder in der Sprache der App, nach Regionen gruppiert
  let dn=null;try{dn=new Intl.DisplayNames([ui],{type:'region'})}catch(e){}
@@ -1551,7 +1567,7 @@ const FB={apiKey:'AIzaSyB-wLM01ELmeA_LVS9M_WDYMyUEVv7ekaM',authDomain:'manabase-
 const V='https://www.gstatic.com/firebasejs/10.12.2/',CH=250000; // Teilstücke, damit große Sammlungen unter dem Firestore-Limit von 1 MB pro Dokument bleiben
 const box=$('#acc'),msg=$('#accm');
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
-const say=(t,err)=>{const m=$('#adl').open?$('#adm'):msg;msg.textContent=$('#adm').textContent='';msg.style.color='';m.textContent=t||'';m.style.color=err?'#ff9b8f':''};
+const say=(t,err)=>{const m=$('#adl').open?$('#adm'):msg;msg.textContent=$('#adm').textContent='';msg.style.color='';m.textContent=t||'';m.style.color=err?'var(--err)':''};
 const lock=on=>{for(const s of ['#pun','#pcn','#pfa'])$(s).disabled=on;$('#plk').hidden=!on};
 let dev=ls.get('mtg-dev');if(!dev){dev=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2));ls.set('mtg-dev',dev)}
 const done=()=>{const f=window.afterSync;window.afterSync=null;if(f)f()};
