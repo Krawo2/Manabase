@@ -414,6 +414,20 @@ dialog{border-radius:24px}
  #sbar{border-radius:20px;left:12px;right:12px;transform:none;width:auto}
  dialog:not(.sheet){border-radius:24px 24px 0 0}
 }
+/* Deck-Analyse */
+dialog.ana{width:min(560px,100vw)}
+.abk{display:flex;gap:14px;align-items:center;background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:14px 16px;margin-top:6px}
+.abk .bn{flex:none;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;background:var(--ac);color:var(--on,#241c04)}
+.abk b{font-size:17px}.abk p{margin:3px 0 0;color:var(--mu);font-size:13px}
+.ach{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.ach span{background:var(--pn);border:1px solid var(--ln);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--mu)}.ach b{color:var(--tx)}
+.alst{list-style:none;margin:0;padding:0;background:var(--pn);border:1px solid var(--ln);border-radius:16px;overflow:hidden}
+.alst li{padding:10px 14px;border-bottom:1px solid var(--ln);font-size:14px;display:flex;gap:10px;align-items:flex-start}.alst li:last-child{border-bottom:0}
+.alst li>i{flex:none;font-style:normal;width:18px;text-align:center}.alst li>div{flex:1;min-width:0}.alst small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
+.ag{color:#3fbf72}.aw{color:#e8833a}.ar{color:#e5534b}
+.asg{align-items:center!important}.asg img{width:44px;border-radius:4px;flex:none}.asg button{flex:none;padding:6px 10px;font-size:13px}
+.atag{display:inline-block;font-size:11px;border-radius:6px;padding:1px 6px;margin-left:6px;border:1px solid var(--ln);color:var(--mu)}.atag.gc{color:#e8833a}.atag.own{color:#3fbf72}
+#ana .row{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:640px){dialog.ana{width:100vw}}
 </style></head>
 <body>
 <header>
@@ -457,6 +471,7 @@ dialog{border-radius:24px}
 <details class="sx2"><summary>Technische Infos</summary><div id="diag"></div></details>
 <input type="file" id="sfile" class="vh" accept="image/*" capture="environment"></div></dialog>
 <dialog id="det"></dialog>
+<dialog id="ana" class="sheet ana"><div class="sp"><div class="shd"><h2>Deck-Analyse</h2><button id="anx">Schließen</button></div><div id="anb2" aria-live="polite"></div></div></dialog>
 
 <dialog id="set" class="sheet"><div class="sp">
 <div class="shd"><h2>Profil und Einstellungen</h2><button id="setx">Schließen</button></div>
@@ -579,6 +594,7 @@ function bindHead(){
  if($('#fim'))$('#fim').onclick=()=>{$('#cmm').hidden=true;openImg(cur)};
  if($('#fvo'))$('#fvo').onclick=()=>{favL=!favL;render()};
  if($('#imp2'))$('#imp2').onclick=()=>openImp(cur);
+ if($('#anb'))$('#anb').onclick=()=>analyze(cur);
  if($('#addc'))$('#addc').onclick=()=>{const t=cur;tab='sam';cur='';setSel(true);selTo=t;$('#sto').value=t;$('#smsg').textContent='Wähle Karten aus der Sammlung, dann „In Ordner einfügen“.';render()};
  if($('#rn'))$('#rn').onclick=()=>{const n=prompt('Neuer Name',ct[cur].n);if(n&&n.trim()){ct[cur].n=n.trim();save();render()}};
  if($('#rm2'))$('#rm2').onclick=()=>{if(!confirm('„'+ct[cur].n+'“ samt Karten darin löschen?'))return;for(const k in col)if(col[k].fo===cur)delete col[k];for(const id in ct)if(ct[id].p===cur)ct[id].p='';delete ct[cur];cur='';save();render()};
@@ -642,7 +658,7 @@ function render(){
  if(sc){const o=ct[sc],subs=Object.entries(ct).filter(([,x])=>x.p===sc);
   const mItem=(id,t,c='')=>`<button id="${id}" class="${c}" role="menuitem">${t}</button>`;
   head=`<div class="chd2"><div class="ct1"><button id="bk2" class="icb" aria-label="Zurück" title="Zurück">‹</button><h2 class="ctt">${o.c?`<i class="cdot" style="background:${cbg(o)}"></i>`:''}<span translate="no">${esc(o.n)}</span></h2><button id="cfv" class="icb fv" aria-label="Favorit" aria-pressed="${!!o.fav}">${o.fav?'★':'☆'}</button><div class="mnu"><button id="cmn" class="icb" aria-label="Weitere Aktionen" aria-haspopup="menu" aria-expanded="false">⋯</button><div id="cmm" class="mm" role="menu" hidden>${o.k==='d'?mItem('cmdp','Commander wählen'):''}${o.k==='f'?mItem('addc','Aus Sammlung einfügen'):''}${mItem('imp2','Karten hinzufügen')}${mItem('fc',`<i class="cdot" style="background:${o.c?cbg(o):'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"></i>Farbe`)}${mItem('fim',`<i class="cdot cimg">${artOf(sc,o)?`<img alt="" src="${esc(artOf(sc,o))}">`:''}</i>Bild`)}${mItem('rn','Umbenennen')}${mItem('rm2','Löschen','dng')}</div></div></div>
-<div class="ct2"><small class="cst">${deck?dstat:`${tot} Karten, Wert ca. ${eur(val)}`}</small>${cmdPick?'<button id="cmdx">Commander-Auswahl beenden</button>':''}${o.k==='d'?`<div class="seg" role="group" aria-label="Ansicht"><button id="dv1" aria-pressed="${dView!=='text'}">Visuell</button><button id="dv2" aria-pressed="${dView==='text'}">Text</button></div>`:''}</div></div>${subs.length?`<div class="fgrid">${subs.map(([id,x])=>fiTile(id,x,`<b>${esc(x.n)}</b><small>Decklist</small>`)).join('')}</div>`:''}`}
+<div class="ct2"><small class="cst">${deck?dstat:`${tot} Karten, Wert ca. ${eur(val)}`}</small>${cmdPick?'<button id="cmdx">Commander-Auswahl beenden</button>':''}${o.k==='d'&&tot?'<button id="anb" class="pri">Analyse</button>':''}${o.k==='d'?`<div class="seg" role="group" aria-label="Ansicht"><button id="dv1" aria-pressed="${dView!=='text'}">Visuell</button><button id="dv2" aria-pressed="${dView==='text'}">Text</button></div>`:''}</div></div>${subs.length?`<div class="fgrid">${subs.map(([id,x])=>fiTile(id,x,`<b>${esc(x.n)}</b><small>Decklist</small>`)).join('')}</div>`:''}`}
  if(!all.length){$('#main').innerHTML=head+'<div class="empty"><h2>Noch keine Karten</h2><p>Tippe auf „Importieren“ oder „Scannen“, um Karten hinzuzufügen.</p></div>';bindHead();return}
  const g=deck?DG:GR[$('#gr').value],gs=new Map();document.body.classList.toggle('dk',deck);const gl=$('#gr').closest&&$('#gr').closest('label');if(gl)gl.style.display=deck?'none':'';
  {const f=SO[$('#so').value];list.sort((a,b)=>dir*f(a,b))}
@@ -1153,6 +1169,147 @@ $('#pun').onchange=async e=>{ // angemeldet: Name im Konto reservieren (keine Do
 $('#pcn').oninput=e=>{const v=e.target.value.trim();colName=v==='Meine Sammlung'?'':v;try{localStorage.setItem('mtg-name',colName)}catch(x){}setTitle();pfDraw();cloud()};
 setTitle();pfDraw();
 $('#pr').onclick=refresh;
+// Deck-Analyse: Stärken, Schwächen, Kombos und Bracket-Einschätzung (Commander Brackets von Wizards of the Coast)
+const CMB=[ // bekannte Kombos [Karten, Ergebnis]; Commander Spellbook lässt keine Abfragen direkt aus dem Browser zu
+ [["Thassa's Oracle","Demonic Consultation"],'Sofortiger Sieg'],[["Thassa's Oracle","Tainted Pact"],'Sofortiger Sieg'],
+ [["Laboratory Maniac","Demonic Consultation"],'Sofortiger Sieg'],[["Laboratory Maniac","Tainted Pact"],'Sofortiger Sieg'],
+ [["Jace, Wielder of Mysteries","Demonic Consultation"],'Sofortiger Sieg'],[["Jace, Wielder of Mysteries","Tainted Pact"],'Sofortiger Sieg'],
+ [["Doomsday","Thassa's Oracle"],'Sofortiger Sieg (mit passendem Doomsday-Stapel)'],
+ [["Underworld Breach","Lion's Eye Diamond","Brain Freeze"],'Sofortiger Sieg durch Mahlen'],
+ [["Sensei's Divining Top","Bolas's Citadel","Aetherflux Reservoir"],'Sofortiger Sieg'],
+ [["Isochron Scepter","Dramatic Reversal"],'Unendlich Mana (mit Manasteinen für 3+ Mana)'],
+ [["Kiki-Jiki, Mirror Breaker","Zealous Conscripts"],'Unendlich Kreaturen mit Eile'],[["Kiki-Jiki, Mirror Breaker","Pestermite"],'Unendlich Kreaturen mit Eile'],
+ [["Kiki-Jiki, Mirror Breaker","Deceiver Exarch"],'Unendlich Kreaturen mit Eile'],[["Kiki-Jiki, Mirror Breaker","Restoration Angel"],'Unendlich Kreaturen mit Eile'],
+ [["Kiki-Jiki, Mirror Breaker","Felidar Guardian"],'Unendlich Kreaturen mit Eile'],[["Splinter Twin","Pestermite"],'Unendlich Kreaturen mit Eile'],
+ [["Splinter Twin","Deceiver Exarch"],'Unendlich Kreaturen mit Eile'],[["Saheeli Rai","Felidar Guardian"],'Unendlich Kreaturen mit Eile'],
+ [["Dualcaster Mage","Twinflame"],'Unendlich Kreaturen mit Eile'],[["Dualcaster Mage","Heat Shimmer"],'Unendlich Kreaturen mit Eile'],
+ [["Heliod, Sun-Crowned","Walking Ballista"],'Unendlich Schaden'],[["Mikaeus, the Unhallowed","Triskelion"],'Unendlich Schaden'],
+ [["Mikaeus, the Unhallowed","Walking Ballista"],'Unendlich Schaden'],
+ [["Exquisite Blood","Sanguine Bond"],'Unendlicher Lebensverlust'],[["Exquisite Blood","Vito, Thorn of the Dusk Rose"],'Unendlicher Lebensverlust'],
+ [["Exquisite Blood","Bloodthirsty Conqueror"],'Unendlicher Lebensverlust'],[["Sanguine Bond","Bloodthirsty Conqueror"],'Unendlicher Lebensverlust'],
+ [["Bloodchief Ascension","Mindcrank"],'Unendlicher Lebensverlust'],[["Chatterfang, Squirrel General","Pitiless Plunderer"],'Unendlicher Lebensverlust und Schätze'],
+ [["Niv-Mizzet, Parun","Curiosity"],'Unendlich Schaden und Karten'],[["Niv-Mizzet, Parun","Ophidian Eye"],'Unendlich Schaden und Karten'],
+ [["Niv-Mizzet, Parun","Tandem Lookout"],'Unendlich Schaden und Karten'],[["Niv-Mizzet, the Firemind","Curiosity"],'Unendlich Schaden und Karten'],
+ [["Niv-Mizzet, the Firemind","Ophidian Eye"],'Unendlich Schaden und Karten'],[["Niv-Mizzet, the Firemind","Tandem Lookout"],'Unendlich Schaden und Karten'],
+ [["Devoted Druid","Vizier of Remedies"],'Unendlich grünes Mana'],[["Bloom Tender","Freed from the Real"],'Unendlich Mana (bei 2+ Farben)'],
+ [["Grand Architect","Pili-Pala"],'Unendlich farbiges Mana'],[["Basalt Monolith","Rings of Brighthearth"],'Unendlich farbloses Mana'],
+ [["Basalt Monolith","Power Artifact"],'Unendlich farbloses Mana'],[["Grim Monolith","Power Artifact"],'Unendlich farbloses Mana'],
+ [["Kinnan, Bonder Prodigy","Basalt Monolith"],'Unendlich farbloses Mana'],[["Peregrine Drake","Deadeye Navigator"],'Unendlich Mana'],
+ [["Palinchron","Deadeye Navigator"],'Unendlich Mana'],[["Dockside Extortionist","Temur Sabertooth"],'Unendlich Mana (bei genug gegnerischen Artefakten/Verzauberungen)'],
+ [["Food Chain","Squee, the Immortal"],'Unendlich Mana für Kreaturen'],[["Food Chain","Eternal Scourge"],'Unendlich Mana für Kreaturen'],
+ [["Food Chain","Misthollow Griffin"],'Unendlich Mana für Kreaturen'],
+ [["Worldgorger Dragon","Animate Dead"],'Unendliche Schleife (Mana, Eintritts-Effekte)'],[["Worldgorger Dragon","Necromancy"],'Unendliche Schleife (Mana, Eintritts-Effekte)'],
+ [["Worldgorger Dragon","Dance of the Dead"],'Unendliche Schleife (Mana, Eintritts-Effekte)'],
+ [["Thopter Foundry","Sword of the Meek"],'Unendlich Thopter und Leben (mit Mana)'],[["Painter's Servant","Grindstone"],'Gegnerische Bibliothek komplett gemahlen'],
+ [["Helm of the Host","Godo, Bandit Warlord"],'Unendlich Kampfphasen'],[["Sword of Feast and Famine","Aggravated Assault"],'Unendlich Kampfphasen'],
+ [["Gravecrawler","Phyrexian Altar"],'Unendlich Opfern und Wiederbeleben (mit weiterem Zombie)'],[["Earthcraft","Squirrel Nest"],'Unendlich Eichhörnchen'],
+ [["The Gitrog Monster","Dakmor Salvage"],'Ganze Bibliothek ziehen (mit Abwurfmöglichkeit)']];
+const BN={1:['Exhibition','Themen- und Spaßdecks mit sehr niedriger Stärke.'],2:['Core','Etwa auf dem Niveau aktueller Vorkonstruierter: keine Game Changer, keine Kombos, keine Landzerstörung.'],3:['Upgraded','Verbessert: bis zu 3 Game Changer, keine frühen Zwei-Karten-Kombos, keine Massen-Landzerstörung.'],4:['Optimized','Optimiert: starke Karten ohne Einschränkungen.'],5:['cEDH','Turnierniveau, ganz auf schnelle Siege ausgelegt.']};
+const AN=new Map(); // Scryfall-Daten je Karten-ID (englischer Oracle-Text, Game-Changer-Kennzeichen)
+const ftxt=c=>[c.oracle_text||'',...(c.card_faces||[]).map(f=>f.oracle_text||'')].join('\n');
+async function anaLoad(ids){const need=[...new Set(ids)].filter(i=>!AN.has(i));
+ for(let i=0;i<need.length;i+=75){const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({identifiers:need.slice(i,i+75).map(id=>({id}))})});if(!r.ok)throw 0;const d=await r.json();for(const c of d.data||[])AN.set(c.id,c)}}
+function tags(c){ // Rolle einer Karte aus ihrem englischen Regeltext ableiten
+ const t=ftxt(c).toLowerCase().replace(/\([^)]*\)/g,''),ty=(c.type_line||'').split(' // ')[0],land=/\bLand\b/.test(ty),T=new Set();
+ if(land)T.add('land');
+ if(/destroy all (?:nonbasic )?lands|destroy all artifacts, creatures, and lands|destroy all permanents|sacrifices? all lands|each player sacrifices (?:x|half|\w+) lands|lands don't untap|can't untap more than (?:one|two) lands?|exile all lands|destroy each land/.test(t))T.add('mld');
+ if(/takes? (?:an|two|x) extra turns?/.test(t))T.add('extra');
+ if(!land&&(/\badd (?:\{|one mana|two mana|three mana|x mana|an amount of|that much|an additional)/.test(t)||/search your library for [^.]*?(?:land|plains|island|swamp|mountain|forest)[^.]*?onto the battlefield/.test(t)||/put (?:a|up to \w+) land cards? from your hand onto the battlefield/.test(t)||/play (?:an|two) additional lands?/.test(t)||/create (?:a|two|three|x) treasure/.test(t)))T.add('ramp');
+ if(/\bdraws? (?:a|an|one|two|three|four|five|six|seven|x|that many|\d+|cards equal|an additional) ?(?:cards?|additional)/.test(t)||/\binvestigate\b/.test(t)||/exile the top [^.]* of your library[^.]*\.[^.]*you may (?:play|cast)/.test(t))T.add('draw');
+ if(/(?:destroy|exile) (?:up to (?:one|two|three|x) )?(?:other |another )?target (?:[a-z]+ )?(?:creature|artifact|enchantment|planeswalker|permanent|battle|nonland permanent)(?! cards?)/.test(t)||/deals? (?:\d+|x|that much) damage to (?:any target|target creature|target planeswalker|target creature or planeswalker|up to (?:one|two|three) target)/.test(t)||/target (?:player|opponent) sacrifices (?:a|an|two)? ?(?:creature|nonland|artifact|enchantment|permanent|attacking)/.test(t)||/each opponent sacrifices (?:a|an) (?:creature|nonland|attacking)/.test(t)||/return (?:up to one )?target (?:nonland )?(?:creature|permanent|nonland permanent|artifact|enchantment)[^.]*to its owner's hand/.test(t)||/\bfights? (?:another )?(?:target|up to one target)/.test(t)||/target creature (?:an opponent controls )?gets -(?:\d+|x)\/-(?:\d+|x)/.test(t))T.add('removal');
+ if(!T.has('mld')&&(/(?:destroy|exile) all (?:other )?(?:[a-z]+ )?(?:creatures|nonland permanents|permanents|artifacts|enchantments|planeswalkers)/.test(t)||/all (?:other )?creatures get -/.test(t)||/deals? (?:\d+|x) damage to each (?:other )?creature/.test(t)||/return all (?:other )?(?:nonland )?(?:creatures|permanents|nonland permanents)[^.]*to their owners'? hands?/.test(t)||/each (?:player|opponent) sacrifices (?:all|that many|x|\w+) (?:creatures|nonland permanents)/.test(t)||/(?:destroy|exile) each (?:other )?(?:creature|nonland permanent)/.test(t)))T.add('wipe');
+ if(/counter target [a-z ,]*?spell/.test(t))T.add('counter');
+ for(const m of t.matchAll(/search your library for ([^.]*?)\bcards?\b(?! named)/g))if(!/land|plains|island|swamp|mountain|forest|with the same name/.test(m[1])){T.add('tutor');break}
+ if(/(?:target|creatures you control|permanents you control|your commander|equipped creature|enchanted creature|each creature you control|other [a-z]+s you control)[^.]*\b(?:gains?|has|have|gets?)\b[^.]*\b(?:hexproof|indestructible|shroud|protection from)/.test(t)||/phase out/.test(t)||/you have hexproof/.test(t))T.add('protect');
+ if(/return [^.]*?cards? from your graveyard to (?:the battlefield|your hand)/.test(t))T.add('recur');
+ return T}
+function deckReport(id){
+ const E=Object.values(col).filter(e=>e.fo===id&&e.b!=='side'&&e.b!=='maybe'),total=E.reduce((a,e)=>a+e.q,0);
+ const C=E.map(e=>({s:AN.get(e.c.id),q:e.q,cmd:e.b==='cmd'})).filter(x=>x.s);
+ const cnt={},lst={},add=(k,x)=>{cnt[k]=(cnt[k]||0)+x.q;(lst[k]=lst[k]||[]).push(x.s.name)};
+ const names=new Set(),qn=new Map(),byN=new Map();
+ for(const x of C){x.T=tags(x.s);for(const k of x.T)add(k,x);if(x.s.game_changer)add('gc',x);
+  for(const n of [x.s.name,x.s.name.split(' // ')[0]]){names.add(n);byN.set(n,x.s)}qn.set(x.s.name,(qn.get(x.s.name)||0)+x.q)}
+ const cmds=C.filter(x=>x.cmd),isC=cmds.length>0||total>=98,f=isC?1:Math.max(.4,total/100);
+ const ci=new Set(cmds.flatMap(x=>x.s.color_identity||[]));
+ const off=cmds.length?C.filter(x=>!x.cmd&&(x.s.color_identity||[]).some(k=>!ci.has(k))).map(x=>x.s.name):[];
+ const dup=isC?[...qn].filter(([n,q])=>q>1&&!/Basic/.test((byN.get(n)||{}).type_line||'')&&!/any number of cards named/i.test(ftxt(byN.get(n)||{}))).map(([n,q])=>q+'× '+n):[];
+ const nl=C.filter(x=>!x.T.has('land')),nq=nl.reduce((a,x)=>a+x.q,0),avg=nq?nl.reduce((a,x)=>a+(x.s.cmc||0)*x.q,0)/nq:0;
+ const combos=CMB.filter(([cs])=>cs.every(n=>names.has(n))).map(([cs,r])=>({cs,r,mv:cs.reduce((a,n)=>a+((byN.get(n)||{}).cmc||0),0)}));
+ const g=k=>cnt[k]||0,gc=g('gc'),early=combos.filter(c=>c.cs.length<=2&&c.mv<=6);
+ let b=2;const why=[];
+ if(gc){b=gc<=3?3:4;why.push(gc+' Game Changer')}
+ if(g('mld')){b=4;why.push('Massen-Landzerstörung')}
+ if(early.length){b=4;why.push('frühe Zwei-Karten-Kombo')}else if(combos.length){b=Math.max(b,3);why.push('Kombo für das späte Spiel')}
+ if(g('extra')>=3){b=4;why.push('mehrere Extrazüge')}else if(g('extra')){b=Math.max(b,3);why.push('Extrazüge')}
+ if(g('tutor')>=4&&b<3){b=3;why.push('viele Tutoren')}
+ if(b===4&&gc>=6&&early.length&&g('tutor')>=5&&avg<=2.6){b=5;why.push('sehr schnell und konstant')}
+ if(!why.length)why.push('keine Game Changer, Kombos, Extrazüge oder Landzerstörung gefunden');
+ const S=[],W=[],nm=a=>{const u=[...new Set(a||[])];return u.slice(0,8).join(', ')+(u.length>8?' …':'')},lo=Math.round((g('ramp')>=12?32:34)*f),hi=Math.round(40*f);
+ if(isC&&total!==100)W.push(['ar',`Das Deck hat ${total} Karten statt 100.`,'Sideboard und Maybeboard zählen nicht mit.']);
+ if(isC&&!cmds.length)W.push(['ar','Kein Commander markiert.','Im Menü ⋯ der Decklist „Commander wählen“ antippen, dann prüft die Analyse auch Farbidentität und Bracket genauer.']);
+ if(off.length)W.push(['ar',`${off.length} ${off.length===1?'Karte':'Karten'} außerhalb der Farbidentität des Commanders`,nm(off)]);
+ if(dup.length)W.push(['ar','Doppelte Karten (im Commander-Format ist jede Karte nur einmal erlaubt)',nm(dup)]);
+ const L=g('land');if(L<lo)W.push(['aw',`Wenige Länder (${L})`,`Üblich sind etwa ${Math.round(36*f)}–${Math.round(38*f)}, mit viel Beschleunigung etwas weniger.`]);else if(L>hi)W.push(['aw',`Sehr viele Länder (${L})`,'Das Deck zieht später im Spiel oft nur noch Länder.']);
+ const chk=(k,good,bad,gt,bt,rec)=>{const v=g(k);if(v>=good*f)S.push(['ag',`${gt} (${v})`,nm(lst[k])]);else if(v<bad*f)W.push(['aw',`${bt} (${v})`,`Empfohlen: etwa ${Math.round(rec*f)}. `+(v?nm(lst[k]):'')])};
+ chk('ramp',12,8,'Viel Beschleunigung','Wenig Beschleunigung',10);
+ chk('draw',12,8,'Viel Kartenvorteil','Wenig Kartenvorteil',10);
+ chk('removal',10,6,'Viel gezielte Entfernung','Wenig gezielte Entfernung',8);
+ if(isC){if(g('wipe')>=3)S.push(['ag',`Massenentfernung vorhanden (${g('wipe')})`,nm(lst.wipe)]);else if(!g('wipe'))W.push(['aw','Keine Massenentfernung','Gegen große Spielfelder der Gegner fehlen Antworten. Empfohlen: 2–4.'])}
+ if(g('counter')>=4)S.push(['ag',`Viel Interaktion durch Gegenzauber (${g('counter')})`,nm(lst.counter)]);
+ if(g('tutor')>=3)S.push(['ag',`Konstanz durch Tutoren (${g('tutor')})`,nm(lst.tutor)]);
+ if(g('protect')>=4)S.push(['ag',`Guter Schutz für wichtige Karten (${g('protect')})`,nm(lst.protect)]);else if(cmds.length&&!g('protect'))W.push(['aw','Kein Schutz für den Commander','Karten mit Fluchsicherheit oder Unzerstörbarkeit halten den Commander am Leben.']);
+ if(g('recur')>=4)S.push(['ag',`Rückholung aus dem Friedhof (${g('recur')})`,nm(lst.recur)]);
+ if(avg&&avg<=2.8)S.push(['ag',`Niedrige Manakurve (Ø ${avg.toFixed(2).replace('.',',')})`,'Das Deck kann früh viel ausspielen.']);else if(avg>=3.8)W.push(['aw',`Hohe Manakurve (Ø ${avg.toFixed(2).replace('.',',')})`,'Das Deck kommt langsam in Fahrt. Mehr Beschleunigung oder billigere Karten helfen.']);
+ if(combos.length)S.push(['ag','Kann per Kombo gewinnen',combos.map(c=>c.cs.join(' + ')).join('; ')]);
+ return{id,total,isC,f,cmds,ci,names,cnt,lst,g,avg,combos,early,b,why,S,W,C}}
+function reportHtml(R){
+ const li=([c,t,d])=>`<li><i class="${c}">${c==='ag'?'✓':c==='ar'?'✕':'!'}</i><div>${esc(t)}${d?`<small translate="no">${esc(d)}</small>`:''}</div></li>`,g=R.g;
+ const chips=[['Länder','land'],['Beschleunigung','ramp'],['Kartenvorteil','draw'],['Entfernung','removal'],['Massenentfernung','wipe'],['Gegenzauber','counter'],['Tutoren','tutor'],['Schutz','protect'],['Game Changer','gc']].map(([l,k])=>`<span>${l} <b>${g(k)}</b></span>`).join('');
+ return(R.isC?`<div class="abk"><span class="bn">${R.b}</span><div><b>Bracket ${R.b} · <span translate="no">${BN[R.b][0]}</span></b><p>${esc(BN[R.b][1])}</p><p>Grund: ${esc(R.why.join(', '))}.</p></div></div>`:'<p class="hint">Brackets gibt es nur für Commander-Decks (100 Karten mit Commander). Stärken und Schwächen werden auf die Deckgröße umgerechnet.</p>')
+ +`<div class="ach">${chips}<span>Ø Manawert <b>${R.avg.toFixed(2).replace('.',',')}</b></span></div>`
+ +`<h3 class="sh">Stärken</h3>${R.S.length?`<ul class="alst">${R.S.map(li).join('')}</ul>`:'<p class="hint">Keine besonderen Stärken gefunden.</p>'}`
+ +`<h3 class="sh">Schwächen</h3>${R.W.length?`<ul class="alst">${R.W.map(li).join('')}</ul>`:'<p class="hint">Keine deutlichen Schwächen gefunden.</p>'}`
+ +`<h3 class="sh">Kombos</h3>${R.combos.length?`<ul class="alst">${R.combos.map(c=>`<li><i class="aw">∞</i><div><span translate="no">${esc(c.cs.join(' + '))}</span><small>${esc(c.r)}${c.cs.length<=2&&c.mv<=6?', früh im Spiel möglich':''}</small></div></li>`).join('')}</ul>`:'<p class="hint">Keine bekannten Kombos gefunden. Geprüft wird eine eingebaute Liste häufiger Kombos.</p>'}`
+ +(g('gc')?`<h3 class="sh">Game Changer</h3><p class="hint" translate="no">${esc([...new Set(R.lst.gc)].join(', '))}</p>`:'')
+ +`<div class="row"><button class="pri" id="ansb">Verbesserungsvorschläge anzeigen</button><button id="anr">Erneut analysieren</button></div><div id="ansg"></div>`
+ +'<p class="hint">Automatische Einschätzung anhand der Kartentexte, keine offizielle Einstufung. Game-Changer-Liste von Scryfall.</p>'}
+async function analyze(id){
+ const box=$('#anb2'),dl=$('#ana');box.innerHTML='<p class="hint">Analysiere das Deck … Kartendaten werden bei Scryfall geladen.</p>';if(!dl.open)dl.showModal();
+ try{await anaLoad(Object.values(col).filter(e=>e.fo===id).map(e=>e.c.id))}catch(e){box.innerHTML='<p class="hint">Die Kartendaten konnten nicht geladen werden. Bitte Internetverbindung prüfen und erneut versuchen.</p>';return}
+ const R=deckReport(id);box.innerHTML=reportHtml(R);
+ $('#ansb').onclick=()=>suggest(R);$('#anr').onclick=()=>analyze(id)}
+$('#anx').onclick=()=>$('#ana').close();
+$('#ana').addEventListener('click',e=>{if(e.target===$('#ana'))$('#ana').close()});
+const slug=s=>s.split(' // ')[0].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/['’,.]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+async function sfNames(ns){const out=[];for(let i=0;i<ns.length;i+=75){try{const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({identifiers:ns.slice(i,i+75).map(name=>({name}))})});if(r.ok)out.push(...((await r.json()).data||[]))}catch(e){}}return out}
+async function suggest(R){
+ const box=$('#ansg');$('#ansb').disabled=true;box.innerHTML='<p class="hint">Suche Vorschläge …</p>';
+ const f=R.f,need=[['ramp','Mehr Beschleunigung',10],['draw','Mehr Kartenvorteil',10],['removal','Mehr gezielte Entfernung',8],['wipe','Massenentfernung',R.isC?2:0],['protect','Schutz für den Commander',R.cmds.length?2:0]].map(([k,l,n])=>[k,l,Math.max(0,Math.round(n*f)-R.g(k))]).filter(x=>x[2]>0);
+ const okGC=R.b>=4||(R.b===3&&R.g('gc')<3),cols=R.cmds.length?[...R.ci].join('').toLowerCase()||'c':[...new Set(R.C.flatMap(x=>x.s.colors||[]))].join('').toLowerCase()||'c';
+ const fits=c=>!R.names.has(c.name)&&!R.names.has(c.name.split(' // ')[0])&&(!R.cmds.length||(c.color_identity||[]).every(k=>R.ci.has(k)))&&(!R.isC||(c.legalities||{}).commander==='legal')&&!/\bLand\b/.test((c.type_line||'').split(' // ')[0]);
+ let pool=[],edh=[];
+ if(R.cmds.length){const cn=R.cmds.map(x=>slug(x.s.name)),tries=cn.length>1?[cn.join('-'),[...cn].reverse().join('-'),cn[0]]:cn;
+  for(const s of tries){try{const r=await fetch('https://json.edhrec.com/pages/commanders/'+s+'.json');if(!r.ok)continue;const d=await r.json(),L=((d.container||{}).json_dict||{}).cardlists||[];
+   const m=new Map();for(const l of L)if(!/lands|newcards/.test(l.tag))for(const v of l.cardviews||[])if(!m.has(v.name))m.set(v.name,{n:v.name,sc:(v.potential_decks?v.num_decks/v.potential_decks:0)+(v.synergy||0)});
+   edh=[...m.values()].filter(v=>!R.names.has(v.n)).sort((a,b)=>b.sc-a.sc);if(edh.length)break}catch(e){}}
+  if(edh.length){const by=new Map((await sfNames(edh.slice(0,150).map(v=>v.n))).map(c=>[c.name,c]));pool=edh.map(v=>by.get(v.n)).filter(Boolean)}}
+ const OQ={ramp:'otag:ramp',draw:'otag:card-advantage',removal:'otag:removal',wipe:'otag:board-wipe',protect:'(o:"gains hexproof" or o:"gain hexproof" or o:"gains indestructible" or o:"gain indestructible" or o:"has hexproof" or o:"has shroud")'};
+ const pick=new Map(),took=new Set(); // jede Karte nur in einer Kategorie vorschlagen
+ for(const [k,,n] of need){let L=pool.filter(c=>fits(c)&&!took.has(c.name)&&tags(c).has(k)&&(okGC||!c.game_changer));
+  if(L.length<n+2){try{const r=await fetch('https://api.scryfall.com/cards/search?order=edhrec&q='+encodeURIComponent(`${OQ[k]} ${R.cmds.length?'id':'c'}<=${cols}${R.isC?' legal:commander':''} -t:land`));if(r.ok)L=L.concat(((await r.json()).data||[]).filter(c=>fits(c)&&!took.has(c.name)&&tags(c).has(k)&&(okGC||!c.game_changer)&&!L.some(x=>x.name===c.name)))}catch(e){}}
+  L=L.slice(0,Math.min(6,n+2));L.forEach(c=>took.add(c.name));pick.set(k,L)}
+ const used=new Set([...pick.values()].flat().map(c=>c.name)),top=pool.filter(c=>fits(c)&&!used.has(c.name)&&(okGC||!c.game_changer)).slice(0,8);
+ const cut=R.C.filter(x=>!x.cmd&&!x.T.has('land')&&(x.s.cmc||0)>=5&&!['ramp','draw','removal','wipe','counter','tutor','protect','recur'].some(k=>x.T.has(k))&&!R.combos.some(c=>c.cs.includes(x.s.name))).sort((a,b)=>b.s.cmc-a.s.cmc).slice(0,5);
+ const owned=n=>Object.values(col).some(e=>own(e)&&e.c.n===n),all=new Map([...pick.values()].flat().concat(top).map(c=>[c.id,c]));
+ const item=c=>{const im=(c.image_uris||((c.card_faces||[])[0]||{}).image_uris||{}).small||'',tg=tags(c),rl=[['ramp','Beschleunigung'],['draw','Kartenvorteil'],['removal','Entfernung'],['wipe','Massenentfernung'],['counter','Gegenzauber'],['tutor','Tutor'],['protect','Schutz']].filter(([k])=>tg.has(k)).map(x=>x[1]).join(', ');
+  return`<li class="asg">${im?`<img alt="" loading="lazy" src="${esc(im)}">`:''}<div><span translate="no">${esc(c.name)}</span>${c.game_changer?'<span class="atag gc">Game Changer</span>':''}${owned(c.name)?'<span class="atag own">In deiner Sammlung</span>':''}<small>${esc(rl||(c.type_line||''))}</small></div><button data-add="${esc(c.id)}">+ Hinzufügen</button></li>`};
+ let h='';for(const [k,l] of need){const L=pick.get(k)||[];if(L.length)h+=`<h3 class="sh">${esc(l)}</h3><ul class="alst">${L.map(item).join('')}</ul>`}
+ if(top.length)h+=`<h3 class="sh">Beliebt bei diesem Commander</h3><ul class="alst">${top.map(item).join('')}</ul><p class="hint">Quelle: EDHREC (wie oft die Karte in Decks mit diesem Commander gespielt wird).</p>`;
+ if(cut.length)h+=`<h3 class="sh">Teure Karten zum Prüfen</h3><ul class="alst">${cut.map(x=>`<li><i class="aw">?</i><div><span translate="no">${esc(x.s.name)}</span><small>Manawert ${x.s.cmc}, keine Beschleunigung, Karten oder Entfernung</small></div></li>`).join('')}</ul><p class="hint">Platz für neue Karten: Prüfe, ob diese Karten nötig sind. Siegbringer und Schlüsselkarten deiner Strategie lieber behalten.</p>`;
+ if(!okGC)h+='<p class="hint">Game Changer werden nicht vorgeschlagen, damit das Deck in seinem Bracket bleibt.</p>';
+ box.innerHTML=h||'<p class="hint">Keine Vorschläge gefunden. Das Deck deckt die wichtigsten Bereiche schon gut ab.</p>';$('#ansb').disabled=false;
+ box.querySelectorAll('[data-add]').forEach(bt=>bt.onclick=async()=>{const c=all.get(bt.dataset.add);if(!c)return;bt.disabled=true;try{await fixPrices([c])}catch(e){}put(c,1,'',R.id,'');save();render();R.names.add(c.name);bt.textContent='✓ Hinzugefügt'})}
 // Sprache der Oberfläche: deutsche Texte werden beim Anzeigen übersetzt
 const P=`Meine Sammlung|My collection|Ma collection|Mi colección
 ✓ In Sammlung|✓ In collection|✓ Dans la collection|✓ En la colección
@@ -1433,6 +1590,29 @@ Ordner (für 1 Exemplar)|Folder (for 1 copy)|Dossier (pour 1 exemplaire)|Carpeta
 Bitte erst Karten auswählen.|Please select cards first.|Sélectionnez d’abord des cartes.|Selecciona cartas primero.
 ohne Preis|without price|sans prix|sin precio
 Lade Preise …|Loading prices …|Chargement des prix …|Cargando precios …
+Deck-Analyse|Deck analysis|Analyse du deck|Análisis del mazo
+Stärken|Strengths|Points forts|Puntos fuertes
+Schwächen|Weaknesses|Points faibles|Puntos débiles
+Kombos|Combos|Combos|Combos
+Verbesserungsvorschläge anzeigen|Show suggestions|Afficher des suggestions|Mostrar sugerencias
+Erneut analysieren|Analyze again|Analyser à nouveau|Analizar de nuevo
++ Hinzufügen|+ Add|+ Ajouter|+ Añadir
+✓ Hinzugefügt|✓ Added|✓ Ajouté|✓ Añadido
+In deiner Sammlung|In your collection|Dans ta collection|En tu colección
+Beliebt bei diesem Commander|Popular with this commander|Populaire avec ce commandant|Popular con este comandante
+Teure Karten zum Prüfen|Expensive cards to review|Cartes chères à vérifier|Cartas caras para revisar
+Mehr Beschleunigung|More ramp|Plus d’accélération|Más aceleración
+Mehr Kartenvorteil|More card advantage|Plus d’avantage de cartes|Más ventaja de cartas
+Mehr gezielte Entfernung|More targeted removal|Plus de retrait ciblé|Más eliminación selectiva
+Schutz für den Commander|Commander protection|Protection du commandant|Protección del comandante
+Massenentfernung|Board wipes|Balayages|Barridos
+Beschleunigung|Ramp|Accélération|Aceleración
+Kartenvorteil|Card advantage|Avantage de cartes|Ventaja de cartas
+Entfernung|Removal|Retrait|Eliminación
+Gegenzauber|Counterspells|Contresorts|Contrahechizos
+Tutoren|Tutors|Tuteurs|Tutores
+Schutz|Protection|Protection|Protección
+Suche Vorschläge …|Looking for suggestions …|Recherche de suggestions …|Buscando sugerencias …
 Konto|Account|Compte|Cuenta
 E-Mail|Email|E-mail|Correo electrónico
 Passwort (mind. 6 Zeichen)|Password (min. 6 characters)|Mot de passe (6 caractères min.)|Contraseña (mín. 6 caracteres)
