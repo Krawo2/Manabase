@@ -311,14 +311,82 @@ dialog.sheet{background:var(--bg);border:0;border-left:1px solid var(--ln);borde
  .acts{background:rgba(21,22,26,.92);border:1px solid var(--ln2)}
  dialog:not(.sheet){border:0;border-top:1px solid var(--ln)}
 }
+/* ===== Formen und Aufbau ===== */
+button,select,input[type=search],input[type=url],#sname,#url,#dn,.lb,.lb2{border-radius:999px;padding:8px 16px;min-height:38px}
+.icb{border-radius:50%}
+/* Kopfzeile: Titel links, Aktionen rechts, Kennzahlen als eigene Karte darunter */
+header{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;padding:14px 28px;border-bottom:0;background:rgba(12,13,16,.85);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+header h1{font-size:19px;margin-right:auto}
+.acts{gap:8px}#pf{order:0;margin-left:4px;width:38px;height:38px}
+/* Reiter als Unterstreichung über die ganze Breite */
+#tabs{margin:0;padding:0 28px;width:auto;gap:24px;background:none;border:0;border-bottom:1px solid var(--ln);border-radius:0;display:flex}
+#tabs button{background:none!important;border-radius:0;padding:10px 0 12px;min-height:0;color:var(--mu);font-weight:500;box-shadow:none!important;position:relative;flex:none}
+#tabs button.on{color:var(--tx)}
+#tabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--ac)}
+/* Kennzahlen */
+#stats.hero{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:4px 24px;margin:22px 28px 0;padding:20px 24px;border-radius:20px;background:linear-gradient(135deg,rgba(169,155,255,.14),rgba(169,155,255,.03) 60%),var(--pn);border:1px solid var(--ln);min-width:0;flex:none;font-size:13px}
+#stats.hero:empty{display:none}
+.hero .sv{display:flex;flex-direction:column;gap:2px;color:var(--mu)}
+.hero .sv small{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+#stats.hero .sv b{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.03em;color:var(--tx)}
+#stats.hero .sd{color:var(--mu);font-size:13px;padding-bottom:5px}
+/* Suche und Filter */
+.bar{padding:18px 28px 6px}
+.srch{gap:10px}.srch #q{border-radius:999px;min-height:44px;padding-left:42px;background-position:15px center}
+#tg{min-height:44px;padding:0 18px}
+#opts{border-radius:20px;padding:16px 18px}
+/* Übersicht */
+main{padding:0 28px 56px}
+.lhd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 14px}
+.lhd h2{font-size:17px;font-weight:650;margin:0;padding:0;border:0}
+.pill{min-height:32px;padding:5px 14px;font-size:13px;background:transparent;border:1px solid var(--ln2);color:var(--mu)}
+.pill:hover{color:var(--tx)}.pill.on{background:rgba(242,193,78,.12);border-color:rgba(242,193,78,.5);color:#f2c14e}
+.fgrid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:0}
+.fi{display:flex;align-items:center;gap:14px;min-height:0;padding:14px 16px;border-radius:16px;background:var(--pn);border:1px solid var(--ln);position:relative;transform:none}
+.fi:hover{background:var(--pn2);border-color:var(--ln2);transform:none;box-shadow:none}
+.fic{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--fc,var(--ac)) 18%,transparent);color:var(--fc,var(--ac))}
+.fic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fit{flex:1;min-width:0;display:grid;gap:2px}
+.fit b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fit small{color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi .fvb{position:static;font-size:20px;padding:4px;min-height:0;flex:none;color:#f2c14e;background:none;border:0}
+.fch{width:8px;height:8px;border-right:2px solid var(--mu);border-top:2px solid var(--mu);transform:rotate(45deg);margin-right:4px;flex:none}
+.fi.all{border-color:rgba(169,155,255,.35);background:linear-gradient(135deg,rgba(169,155,255,.1),transparent 70%),var(--pn)}
+.fadd{display:flex;align-items:center;justify-content:center;gap:10px;min-height:74px;border-radius:16px;border:1.5px dashed var(--ln2);background:transparent;color:var(--mu);font-weight:500}
+.fadd span{font-size:22px;line-height:1;font-weight:400}
+.fadd:hover{border-color:var(--ac);color:var(--tx);background:rgba(169,155,255,.06)}
+/* Ordneransicht */
+.chd2{margin:22px 0 14px}.ctt{font-size:26px}
+.ct1 .icb{width:38px;height:38px;font-size:20px}
+section{margin-top:18px}
+.empty{border:1.5px dashed var(--ln2);border-radius:20px;padding:56px 20px}
+/* Karten */
+.ci{border-radius:5%}
+.cap{text-align:left;padding:0 2px;color:var(--tx);font-weight:500}
+/* Seitenleiste und Fenster */
+.sg,.pcard{border-radius:18px}
+dialog{border-radius:24px}
+#sbar{border-radius:999px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);padding:8px 10px 8px 20px}
+#sbar #smsg:empty{display:none}
+@media(max-width:640px){
+ header{padding:12px 16px;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none} /* Unschärfe würde die feste Aktionsleiste an die Kopfzeile binden */
+ #tabs{padding:0 16px;gap:20px}#tabs button{flex:none;padding:10px 0 12px}
+ #stats.hero{margin:16px 16px 0;padding:16px 18px;border-radius:18px}#stats.hero .sv b{font-size:28px}
+ .bar{padding:14px 16px 4px}main{padding:0 16px calc(110px + env(safe-area-inset-bottom))}
+ .fgrid{grid-template-columns:1fr;gap:10px}
+ .acts{border-radius:999px;padding:6px}.acts button{border-radius:999px;min-height:46px}
+ #sbar{border-radius:20px;left:12px;right:12px;transform:none;width:auto}
+ dialog:not(.sheet){border-radius:24px 24px 0 0}
+}
 </style></head>
 <body>
 <header>
-<h1>Meine Sammlung</h1><div id="stats" aria-live="polite"></div>
+<h1>Meine Sammlung</h1>
 <div class="acts"><button class="pri" id="sc">Scannen</button><button id="open">Importieren</button></div>
 <button id="pf" class="av" aria-label="Profil und Einstellungen" title="Profil und Einstellungen">?</button><input type="file" id="file" accept=".json" hidden>
 </header>
 <nav id="tabs"><button data-t="ord">Sammlung</button><button data-t="dek">Decklisten</button></nav>
+<div id="stats" class="hero" aria-live="polite"></div>
 <div class="bar" id="bar">
 <div class="srch"><input type="search" id="q" placeholder="Suchen (Name, Typ, Text)" aria-label="Suchen"><button id="tg" aria-expanded="false">Filter</button></div><div id="opts">
 <div id="chips"></div>
@@ -474,9 +542,12 @@ function bindHead(){
 }
 function renderLists(){
  const isF=tab==='ord',items=Object.entries(ct).filter(([,x])=>x.k===(isF?'f':'d')&&(!favL||x.fav)).sort((a,b)=>(b[1].fav?1:0)-(a[1].fav?1:0)),cn=id=>Object.values(col).filter(e=>e.fo===id);
- const own0=Object.values(col).filter(own),allTile=isF&&!favL?`<div class="fi all" data-c="__all"><b>Komplette Sammlung</b><small>${own0.reduce((t,e)=>t+e.q,0)} Karten${own0.length?', '+eur(own0.reduce((t,e)=>t+price(e)*e.q,0)):''}</small><small>Alle Karten, auch die in Ordnern</small></div>`:'';
- $('#main').innerHTML=`<section><h2>${isF?'Sammlung':'Meine Decklisten'}</h2><div class="row">${isF?'<input id="nn" placeholder="Name des neuen Ordners" aria-label="Ordnername"><button class="pri" id="mk">Ordner erstellen</button>':'<button class="pri" id="mkd">Decklist einfügen</button>'}<button id="fvo">${favL?'★ Alle zeigen':'★ Nur Favoriten'}</button></div><div class="fgrid">${allTile}${items.map(([id,x])=>{const l=cn(id),v=l.reduce((t,e)=>t+price(e)*e.q,0);return`<div class="fi${x.c?' cl':''}" data-c="${id}"${x.c?` style="background:${x.c};border-color:${x.c};color:${ink(x.c)}"`:''}><button class="fvb" aria-label="Favorit">${x.fav?'★':'☆'}</button><b>${esc(x.n)}</b><small>${l.reduce((t,e)=>t+e.q,0)} Karten${v?', '+eur(v):''}${x.k==='d'&&x.p&&ct[x.p]?', in '+esc(ct[x.p].n):''}</small>${(()=>{const m=l.find(e=>e.b==='cmd');return m?`<small translate="no">★ ${esc(m.c.d||m.c.n)}</small>`:''})()}</div>`}).join('')||(allTile?'':'<p class="empty">Noch nichts vorhanden.</p>')}</div></section>`;
- if($('#mk'))$('#mk').onclick=()=>{const n=$('#nn').value.trim();if(!n)return;ct['f'+Date.now().toString(36)]={n,k:'f',p:''};save();render()};
+ const IC={all:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>',f:'<svg viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>',d:'<svg viewBox="0 0 24 24"><rect x="7" y="4" width="12" height="16" rx="2"/><path d="M5 7v11a2 2 0 0 0 2 2"/></svg>'};
+ const tile=(cls,dc,ic,st,body,fav)=>`<div class="fi${cls}" data-c="${dc}"${st}><span class="fic">${ic}</span><div class="fit">${body}</div>${fav===undefined?'<span class="fch" aria-hidden="true"></span>':`<button class="fvb" aria-label="Favorit">${fav?'★':'☆'}</button>`}</div>`;
+ const own0=Object.values(col).filter(own),allTile=isF&&!favL?tile(' all','__all',IC.all,'',`<b>Komplette Sammlung</b><small>${own0.reduce((t,e)=>t+e.q,0)} Karten${own0.length?' · '+eur(own0.reduce((t,e)=>t+price(e)*e.q,0)):''}</small><small>Alle Karten, auch die in Ordnern</small>`):'';
+ const addTile=`<button class="fadd" id="${isF?'mk':'mkd'}"><span>+</span>${isF?'Neuer Ordner':'Decklist einfügen'}</button>`;
+ $('#main').innerHTML=`<section><div class="lhd"><h2>${isF?'Sammlung':'Meine Decklisten'}</h2><button id="fvo" class="pill${favL?' on':''}">${favL?'★ Alle zeigen':'★ Nur Favoriten'}</button></div><div class="fgrid">${allTile}${items.map(([id,x])=>{const l=cn(id),v=l.reduce((t,e)=>t+price(e)*e.q,0);return tile('',id,IC[x.k==='d'?'d':'f'],x.c?` style="--fc:${x.c}"`:'',`<b>${esc(x.n)}</b><small>${l.reduce((t,e)=>t+e.q,0)} Karten${v?' · '+eur(v):''}${x.k==='d'&&x.p&&ct[x.p]?' · in '+esc(ct[x.p].n):''}</small>${(()=>{const m=l.find(e=>e.b==='cmd');return m?`<small translate="no">★ ${esc(m.c.d||m.c.n)}</small>`:''})()}`,!!x.fav)}).join('')}${favL&&!items.length?'<p class="empty">Noch nichts vorhanden.</p>':addTile}</div></section>`;
+ if($('#mk'))$('#mk').onclick=()=>{const n=(prompt(tr('Name des neuen Ordners'))||'').trim();if(!n)return;ct['f'+Date.now().toString(36)]={n,k:'f',p:''};save();render()};
  if($('#mkd'))$('#mkd').onclick=()=>openImp('new');
  bindHead();
 }
@@ -1132,6 +1203,7 @@ Meine Decklisten|My decklists|Mes listes de decks|Mis listas de mazos
 Name des neuen Ordners|Name of the new folder|Nom du nouveau dossier|Nombre de la carpeta nueva
 Ordnername|Folder name|Nom du dossier|Nombre de carpeta
 Ordner erstellen|Create folder|Créer un dossier|Crear carpeta
+Neuer Ordner|New folder|Nouveau dossier|Carpeta nueva
 Decklist einfügen|Paste decklist|Coller une decklist|Pegar lista de mazo
 Decklist|Decklist|Decklist|Lista de mazo
 ‹ Zurück|‹ Back|‹ Retour|‹ Atrás
