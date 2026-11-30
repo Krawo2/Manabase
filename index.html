@@ -467,7 +467,8 @@ dialog{border-radius:24px}
 <dialog id="imd"><div class="dl" style="display:block"><div class="shd"><h2>Bild wählen</h2><button id="imx">Schließen</button></div>
 <input type="search" id="imq" placeholder="Karte suchen" aria-label="Karte suchen">
 <div id="imgr" class="imgrid"></div>
-<div class="row"><button id="ima">Commander (automatisch)</button><button id="imn">Symbol statt Bild</button></div></div></dialog>
+<div class="row"><button class="pri" id="imu">Eigenes Bild hochladen</button><button id="ima">Commander (automatisch)</button><button id="imn">Symbol statt Bild</button></div>
+<input type="file" id="imf" class="vh" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif"></div></dialog>
 <dialog id="cwd"><div class="dl" style="display:block"><div class="shd"><h2>Farbe wählen</h2><span id="wpv"></span></div>
 <div id="whl" aria-label="Farbrad"><div id="wv"></div><i id="wm"></i></div>
 <label class="fld">Helligkeit<input type="range" id="wb" min="10" max="100" value="100"></label>
@@ -1098,12 +1099,14 @@ function fiTile(id,x,body,fav,cls=''){
  return`<div class="fi${cls}${c?' cl':''}" data-c="${id}"${c?` style="color:${ink(mixHex(c,x.c2))}"`:''}>${c?`<img class="fbg" alt="" src="${fillSvg(c,x.c2)}">`:''}<span class="fic${a?' im':''}">${a?`<img alt="" loading="lazy" src="${esc(a)}">`:FIC[x.k]||FIC.f}</span><div class="fit">${body}</div>${fav===undefined?'<span class="fch" aria-hidden="true"></span>':`<button class="fvb" aria-label="Favorit">${fav?'★':'☆'}</button>`}</div>`}
 function openImg(id){ // Bild für Ordner/Decklist aus den Karten darin wählen
  const o=ct[id],seen=new Set(),l=Object.values(col).filter(e=>e.fo===id&&e.c.i&&!seen.has(e.c.i)&&seen.add(e.c.i));
- const draw=()=>{const q=$('#imq').value.trim().toLowerCase(),cu=artOf(id,o);
-  $('#imgr').innerHTML=l.filter(e=>!q||(e.c.n+' '+e.c.d).toLowerCase().includes(q)).slice(0,90).map(e=>{const a=art(e.c.i);return`<button data-a="${esc(a)}" aria-pressed="${a===cu}"><img alt="" loading="lazy" src="${esc(a)}"><span translate="no">${esc(e.c.d||e.c.n)}</span></button>`}).join('')||`<p class="hint">${l.length?'Keine passende Karte.':'Keine Karten in diesem Ordner.'}</p>`};
+ const draw=()=>{const q=$('#imq').value.trim().toLowerCase(),cu=artOf(id,o),own=o.im&&o.im.startsWith('data:')?o.im:'';
+  $('#imgr').innerHTML=(own&&!q?`<button data-a="${own}" aria-pressed="true"><img alt="" src="${own}"><span>Eigenes Bild</span></button>`:'')+l.filter(e=>!q||(e.c.n+' '+e.c.d).toLowerCase().includes(q)).slice(0,90).map(e=>{const a=art(e.c.i);return`<button data-a="${esc(a)}" aria-pressed="${a===cu}"><img alt="" loading="lazy" src="${esc(a)}"><span translate="no">${esc(e.c.d||e.c.n)}</span></button>`}).join('')||`<p class="hint">${l.length?'Keine passende Karte.':'Keine Karten in diesem Ordner.'}</p>`};
  $('#imq').value='';$('#imq').oninput=draw;draw();$('#ima').hidden=o.k!=='d';
  const set=v=>{if(v===undefined)delete o.im;else o.im=v;save();$('#imd').close();render()};
  $('#imgr').onclick=e=>{const b=e.target.closest('button');if(b)set(b.dataset.a)};
  $('#imn').onclick=()=>set(o.k==='d'?'-':undefined);$('#ima').onclick=()=>set(undefined);$('#imx').onclick=()=>$('#imd').close();
+ $('#imu').onclick=()=>$('#imf').click(); // Galerie bzw. Fotoauswahl des Handys
+ $('#imf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{set(await squareImg(f,192,.85))}catch(x){alert(tr('Das Bild konnte nicht gespeichert werden.'))}}; // klein halten, wird mit der Sammlung in der Cloud gespeichert
  $('#imd').showModal()}
 let colName='';try{colName=localStorage.getItem('mtg-name')||''}catch(e){}
 function setTitle(){const h=$('header h1');h.textContent=colName||'Meine Sammlung';h.setAttribute('translate',colName?'no':'yes');document.title=colName||'Magic-Sammlung'}
@@ -1120,12 +1123,14 @@ const hasAv=()=>{try{return!!localStorage.getItem('mtg-avatar')}catch(e){return 
 $('#pf').onclick=()=>{$('#pun').value=uName();$('#pcn').value=colName;pfDraw();$('#set').showModal()}; // ohne Bild: direkt Bild auswählen
 $('#pfa').onclick=()=>$('#pfi').click(); // Galerie bzw. Fotoauswahl des Handys
 $('#setx').onclick=()=>$('#set').close();
-$('#pfi').onchange=async e=>{ // Bild quadratisch zuschneiden und verkleinert speichern
+async function squareImg(f,s,q){ // Bild quadratisch zuschneiden und verkleinert als Daten-URL liefern
+ const im=await createImageBitmap(f,{premultiplyAlpha:'none',colorSpaceConversion:'default'}).catch(()=>createImageBitmap(f)),z=Math.min(im.width,im.height),cv=document.createElement('canvas');cv.width=cv.height=s;
+ const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,(im.width-z)/2,(im.height-z)/2,z,z,0,0,s,s);
+ let d=cv.toDataURL('image/webp',q);if(!d.startsWith('data:image/webp'))d=cv.toDataURL('image/png'); // kein JPEG: Transparenz würde sonst schwarz und das Bild dunkler
+ return d}
+$('#pfi').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const im=await createImageBitmap(f,{premultiplyAlpha:'none',colorSpaceConversion:'default'}).catch(()=>createImageBitmap(f)),z=Math.min(im.width,im.height),cv=document.createElement('canvas');cv.width=cv.height=320;
-  const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,(im.width-z)/2,(im.height-z)/2,z,z,0,0,320,320);
-  let d=cv.toDataURL('image/webp',.92);if(!d.startsWith('data:image/webp'))d=cv.toDataURL('image/png'); // kein JPEG: Transparenz würde sonst schwarz und das Bild dunkler
-  localStorage.setItem('mtg-avatar',d);pfDraw();cloud()}
+ try{localStorage.setItem('mtg-avatar',await squareImg(f,320,.92));pfDraw();cloud()}
  catch(x){alert(tr('Das Bild konnte nicht gespeichert werden.'))}};
 
 $('#set').addEventListener('click',e=>{if(e.target===$('#set'))$('#set').close()});
@@ -1367,6 +1372,8 @@ Bild wählen|Choose image|Choisir une image|Elegir imagen
 Karte suchen|Search card|Chercher une carte|Buscar carta
 Commander (automatisch)|Commander (automatic)|Commandant (automatique)|Comandante (automático)
 Symbol statt Bild|Icon instead of image|Icône au lieu de l’image|Icono en lugar de imagen
+Eigenes Bild hochladen|Upload your own image|Importer ta propre image|Subir imagen propia
+Eigenes Bild|Own image|Image perso|Imagen propia
 Keine passende Karte.|No matching card.|Aucune carte correspondante.|Ninguna carta coincide.
 Keine Karten in diesem Ordner.|No cards in this folder.|Aucune carte dans ce dossier.|No hay cartas en esta carpeta.
 Abbrechen|Cancel|Annuler|Cancelar
