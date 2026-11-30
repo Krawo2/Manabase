@@ -1225,6 +1225,8 @@ Schon ein Konto? Anmelden|Already have an account? Sign in|Déjà un compte ? Se
 Die Passwörter stimmen nicht überein.|The passwords do not match.|Les mots de passe ne correspondent pas.|Las contraseñas no coinciden.
 Profilname oder Passwort falsch.|Profile name or password incorrect.|Nom de profil ou mot de passe incorrect.|Nombre de perfil o contraseña incorrectos.
 Bitte E-Mail oder Profilnamen eingeben.|Please enter your email or profile name.|Saisis ton e-mail ou ton nom de profil.|Introduce tu correo o nombre de perfil.
+Diesen Profilnamen gibt es nicht.|This profile name does not exist.|Ce nom de profil n’existe pas.|Este nombre de perfil no existe.
+Für diesen Profilnamen ist noch keine E-Mail hinterlegt. Melde dich einmal mit deiner E-Mail an, danach klappt es auch mit dem Profilnamen.|No email is stored for this profile name yet. Sign in once with your email, then the profile name will work too.|Aucun e-mail n’est encore lié à ce nom de profil. Connecte-toi une fois avec ton e-mail, ensuite le nom de profil fonctionnera aussi.|Este nombre de perfil aún no tiene correo asociado. Inicia sesión una vez con tu correo y después funcionará también con el nombre de perfil.
 Melde dich an oder registriere dich, um ein Profil anzulegen. Es wird online gespeichert, damit du auf Handy und PC dieselbe Sammlung hast.|Sign in or sign up to create a profile. It is stored online so you have the same collection on phone and PC.|Connecte-toi ou inscris-toi pour créer un profil. Il est enregistré en ligne pour avoir la même collection sur mobile et PC.|Inicia sesión o regístrate para crear un perfil. Se guarda en línea para tener la misma colección en el móvil y el PC.
 Abmelden|Sign out|Se déconnecter|Cerrar sesión
 Angemeldet als|Signed in as|Connecté en tant que|Sesión iniciada como
@@ -1332,7 +1334,7 @@ const lock=on=>{for(const s of ['#pun','#pcn','#pfa'])$(s).disabled=on;$('#plk')
 let dev=ls.get('mtg-dev');if(!dev){dev=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2));ls.set('mtg-dev',dev)}
 const done=()=>{const f=window.afterSync;window.afterSync=null;if(f)f()};
 const ERR={'auth/invalid-email':'Ungültige E-Mail-Adresse.','auth/invalid-credential':'E-Mail oder Passwort falsch.','auth/wrong-password':'E-Mail oder Passwort falsch.','auth/user-not-found':'E-Mail oder Passwort falsch.','auth/missing-password':'Das Passwort muss mindestens 6 Zeichen haben.','auth/weak-password':'Das Passwort muss mindestens 6 Zeichen haben.','auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto. Bitte anmelden.','auth/too-many-requests':'Zu viele Versuche. Bitte später erneut probieren.','auth/network-request-failed':'Keine Verbindung zum Internet.'};
-Object.assign(ERR,{'name-taken':'Dieser Profilname ist schon vergeben.','name-invalid':'Profilname: 3 bis 24 Zeichen aus Buchstaben, Zahlen, Leerzeichen, _ . -','name-missing':'Bitte einen Profilnamen eingeben.','pw-mismatch':'Die Passwörter stimmen nicht überein.','name-login':'Profilname oder Passwort falsch.','id-missing':'Bitte E-Mail oder Profilnamen eingeben.','permission-denied':'Keine Berechtigung. Sind die Firestore-Regeln für Profilnamen eingetragen?'});
+Object.assign(ERR,{'name-taken':'Dieser Profilname ist schon vergeben.','name-invalid':'Profilname: 3 bis 24 Zeichen aus Buchstaben, Zahlen, Leerzeichen, _ . -','name-missing':'Bitte einen Profilnamen eingeben.','pw-mismatch':'Die Passwörter stimmen nicht überein.','name-login':'Profilname oder Passwort falsch.','name-unknown':'Diesen Profilnamen gibt es nicht.','name-noemail':'Für diesen Profilnamen ist noch keine E-Mail hinterlegt. Melde dich einmal mit deiner E-Mail an, danach klappt es auch mit dem Profilnamen.','id-missing':'Bitte E-Mail oder Profilnamen eingeben.','permission-denied':'Keine Berechtigung. Sind die Firestore-Regeln für Profilnamen eingetragen?'});
 const fail=e=>{console.warn(e);say(ERR[e&&e.code]||'Das hat nicht geklappt.',true)};
 const nkey=n=>n.trim().toLowerCase().replace(/\s+/g,' '); // ein Name zählt unabhängig von Groß- und Kleinschreibung nur einmal
 const nchk=n=>{n=n.trim();if(!n)throw{code:'name-missing'};if(!/^[\p{L}\p{N} _.\-]{3,24}$/u.test(n)||!/[\p{L}\p{N}]/u.test(n))throw{code:'name-invalid'};return n};
@@ -1412,7 +1414,9 @@ else{
  async function who(v){ // Profilname -> E-Mail für die Anmeldung
   if(v.includes('@'))return v;
   const d=await S.getDoc(nref(v));
-  if(!d.exists()||!d.data().email)throw{code:'name-login'};return d.data().email}
+  if(!d.exists())throw{code:'name-unknown'};
+  if(!d.data().email)throw{code:'name-noemail'}; // Konto von vor der Anmeldung per Profilname: E-Mail wird bei der nächsten Anmeldung per E-Mail nachgetragen
+  return d.data().email}
  $('#adx').onclick=()=>$('#adl').close();
  $('#adl').addEventListener('click',e=>{if(e.target===$('#adl'))$('#adl').close()});
  $('#adw').onclick=()=>authOpen(!reg);
