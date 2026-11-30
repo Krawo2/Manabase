@@ -1219,13 +1219,13 @@ const TH=[ // Strategien: [Schlüssel, Name, Test(Regeltext, Typzeile)]
  ['counters','+1/+1-Marken',t=>/\+1\/\+1 counters?|proliferate/.test(t)],
  ['grave','Friedhof',t=>/from your graveyard|\bmills?\b|into your graveyard|flashback|\bescape\b|unearth|dredge|cards? in your graveyard/.test(t)],
  ['sac','Opfern',t=>/sacrifice (?:a|an|another|two|x) (?:creature|permanent|artifact|token|nontoken)|whenever (?:a|another|one or more) (?:nontoken )?creatures? (?:you control )?(?:dies|die)/.test(t)],
- ['spells','Spontanzauber und Hexereien',t=>/instant or sorcery|whenever you cast an? (?:instant|sorcery|noncreature)|magecraft|prowess|copy target (?:instant|sorcery)/.test(t)],
+ ['spells','Spontanzauber & Hexereien',t=>/instant or sorcery|whenever you cast an? (?:instant|sorcery|noncreature)|magecraft|prowess|copy target (?:instant|sorcery)/.test(t)],
  ['artifacts','Artefakte',t=>/artifacts? you control|whenever an artifact|artifact spells?|for each artifact|\baffinity\b|improvise|metalcraft/.test(t)],
  ['ench','Verzauberungen',t=>/enchantments? you control|whenever an enchantment|enchantment spells?|constellation|for each enchantment/.test(t)],
  ['life','Lebenspunkte',t=>/whenever you gain life|gain (?:\d+|x|that much) life|lifelink/.test(t)],
- ['landfall','Länder und Landfall',t=>/landfall|whenever a land (?:you control )?enters|play an additional land|play lands from|lands? from your graveyard/.test(t)],
- ['blink','Flackern und Eintritts-Effekte',t=>/exile [^.]*,? then return (?:it|that card|them|those cards)|return (?:it|that card|them) to the battlefield under (?:its|their) owner's control|whenever (?:a|another) (?:nontoken )?creature (?:you control )?enters/.test(t)],
- ['voltron','Ausrüstung und Auren',(t,ty)=>/\b(?:Equipment|Aura)\b/.test(ty)||/equipped creature|enchanted creature gets|\battach\b/.test(t)],
+ ['landfall','Länder & Landfall',t=>/landfall|whenever a land (?:you control )?enters|play an additional land|play lands from|lands? from your graveyard/.test(t)],
+ ['blink','Flackern & Eintritts-Effekte',t=>/exile [^.]*,? then return (?:it|that card|them|those cards)|return (?:it|that card|them) to the battlefield under (?:its|their) owner's control|whenever (?:a|another) (?:nontoken )?creature (?:you control )?enters/.test(t)],
+ ['voltron','Ausrüstung & Auren',(t,ty)=>/\b(?:Equipment|Aura)\b/.test(ty)||/equipped creature|enchanted creature gets|\battach\b/.test(t)],
  ['combat','Angriff',t=>/whenever [^.]* attacks|additional combat|creatures you control get \+\d|double strike|extra combat/.test(t)],
  ['wheel','Hand-Erneuerung',t=>/each player (?:discards|shuffles) their hand|whenever an opponent draws|discards? (?:their|your) hand, then draws?/.test(t)],
  ['pw','Planeswalker',(t,ty)=>/\bPlaneswalker\b/.test(ty)||/proliferate|loyalty/.test(t)],
@@ -1254,6 +1254,8 @@ function tags(c){ // Rolle, Strategie und Eigenschaften einer Karte aus ihrem en
  return{T,H,cov,inst,tap:tap&&!ctap,ctap,t}}
 const mcOf=c=>c.mana_cost||((c.card_faces||[])[0]||{}).mana_cost||'';
 const fmt=v=>v.toFixed(1).replace('.',',');
+const und=a=>a.length>1?a.slice(0,-1).join(', ')+' und '+a[a.length-1]:(a[0]||''); // Aufzählung mit „und“
+const pl=(n,s,p)=>n+' '+(n===1?s:p); // Anzahl mit Ein- oder Mehrzahl, z. B. pl(1,'Karte','Karten') → „1 Karte“
 const cl=(v,a=0,b=10)=>Math.max(a,Math.min(b,v));
 async function edhPage(cmds){ // EDHREC-Daten zum Commander: wie oft eine Karte in Decks mit ihm gespielt wird
  const cn=cmds.map(n=>slug(n)),tries=cn.length>1?[cn.join('-'),[...cn].reverse().join('-'),cn[0]]:cn;
@@ -1306,11 +1308,11 @@ function deckReport(id,edh){
  const q300=nl.filter(x=>!x.cmd&&x.s.edhrec_rank&&x.s.edhrec_rank<=300).length/Math.max(1,nl.filter(x=>!x.cmd).length);
  // Stärke-Profil (0–10, Richtwerte für 100 Karten)
  const P=[
-  ['Tempo',cl(5+(3.2-avg)*3+(g('cramp')/f-6)*.35-Math.max(0,g('tapped')/f-6)*.25),`Ø Manawert ${fmt(avg)}, ${g('cramp')} günstige Beschleuniger, ${g('tapped')} getappte${g('tapped')===1?'s Land':' Länder'}`],
-  ['Konstanz',cl(g('draw')/f*.25+g('engine')/f*.5+g('tutor')/f*.7+(Math.abs(L-lrec)<=2?.8:0)),`${g('draw')} Kartenvorteil (davon ${g('engine')} dauerhaft), ${g('tutor')} Tutoren`],
-  ['Interaktion',cl(g('removal')/f*.4+g('wipe')/f*.6+g('counter')/f*.4+g('inst')/f*.15+(KT.every(k=>cov[k])?.8:0)),`${g('removal')} gezielt, ${g('wipe')} Massenentfernung, ${g('counter')} Gegenzauber, ${g('inst')} zur Spontanzeit`],
-  ['Siegwege',cl(g('win')/f*.8+combos.length*2.5+(early.length?2:0)),`${g('win')} Siegbringer${combos.length?`, ${combos.length} Kombo${combos.length>1?'s':''}`:''}`],
-  ['Widerstand',cl(1+g('protect')/f*.8+g('recur')/f*.6),`${g('protect')} Schutz, ${g('recur')} Rückholung`],
+  ['Tempo',cl(5+(3.2-avg)*3+(g('cramp')/f-6)*.35-Math.max(0,g('tapped')/f-6)*.25),`Ø Manawert ${fmt(avg)}, ${pl(g('cramp'),'günstiger Beschleuniger','günstige Beschleuniger')}, ${pl(g('tapped'),'getapptes Land','getappte Länder')}`],
+  ['Konstanz',cl(g('draw')/f*.25+g('engine')/f*.5+g('tutor')/f*.7+(Math.abs(L-lrec)<=2?.8:0)),`${pl(g('draw'),'Karte','Karten')} mit Kartenvorteil (davon ${g('engine')} dauerhaft), ${pl(g('tutor'),'Tutor','Tutoren')}`],
+  ['Interaktion',cl(g('removal')/f*.4+g('wipe')/f*.6+g('counter')/f*.4+g('inst')/f*.15+(KT.every(k=>cov[k])?.8:0)),`${pl(g('removal'),'gezielte Entfernung','gezielte Entfernungen')}, ${pl(g('wipe'),'Massenentfernung','Massenentfernungen')}, ${pl(g('counter'),'Gegenzauber','Gegenzauber')}, ${pl(g('inst'),'Spontanzauber','Spontanzauber')}`],
+  ['Siegwege',cl(g('win')/f*.8+combos.length*2.5+(early.length?2:0)),`${pl(g('win'),'Siegbringer','Siegbringer')}${combos.length?', '+pl(combos.length,'Kombo','Kombos'):''}`],
+  ['Widerstand',cl(1+g('protect')/f*.8+g('recur')/f*.6),`${pl(g('protect'),'Schutzkarte','Schutzkarten')}, ${pl(g('recur'),'Rückholkarte','Rückholkarten')}`],
   ['Kartenstärke',cl(q300*15+gc*.6),`${Math.round(q300*100)} % gehören zu den 300 meistgespielten Commander-Karten`]];
  const pw=P.reduce((a,x)=>a+x[1],0)/P.length;
  if(b===4&&gc>=6&&early.length&&g('tutor')>=5&&avg<=2.6&&pw>=7.5){b=5;why.push('sehr schnell und konstant')}
@@ -1319,26 +1321,26 @@ function deckReport(id,edh){
  const ZB=[['ramp','Beschleunigung',10,14],['draw','Kartenvorteil',10,15],['removal','Gezielte Entfernung',8,12],['wipe','Massenentfernung',isC?2:1,5],['protect','Schutz',cmds.length?2:0,6],['recur','Rückholung',1,6],['win','Siegbringer',3,8],['gyhate','Friedhofs-Gegenmittel',1,4]].map(([k,l,lo,hi])=>({k,l,lo:Math.round(lo*f),hi:Math.max(1,Math.round(hi*f)),v:g(k)})).filter(x=>x.lo>0);
  // Schwächen (nach Gewicht sortiert) und Stärken
  const W=[],S=[],nm=a=>{const u=[...new Set(a||[])];return u.slice(0,8).join(', ')+(u.length>8?' …':'')},w=(p,t,d)=>W.push([p,t,d]);
- if(isC&&total!==100)w(3,`Das Deck hat ${total} Karten statt 100.`,'Sideboard und Maybeboard zählen nicht mit.');
+ if(isC&&total!==100)w(3,`Das Deck hat ${pl(total,'Karte','Karten')} statt 100.`,'Sideboard und Maybeboard zählen nicht mit.');
  if(isC&&!cmds.length)w(3,'Kein Commander markiert.','Im Menü ⋯ der Decklist „Commander wählen“, dann werden Farbidentität, Strategie und Bracket genauer.');
- if(off.length)w(3,`${off.length} ${off.length===1?'Karte':'Karten'} außerhalb der Farbidentität des Commanders`,nm(off));
+ if(off.length)w(3,`${pl(off.length,'Karte','Karten')} außerhalb der Farbidentität des Commanders`,nm(off));
  if(dup.length)w(3,'Doppelte Karten (im Commander-Format ist jede Karte nur einmal erlaubt)',nm(dup));
- if(L<lrec-2)w(L+g('ramp')>=lrec+10?1:3,`Zu wenige Länder: ${L}, empfohlen etwa ${lrec}`,`Berechnet nach Frank Karsten aus dem Ø Manawert (${fmt(avg)}) und ${g('cramp')+g('cdraw')} günstigen Beschleunigern und Kartenziehern. ${L+g('ramp')>=lrec+10?' Mit '+g('ramp')+' Beschleunigern kann das gewollt sein.':' Sonst bleibt das Deck oft auf zu wenig Mana hängen.'}`);
+ if(L<lrec-2)w(L+g('ramp')>=lrec+10?1:3,`Zu wenige Länder: ${L}, empfohlen etwa ${lrec}`,`Berechnet nach Frank Karsten aus dem Ø Manawert (${fmt(avg)}) und ${pl(g('cramp')+g('cdraw'),'günstigen Beschleuniger oder Kartenzieher','günstigen Beschleunigern und Kartenziehern')}.${L+g('ramp')>=lrec+10?' Mit '+g('ramp')+' Beschleunigern kann das gewollt sein.':' Sonst bleibt das Deck oft auf zu wenig Mana hängen.'}`);
  else if(L>lrec+3)w(1,`Eher viele Länder: ${L}, empfohlen etwa ${lrec}`,'Ein bis drei Länder weniger lassen Platz für Spielkarten.');
  const wide=themes.slice(0,2).some(x=>/tokens|combat|tribe/.test(x.k)); // viele eigene Kreaturen: Massenentfernung trifft vor allem einen selbst
  for(const z of ZB){if(z.v<z.lo)w(z.k==='gyhate'||z.k==='recur'||(z.k==='wipe'&&wide)?1:z.v<z.lo*.6&&/ramp|draw|removal/.test(z.k)?3:2,`${z.l}: ${z.v}, empfohlen mindestens ${z.lo}`,{ramp:'Mehr Mana früh im Spiel heißt, dass du deine starken Karten eher ausspielst. Günstige Manasteine und Land-Suche (Manawert 2) sind am wirksamsten.',draw:'Ohne Nachschub gehen dir nach den ersten Runden die Karten aus. Dauerhafte Kartenzieher (Verzauberungen, Kreaturen) sind besser als einmalige.',removal:'Gegnerische Commander und Schlüsselkarten musst du gezielt beantworten können.',wipe:'Gegen große Spielfelder der Gegner brauchst du einen Reset-Knopf.',protect:'Wird dein Commander ständig entfernt, wird er immer teurer. Fluchsicherheit oder Unzerstörbarkeit hilft.',recur:'Karten aus dem Friedhof zurückholen macht das Deck widerstandsfähiger.',win:'Das Deck braucht klare Wege, eine Partie auch zu beenden.',gyhate:'Gegen Friedhofs-Decks (Reanimation) hast du sonst keine Antwort.'}[z.k]+(z.k==='wipe'&&wide?' Bei vielen eigenen Kreaturen am besten einseitig oder als Notbremse.':'')+(z.v?' Bisher: '+nm(lst[z.k]):''));
   else if(z.v>=z.hi&&z.k!=='gyhate')S.push([`${z.l} gut abgedeckt (${z.v})`,nm(lst[z.k])])}
- const miss=KT.filter(k=>!cov[k]&&!(k==='planeswalker'));if(miss.length&&isC)w(2,`Keine Antwort auf ${miss.map(k=>KTN[k]).join(', ')}`,'Gegnerische Karten dieser Art kannst du nicht entfernen. Flexible Entfernung wie „bleibende Karte, die kein Land ist“ hilft.');
+ const miss=KT.filter(k=>!cov[k]&&!(k==='planeswalker'));if(miss.length&&isC)w(2,`Keine Antwort auf ${und(miss.map(k=>KTN[k]))}`,'Gegnerische Karten dieser Art kannst du nicht entfernen. Flexible Entfernung wie „bleibende Karte, die kein Land ist“ hilft.');
  if(g('draw')&&g('engine')<3*f)w(2,`Kaum dauerhafter Kartenvorteil (${g('engine')})`,'Einmalige Zieh-Effekte sind schnell verbraucht. Karten, die jede Runde ziehen, tragen durch lange Partien.');
- if(isC&&g('removal')+g('counter')&&g('inst')<4*f)w(1,`Wenig Interaktion zur Spontanzeit (${g('inst')})`,'Mit Spontanzaubern kannst du im Zug der Gegner reagieren, statt nur im eigenen.');
- if(g('early')<12*f)w(2,`Wenige frühe Züge: ${g('early')} Karten mit Manawert 0–2`,'In den ersten Runden passiert sonst wenig.');
- if(g('top')>10*f)w(2,`Kopflastig: ${g('top')} Karten mit Manawert 6 oder mehr`,'Zu viele teure Karten bleiben lange auf der Hand.');
+ if(isC&&g('removal')+g('counter')&&g('inst')<4*f)w(1,g('inst')?`Wenige Spontanzauber zur Interaktion (${g('inst')})`:'Keine Spontanzauber zur Interaktion','Mit Spontanzaubern kannst du im Zug der Gegner reagieren, statt nur im eigenen.');
+ if(g('early')<12*f)w(2,`Wenige frühe Züge: ${pl(g('early'),'Karte','Karten')} mit Manawert 0–2`,'In den ersten Runden passiert sonst wenig.');
+ if(g('top')>10*f)w(2,`Kopflastig: ${pl(g('top'),'Karte','Karten')} mit Manawert 6 oder mehr`,'Zu viele teure Karten bleiben lange auf der Hand.');
  if(avg>=3.6)w(2,`Hohe Manakurve (Ø ${fmt(avg)})`,'Das Deck kommt langsam in Fahrt. Mehr Beschleunigung oder günstigere Karten helfen.');
  if(g('tapped')>8*f)w(2,`Viele getappte Länder (${g('tapped')})`,'Jedes getappte Land kostet Tempo. Bedingt getappte Länder sind besser.');
  for(const r of colr)if(!mono&&r.have<r.need)w(r.have<r.need*.7?3:2,`Zu wenige ${MCN[r.k]}-Quellen: ${r.have}, empfohlen etwa ${r.need}`,`${Math.round(r.sh*100)} % deiner Farbsymbole sind ${MCN[r.k]}. Sonst kannst du die Karten oft nicht rechtzeitig wirken.`);
- if(syn!==null&&syn<.3)w(2,`Wenig Unterstützung für den Commander (${Math.round(syn*100)} % der Karten)`,`Der Commander spielt ${[...cth].map(k=>k==='tribe'?'Kreaturentyp '+tt:(TH.find(x=>x[0]===k)||[,k])[1]).join(', ')}. Karten mit diesem Thema machen ihn stärker.`);
+ if(syn!==null&&syn<.3)w(2,`Wenig Unterstützung für den Commander (${Math.round(syn*100)} % der Karten)`,`Der Commander spielt ${und([...cth].map(k=>k==='tribe'?'Kreaturentyp '+tt:(TH.find(x=>x[0]===k)||[,k])[1]))}. Karten mit ${cth.size>1?'diesen Themen':'diesem Thema'} machen ihn stärker.`);
  if(usual!==null&&usual<.4)w(1,`Viele ungewöhnliche Karten (${Math.round((1-usual)*100)} % nicht in der EDHREC-Liste dieses Commanders)`,'Kann gewollt sein. Sonst lohnt ein Blick auf die Vorschläge.');
- if(themes.length&&themes[0].c>=12*f)S.push([`Klare Strategie: ${themes[0].n} (${themes[0].c} Karten)`,nm(themes[0].l)]);
+ if(themes.length&&themes[0].c>=12*f)S.push([`Klare Strategie: ${themes[0].n} (${pl(themes[0].c,'Karte','Karten')})`,nm(themes[0].l)]);
  if(syn!==null&&syn>=.5)S.push([`Starke Abstimmung auf den Commander (${Math.round(syn*100)} % der Karten)`,'']);
  if(g('tutor')>=3)S.push([`Konstanz durch Tutoren (${g('tutor')})`,nm(lst.tutor)]);
  if(g('counter')>=4)S.push([`Viel Interaktion durch Gegenzauber (${g('counter')})`,nm(lst.counter)]);
@@ -1352,10 +1354,10 @@ function reportHtml(R){
  const li=([p,t,d])=>`<li><i class="${p>=3?'ar':p>=2?'aw':'am'}">${p>=3?'✕':p>=2?'!':'i'}</i><div>${esc(t)}${d?`<small>${esc(d)}</small>`:''}</div></li>`;
  return(R.isC?`<div class="abk"><span class="bn">${R.b}</span><div><b>Bracket ${R.b} · <span translate="no">${BN[R.b][0]}</span></b><p>${esc(BN[R.b][1])}</p><p>Grund: ${esc(R.why.join(', '))}.</p></div></div>`:'<p class="hint">Brackets gibt es nur für Commander-Decks (100 Karten mit Commander). Richtwerte werden auf die Deckgröße umgerechnet.</p>')
  +`<h3 class="sh">Stärke-Profil <b class="apv">${fmt(R.pw)} / 10</b></h3><ul class="alst">${R.P.map(([l,v,d])=>`<li class="apf"><div><span class="apl">${l}<b>${fmt(v)}</b></span>${bar(v,10,cc(v))}<small>${esc(d)}</small></div></li>`).join('')}</ul>`
- +`<h3 class="sh">Strategie</h3><ul class="alst">${R.themes.length?R.themes.slice(0,4).map(x=>`<li><i class="am">◆</i><div>${esc(x.n)}: ${x.c} Karten<small translate="no">${esc([...new Set(x.l)].slice(0,6).join(', '))}</small></div></li>`).join(''):'<li><i class="am">◆</i><div>Keine klare Strategie erkannt<small>Ein gemeinsames Thema (z. B. Spielsteine, Friedhof, Artefakte) macht Decks stärker.</small></div></li>'}${R.syn!==null?`<li><i class="am">★</i><div>Abstimmung auf den Commander: ${Math.round(R.syn*100)} %<small>Anteil der Karten, die ein Thema des Commanders unterstützen.</small></div></li>`:''}${R.usual!==null?`<li><i class="am">★</i><div>Übliche Karten für diesen Commander: ${Math.round(R.usual*100)} %<small>Laut EDHREC.</small></div></li>`:''}</ul>`
+ +`<h3 class="sh">Strategie</h3><ul class="alst">${R.themes.length?R.themes.slice(0,4).map(x=>`<li><i class="am">◆</i><div>${esc(x.n)}: ${pl(x.c,'Karte','Karten')}<small translate="no">${esc([...new Set(x.l)].slice(0,6).join(', '))}</small></div></li>`).join(''):'<li><i class="am">◆</i><div>Keine klare Strategie erkannt<small>Ein gemeinsames Thema (z. B. Spielsteine, Friedhof, Artefakte) macht Decks stärker.</small></div></li>'}${R.syn!==null?`<li><i class="am">★</i><div>Abstimmung auf den Commander: ${Math.round(R.syn*100)} %<small>Anteil der Karten, die ein Thema des Commanders unterstützen.</small></div></li>`:''}${R.usual!==null?`<li><i class="am">★</i><div>Übliche Karten für diesen Commander: ${Math.round(R.usual*100)} %<small>Laut EDHREC.</small></div></li>`:''}</ul>`
  +`<h3 class="sh">Kernbereiche</h3><ul class="alst">${R.ZB.map(z=>`<li class="apf"><div><span class="apl">${esc(z.l)}<b>${z.v} <small>Ziel ${z.lo}–${z.hi}</small></b></span>${bar(z.v,z.hi,z.v<z.lo?(z.v<z.lo*.6?'#e5534b':'#e8833a'):'#3fbf72')}</div></li>`).join('')}</ul>`
- +`<h3 class="sh">Manabasis</h3><ul class="alst"><li class="apf"><div><span class="apl">Länder<b>${R.L} <small>empfohlen ${R.lrec}</small></b></span>${bar(R.L,R.lrec*1.15,Math.abs(R.L-R.lrec)<=2?'#3fbf72':'#e8833a')}<small>Getappt: ${g('tapped')}, bedingt getappt: ${g('ctapped')}. Frühe Züge (Manawert 0–2): ${g('early')}, teure Karten (6+): ${g('top')}.</small></div></li>${R.mono?'':R.colr.map(r=>`<li class="apf"><div><span class="apl"><span>${mi(r.k)} ${MCN[r.k]}</span><b>${r.have} <small>Quellen, empfohlen ${r.need}</small></b></span>${bar(r.have,r.need*1.2,r.have>=r.need?'#3fbf72':r.have>=r.need*.7?'#e8833a':'#e5534b')}<small>${Math.round(r.sh*100)} % der Farbsymbole</small></div></li>`).join('')}</ul>`
- +`<h3 class="sh">Interaktion</h3><div class="ach">${KT.map(k=>`<span class="${R.cov[k]?'ag':'ar'}">${R.cov[k]?'✓':'✕'} ${KTN[k]} <b>${R.cov[k]||0}</b></span>`).join('')}<span>Spontanzeit <b>${g('inst')}</b></span><span>Gegenzauber <b>${g('counter')}</b></span></div>`
+ +`<h3 class="sh">Manabasis</h3><ul class="alst"><li class="apf"><div><span class="apl">Länder<b>${R.L} <small>empfohlen ${R.lrec}</small></b></span>${bar(R.L,R.lrec*1.15,Math.abs(R.L-R.lrec)<=2?'#3fbf72':'#e8833a')}<small>Getappt: ${g('tapped')}, bedingt getappt: ${g('ctapped')}. Frühe Züge (Manawert 0–2): ${g('early')}, teure Karten (6+): ${g('top')}.</small></div></li>${R.mono?'':R.colr.map(r=>`<li class="apf"><div><span class="apl"><span>${mi(r.k)} ${MCN[r.k]}</span><b>${r.have} <small>${r.have===1?'Quelle':'Quellen'}, empfohlen ${r.need}</small></b></span>${bar(r.have,r.need*1.2,r.have>=r.need?'#3fbf72':r.have>=r.need*.7?'#e8833a':'#e5534b')}<small>${Math.round(r.sh*100)} % der Farbsymbole</small></div></li>`).join('')}</ul>`
+ +`<h3 class="sh">Interaktion</h3><div class="ach">${KT.map(k=>`<span class="${R.cov[k]?'ag':'ar'}">${R.cov[k]?'✓':'✕'} ${KTN[k]} <b>${R.cov[k]||0}</b></span>`).join('')}<span>Spontanzauber <b>${g('inst')}</b></span><span>Gegenzauber <b>${g('counter')}</b></span></div>`
  +`<h3 class="sh">Baustellen</h3>${R.W.length?`<ul class="alst">${R.W.map(li).join('')}</ul>`:'<p class="hint">Keine deutlichen Schwächen gefunden.</p>'}`
  +`<h3 class="sh">Stärken</h3>${R.S.length?`<ul class="alst">${R.S.map(([t,d])=>li([0,t,d]).replace('class="am">i','class="ag">✓')).join('')}</ul>`:'<p class="hint">Keine besonderen Stärken gefunden.</p>'}`
  +`<h3 class="sh">Kombos</h3>${R.combos.length?`<ul class="alst">${R.combos.map(c=>`<li><i class="aw">∞</i><div><span translate="no">${esc(c.cs.join(' + '))}</span><small>${esc(c.r)}${c.cs.length<=2&&c.mv<=6?', früh im Spiel möglich':''}</small></div></li>`).join('')}</ul>`:'<p class="hint">Keine bekannten Kombos gefunden. Geprüft wird eine eingebaute Liste häufiger Kombos.</p>'}`
@@ -1723,7 +1725,6 @@ Konstanz|Consistency|Régularité|Consistencia
 Siegwege|Win conditions|Conditions de victoire|Formas de ganar
 Widerstand|Resilience|Résilience|Resiliencia
 Kartenstärke|Card quality|Qualité des cartes|Calidad de cartas
-Spontanzeit|Instant speed|Vitesse éphémère|Velocidad instantánea
 Rückholung|Recursion|Récursion|Recursión
 Siegbringer|Finishers|Finisseurs|Rematadores
 Friedhofs-Gegenmittel|Graveyard hate|Anti-cimetière|Contra cementerio
