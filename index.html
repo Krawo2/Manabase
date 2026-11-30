@@ -1500,21 +1500,24 @@ try{const im=document.createElement('img');im.id='whi';im.alt='';im.src=wheelImg
 catch(e){$('#whl').style.background='radial-gradient(circle closest-side,#fff,rgba(255,255,255,0)),conic-gradient('+Array.from({length:37},(_,i)=>`hsl(${a2h(i*10).toFixed(1)} 100% 50%) ${i*10}deg`).join(',')+')'}
 function cwDraw(){const R=$('#whl').offsetWidth/2,a=h2a(cwH)*Math.PI/180,c=hsv2hex(cwH,cwS,cwV);
  $('#wm').style.left=(R+Math.sin(a)*cwS*R)+'px';$('#wm').style.top=(R-Math.cos(a)*cwS*R)+'px';$('#wm').style.background=c;
- $('#wv').style.opacity=1-cwV;$('#wpv').style.background=c;$('#wpv').innerHTML=`<img alt="" src="${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' fill='${c}'/></svg>`)}">`;$('#wb').value=Math.round(cwV*100);
+ $('#wv').style.opacity=1-cwV;$('#wb').value=Math.round(cwV*100);
  $('#wb').style.background=`linear-gradient(to right,#000,${hsv2hex(cwH,cwS,1)})`;if(document.activeElement!==$('#whx'))$('#whx').value=c;
  document.querySelectorAll('#wsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));cwSync()}
 function cwPick(e){const b=$('#whl').getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;
- cwH=a2h((Math.atan2(x,-y)*180/Math.PI+360)%360);cwS=Math.min(1,Math.hypot(x,y)/(b.width/2));if(cwV<.15)cwV=1;cwDraw()}
+ cwH=a2h((Math.atan2(x,-y)*180/Math.PI+360)%360);cwS=Math.min(1,Math.hypot(x,y)/(b.width/2));if(cwV<.15)cwV=1;
+ if(!cwRaf)cwRaf=requestAnimationFrame(()=>{cwRaf=0;cwDraw()})} // höchstens einmal pro Bild zeichnen
+let cwRaf=0;
 // Farbverlauf: zwei Farben, der Farbkreis bearbeitet jeweils die ausgewählte
 let cwA=['',''],cwI=0;
-const swImg=c=>`<img alt="" src="${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' fill='${c}'/></svg>`)}">`;
+const solid=c=>svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' fill='${c}'/></svg>`);
+const setImg=(el,src)=>{let i=el.querySelector('img');if(!i){i=document.createElement('img');i.alt='';el.replaceChildren(i)}if(i.getAttribute('src')!==src)i.setAttribute('src',src)}; // vorhandenes Bild weiterverwenden statt neu aufzubauen, sonst flackert es
 function cwSync(){cwA[cwI]=hsv2hex(cwH,cwS,cwV);const g=$('#wgr').checked;$('.gsw').hidden=!g;
- $('#wc1').innerHTML=swImg(cwA[0]);$('#wc2').innerHTML=swImg(cwA[1]);$('#wc1').setAttribute('aria-pressed',cwI===0);$('#wc2').setAttribute('aria-pressed',cwI===1);
- if(g)$('#wpv').innerHTML=`<img alt="" src="${fillSvg(cwA[0],cwA[1])}">`}
+ setImg($('#wc1'),solid(cwA[0]));setImg($('#wc2'),solid(cwA[1]));$('#wc1').setAttribute('aria-pressed',cwI===0);$('#wc2').setAttribute('aria-pressed',cwI===1);
+ $('#wpv').style.background=g?cbg({c:cwA[0],c2:cwA[1]}):cwA[cwI];setImg($('#wpv'),g?fillSvg(cwA[0],cwA[1]):solid(cwA[cwI]))}
 const cwSel=i=>{cwI=i;hex2hsv(cwA[i]);cwDraw()};
 $('#wc1').onclick=()=>cwSel(0);$('#wc2').onclick=()=>cwSel(1);
 $('#wgr').onchange=()=>{if(!$('#wgr').checked&&cwI)cwSel(0);else cwDraw()};
-function openWheel(c,cb,c2){cwCb=cb;cwI=0;hex2hsv(c);cwA=[hsv2hex(cwH,cwS,cwV),c2||hsv2hex((cwH+45)%360,cwS,Math.max(.25,cwV*.55))];$('#wgr').checked=!!c2;$('#cwd').showModal();requestAnimationFrame(cwDraw)}
+function openWheel(c,cb,c2){cwCb=cb;cwI=0;hex2hsv(c);cwA=[hsv2hex(cwH,cwS,cwV),c2||hsv2hex((cwH+45)%360,cwS,cwV)];$('#wgr').checked=!!c2;$('#cwd').showModal();requestAnimationFrame(cwDraw)}
 $('#whl').onpointerdown=e=>{cwDrag=true;try{$('#whl').setPointerCapture(e.pointerId)}catch(x){}cwPick(e)};
 $('#whl').onpointermove=e=>{if(cwDrag)cwPick(e)};
 $('#whl').onpointerup=$('#whl').onpointercancel=()=>{cwDrag=false};
