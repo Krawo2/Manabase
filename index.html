@@ -423,7 +423,11 @@ dialog.ana{width:min(560px,100vw)}
 .alst{list-style:none;margin:0;padding:0;background:var(--pn);border:1px solid var(--ln);border-radius:16px;overflow:hidden}
 .alst li{padding:10px 14px;border-bottom:1px solid var(--ln);font-size:14px;display:flex;gap:10px;align-items:flex-start}.alst li:last-child{border-bottom:0}
 .alst li>i{flex:none;font-style:normal;width:18px;text-align:center}.alst li>div{flex:1;min-width:0}.alst small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
-.ag{color:#3fbf72}.aw{color:#e8833a}.ar{color:#e5534b}
+.ag{color:#3fbf72}.aw{color:#e8833a}.ar{color:#e5534b}.am{color:var(--mu)}
+.ach span.ag{color:#3fbf72}.ach span.ar{color:#e5534b}
+.abar{display:block;height:7px;border-radius:4px;background:var(--ln);overflow:hidden;margin:6px 0 2px}.abar>span{display:block;height:100%;border-radius:4px}
+.apl{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.apl b{font-variant-numeric:tabular-nums;white-space:nowrap}.apl b small{display:inline;font-weight:400}.apl .ms{width:15px;height:15px;vertical-align:-2px}
+.apv{float:right;color:var(--tx);font-size:13px}
 .asg{align-items:center!important}.asg img{width:44px;border-radius:4px;flex:none}.asg button{flex:none;padding:6px 10px;font-size:13px}
 .atag{display:inline-block;font-size:11px;border-radius:6px;padding:1px 6px;margin-left:6px;border:1px solid var(--ln);color:var(--mu)}.atag.gc{color:#e8833a}.atag.own{color:#3fbf72}
 #ana .row{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
@@ -1209,107 +1213,199 @@ const AN=new Map(); // Scryfall-Daten je Karten-ID (englischer Oracle-Text, Game
 const ftxt=c=>[c.oracle_text||'',...(c.card_faces||[]).map(f=>f.oracle_text||'')].join('\n');
 async function anaLoad(ids){const need=[...new Set(ids)].filter(i=>!AN.has(i));
  for(let i=0;i<need.length;i+=75){const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({identifiers:need.slice(i,i+75).map(id=>({id}))})});if(!r.ok)throw 0;const d=await r.json();for(const c of d.data||[])AN.set(c.id,c)}}
-function tags(c){ // Rolle einer Karte aus ihrem englischen Regeltext ableiten
- const t=ftxt(c).toLowerCase().replace(/\([^)]*\)/g,''),ty=(c.type_line||'').split(' // ')[0],land=/\bLand\b/.test(ty),T=new Set();
+const KT=['creature','artifact','enchantment','planeswalker'],KTN={creature:'Kreaturen',artifact:'Artefakte',enchantment:'Verzauberungen',planeswalker:'Planeswalker'};
+const TH=[ // Strategien: [Schlüssel, Name, Test(Regeltext, Typzeile)]
+ ['tokens','Spielsteine',t=>/create [^.]*tokens?|populate/.test(t)],
+ ['counters','+1/+1-Marken',t=>/\+1\/\+1 counters?|proliferate/.test(t)],
+ ['grave','Friedhof',t=>/from your graveyard|\bmills?\b|into your graveyard|flashback|\bescape\b|unearth|dredge|cards? in your graveyard/.test(t)],
+ ['sac','Opfern',t=>/sacrifice (?:a|an|another|two|x) (?:creature|permanent|artifact|token|nontoken)|whenever (?:a|another|one or more) (?:nontoken )?creatures? (?:you control )?(?:dies|die)/.test(t)],
+ ['spells','Spontanzauber und Hexereien',t=>/instant or sorcery|whenever you cast an? (?:instant|sorcery|noncreature)|magecraft|prowess|copy target (?:instant|sorcery)/.test(t)],
+ ['artifacts','Artefakte',t=>/artifacts? you control|whenever an artifact|artifact spells?|for each artifact|\baffinity\b|improvise|metalcraft/.test(t)],
+ ['ench','Verzauberungen',t=>/enchantments? you control|whenever an enchantment|enchantment spells?|constellation|for each enchantment/.test(t)],
+ ['life','Lebenspunkte',t=>/whenever you gain life|gain (?:\d+|x|that much) life|lifelink/.test(t)],
+ ['landfall','Länder und Landfall',t=>/landfall|whenever a land (?:you control )?enters|play an additional land|play lands from|lands? from your graveyard/.test(t)],
+ ['blink','Flackern und Eintritts-Effekte',t=>/exile [^.]*,? then return (?:it|that card|them|those cards)|return (?:it|that card|them) to the battlefield under (?:its|their) owner's control|whenever (?:a|another) (?:nontoken )?creature (?:you control )?enters/.test(t)],
+ ['voltron','Ausrüstung und Auren',(t,ty)=>/\b(?:Equipment|Aura)\b/.test(ty)||/equipped creature|enchanted creature gets|\battach\b/.test(t)],
+ ['combat','Angriff',t=>/whenever [^.]* attacks|additional combat|creatures you control get \+\d|double strike|extra combat/.test(t)],
+ ['wheel','Hand-Erneuerung',t=>/each player (?:discards|shuffles) their hand|whenever an opponent draws|discards? (?:their|your) hand, then draws?/.test(t)],
+ ['pw','Planeswalker',(t,ty)=>/\bPlaneswalker\b/.test(ty)||/proliferate|loyalty/.test(t)],
+ ['drain','Lebensverlust der Gegner',t=>/each opponent loses (?:\d+|x|that much) life|deals? (?:\d+|x) damage to each opponent/.test(t)]];
+function tags(c){ // Rolle, Strategie und Eigenschaften einer Karte aus ihrem englischen Regeltext
+ const t=ftxt(c).toLowerCase().replace(/\([^)]*\)/g,''),fty=c.type_line||'',ty=fty.split(' // ')[0],land=/\bLand\b/.test(ty),T=new Set(),H=new Set(),cov=new Set();
  if(land)T.add('land');
  if(/destroy all (?:nonbasic )?lands|destroy all artifacts, creatures, and lands|destroy all permanents|sacrifices? all lands|each player sacrifices (?:x|half|\w+) lands|lands don't untap|can't untap more than (?:one|two) lands?|exile all lands|destroy each land/.test(t))T.add('mld');
  if(/takes? (?:an|two|x) extra turns?/.test(t))T.add('extra');
  if(!land&&(/\badd (?:\{|one mana|two mana|three mana|x mana|an amount of|that much|an additional)/.test(t)||/search your library for [^.]*?(?:land|plains|island|swamp|mountain|forest)[^.]*?onto the battlefield/.test(t)||/put (?:a|up to \w+) land cards? from your hand onto the battlefield/.test(t)||/play (?:an|two) additional lands?/.test(t)||/create (?:a|two|three|x) treasure/.test(t)))T.add('ramp');
  if(/\bdraws? (?:a|an|one|two|three|four|five|six|seven|x|that many|\d+|cards equal|an additional) ?(?:cards?|additional)/.test(t)||/\binvestigate\b/.test(t)||/exile the top [^.]* of your library[^.]*\.[^.]*you may (?:play|cast)/.test(t))T.add('draw');
+ if(T.has('draw')&&!/\b(?:Instant|Sorcery)\b/.test(ty)&&/whenever|at the beginning|\{t\}|\}: |pay [^.]*: /.test(t))T.add('engine');
  if(/(?:destroy|exile) (?:up to (?:one|two|three|x) )?(?:other |another )?target (?:[a-z]+ )?(?:creature|artifact|enchantment|planeswalker|permanent|battle|nonland permanent)(?! cards?)/.test(t)||/deals? (?:\d+|x|that much) damage to (?:any target|target creature|target planeswalker|target creature or planeswalker|up to (?:one|two|three) target)/.test(t)||/target (?:player|opponent) sacrifices (?:a|an|two)? ?(?:creature|nonland|artifact|enchantment|permanent|attacking)/.test(t)||/each opponent sacrifices (?:a|an) (?:creature|nonland|attacking)/.test(t)||/return (?:up to one )?target (?:nonland )?(?:creature|permanent|nonland permanent|artifact|enchantment)[^.]*to its owner's hand/.test(t)||/\bfights? (?:another )?(?:target|up to one target)/.test(t)||/target creature (?:an opponent controls )?gets -(?:\d+|x)\/-(?:\d+|x)/.test(t))T.add('removal');
  if(!T.has('mld')&&(/(?:destroy|exile) all (?:other )?(?:[a-z]+ )?(?:creatures|nonland permanents|permanents|artifacts|enchantments|planeswalkers)/.test(t)||/all (?:other )?creatures get -/.test(t)||/deals? (?:\d+|x) damage to each (?:other )?creature/.test(t)||/return all (?:other )?(?:nonland )?(?:creatures|permanents|nonland permanents)[^.]*to their owners'? hands?/.test(t)||/each (?:player|opponent) sacrifices (?:all|that many|x|\w+) (?:creatures|nonland permanents)/.test(t)||/(?:destroy|exile) each (?:other )?(?:creature|nonland permanent)/.test(t)))T.add('wipe');
+ if(T.has('removal')||T.has('wipe'))for(const s of t.split(/[.\n]/))if(/destroy|exile|owner's hand|owners' hands|sacrifices|damage to|gets? -/.test(s)&&/target|all |each /.test(s)&&!/graveyard/.test(s)){
+  if(/nonland permanent|\bpermanents?\b/.test(s))KT.forEach(x=>cov.add(x));for(const x of KT)if(new RegExp('\\b'+x).test(s))cov.add(x);if(/any target/.test(s)){cov.add('creature');cov.add('planeswalker')}}
  if(/counter target [a-z ,]*?spell/.test(t))T.add('counter');
  for(const m of t.matchAll(/search your library for ([^.]*?)\bcards?\b(?! named)/g))if(!/land|plains|island|swamp|mountain|forest|with the same name/.test(m[1])){T.add('tutor');break}
  if(/(?:target|creatures you control|permanents you control|your commander|equipped creature|enchanted creature|each creature you control|other [a-z]+s you control)[^.]*\b(?:gains?|has|have|gets?)\b[^.]*\b(?:hexproof|indestructible|shroud|protection from)/.test(t)||/phase out/.test(t)||/you have hexproof/.test(t))T.add('protect');
  if(/return [^.]*?cards? from your graveyard to (?:the battlefield|your hand)/.test(t))T.add('recur');
- return T}
-function deckReport(id){
+ if(/exile (?:all |each |target )?(?:cards? from )?(?:a |target player's |each opponent's |all )?graveyards?|exile [^.]*from (?:a|all|each|target player's|an opponent's) graveyards?|cards in graveyards can't|would be put into an opponent's graveyard/.test(t))T.add('gyhate');
+ if(/you win the game|creatures you control get \+(?:\d+|x)\/\+(?:\d+|x)|each opponent loses (?:\d+|x|half)|deals? (?:\d+|x) damage to each opponent|additional combat phase|extra combat|\binfect\b|poison counters?|double (?:the )?(?:damage|power)/.test(t)||(/\bCreature\b/.test(ty)&&+c.power>=7))T.add('win');
+ for(const [k,,f] of TH)if(f(t,fty))H.add(k);
+ const inst=/\bInstant\b/.test(fty)||(c.keywords||[]).includes('Flash')||/\}: [^.]*(?:destroy|exile|counter target|damage to)/.test(t);
+ const tap=land&&/enters (?:the battlefield )?tapped/.test(t),ctap=tap&&/unless|you may pay|if you control/.test(t);
+ return{T,H,cov,inst,tap:tap&&!ctap,ctap,t}}
+const mcOf=c=>c.mana_cost||((c.card_faces||[])[0]||{}).mana_cost||'';
+const fmt=v=>v.toFixed(1).replace('.',',');
+const cl=(v,a=0,b=10)=>Math.max(a,Math.min(b,v));
+async function edhPage(cmds){ // EDHREC-Daten zum Commander: wie oft eine Karte in Decks mit ihm gespielt wird
+ const cn=cmds.map(n=>slug(n)),tries=cn.length>1?[cn.join('-'),[...cn].reverse().join('-'),cn[0]]:cn;
+ for(const s of tries){try{const r=await fetch('https://json.edhrec.com/pages/commanders/'+s+'.json');if(!r.ok)continue;const d=await r.json(),L=((d.container||{}).json_dict||{}).cardlists||[],m=new Map();
+  for(const l of L)for(const v of l.cardviews||[])if(!m.has(v.name))m.set(v.name,{n:v.name,inc:v.potential_decks?v.num_decks/v.potential_decks:0,syn:v.synergy||0,land:/lands/.test(l.tag)});
+  if(m.size)return m}catch(e){}}
+ return null}
+function deckReport(id,edh){
  const E=Object.values(col).filter(e=>e.fo===id&&e.b!=='side'&&e.b!=='maybe'),total=E.reduce((a,e)=>a+e.q,0);
  const C=E.map(e=>({s:AN.get(e.c.id),q:e.q,cmd:e.b==='cmd'})).filter(x=>x.s);
- const cnt={},lst={},add=(k,x)=>{cnt[k]=(cnt[k]||0)+x.q;(lst[k]=lst[k]||[]).push(x.s.name)};
- const names=new Set(),qn=new Map(),byN=new Map();
- for(const x of C){x.T=tags(x.s);for(const k of x.T)add(k,x);if(x.s.game_changer)add('gc',x);
+ const cnt={},lst={},add=(k,x)=>{cnt[k]=(cnt[k]||0)+x.q;(lst[k]=lst[k]||[]).push(x.s.name)},g=k=>cnt[k]||0;
+ const names=new Set(),qn=new Map(),byN=new Map(),thc={},thl={},tribe=new Map(),pip={},src={},cov={},covL={};
+ for(const x of C){const a=tags(x.s);Object.assign(x,a);x.mv=x.s.cmc||0;x.nl=!x.T.has('land');
+  for(const k of x.T)add(k,x);if(x.s.game_changer)add('gc',x);if(x.inst&&(x.T.has('removal')||x.T.has('counter')||x.T.has('wipe')))add('inst',x);
+  if(x.tap)add('tapped',x);if(x.ctap)add('ctapped',x);if(x.nl&&x.mv<=2&&x.T.has('ramp'))add('cramp',x);if(x.nl&&x.mv<=2&&x.T.has('draw'))add('cdraw',x);if(x.nl&&x.mv<=2)add('early',x);if(x.nl&&x.mv>=6)add('top',x);
+  if(!x.cmd)for(const k of x.H){thc[k]=(thc[k]||0)+x.q;(thl[k]=thl[k]||[]).push(x.s.name)}
+  for(const k of x.cov){cov[k]=(cov[k]||0)+x.q;(covL[k]=covL[k]||[]).push(x.s.name)}
+  const ty=(x.s.type_line||'').split(' // ')[0];if(/\bCreature\b/.test(ty)&&ty.includes('—'))for(const st of ty.split('—')[1].trim().split(/\s+/))tribe.set(st,(tribe.get(st)||0)+x.q);
+  if(x.nl){const p=pips(mcOf(x.s));for(const k in p)if(k!=='C')pip[k]=(pip[k]||0)+p[k]*x.q}
+  if(!x.nl||x.T.has('ramp'))for(const k of (x.s.produced_mana||[]))if('WUBRG'.includes(k))src[k]=(src[k]||0)+x.q;
   for(const n of [x.s.name,x.s.name.split(' // ')[0]]){names.add(n);byN.set(n,x.s)}qn.set(x.s.name,(qn.get(x.s.name)||0)+x.q)}
- const cmds=C.filter(x=>x.cmd),isC=cmds.length>0||total>=98,f=isC?1:Math.max(.4,total/100);
- const ci=new Set(cmds.flatMap(x=>x.s.color_identity||[]));
+ const cmds=C.filter(x=>x.cmd),isC=cmds.length>0||total>=98,f=isC?1:Math.max(.4,total/100),ci=new Set(cmds.flatMap(x=>x.s.color_identity||[]));
  const off=cmds.length?C.filter(x=>!x.cmd&&(x.s.color_identity||[]).some(k=>!ci.has(k))).map(x=>x.s.name):[];
  const dup=isC?[...qn].filter(([n,q])=>q>1&&!/Basic/.test((byN.get(n)||{}).type_line||'')&&!/any number of cards named/i.test(ftxt(byN.get(n)||{}))).map(([n,q])=>q+'× '+n):[];
- const nl=C.filter(x=>!x.T.has('land')),nq=nl.reduce((a,x)=>a+x.q,0),avg=nq?nl.reduce((a,x)=>a+(x.s.cmc||0)*x.q,0)/nq:0;
- const combos=CMB.filter(([cs])=>cs.every(n=>names.has(n))).map(([cs,r])=>({cs,r,mv:cs.reduce((a,n)=>a+((byN.get(n)||{}).cmc||0),0)}));
- const g=k=>cnt[k]||0,gc=g('gc'),early=combos.filter(c=>c.cs.length<=2&&c.mv<=6);
- let b=2;const why=[];
+ const nl=C.filter(x=>x.nl),nq=nl.reduce((a,x)=>a+x.q,0),avg=nq?nl.reduce((a,x)=>a+x.mv*x.q,0)/nq:0;
+ const combos=CMB.filter(([cs])=>cs.every(n=>names.has(n))).map(([cs,r])=>({cs,r,mv:cs.reduce((a,n)=>a+((byN.get(n)||{}).cmc||0),0)})),early=combos.filter(c=>c.cs.length<=2&&c.mv<=6);
+ // Strategie: Themen der Karten, Kreaturentyp und Themen des Commanders
+ const [tt,tn]=[...tribe].filter(([k])=>!/^(?:Human|Wizard|Warrior|Soldier|Shaman|Cleric|Rogue)$/.test(k)||tribe.get(k)>=15*f).sort((a,b)=>b[1]-a[1])[0]||['',0];
+ const TY={artifacts:[/\bArtifact\b/,20],ench:[/\bEnchantment\b/,15],spells:[/\b(?:Instant|Sorcery)\b/,25]}; // viele Karten eines Typs zählen auch als Strategie
+ for(const k in TY){const l=C.filter(x=>x.nl&&!x.cmd&&TY[k][0].test(x.s.type_line||'')),n=l.reduce((a,x)=>a+x.q,0);if(n>=TY[k][1]*f&&n>(thc[k]||0)){thc[k]=n;thl[k]=l.map(x=>x.s.name)}}
+ const themes=TH.map(([k,n])=>({k,n,c:thc[k]||0,l:thl[k]||[]})).filter(x=>x.c>=6*f).sort((a,b)=>b.c-a.c);
+ if(g('ramp')>=18*f)themes.push({k:'rampx',n:'Viel Mana (Ramp)',c:g('ramp'),l:lst.ramp});
+ if(tt&&tn>=10*f)themes.unshift({k:'tribe',n:'Kreaturentyp '+tt,c:tn,l:C.filter(x=>(x.s.type_line||'').includes(tt)).map(x=>x.s.name)});
+ const cth=new Set(cmds.flatMap(x=>[...x.H]));if(tt&&cmds.some(x=>x.t.includes(tt.toLowerCase())))cth.add('tribe');
+ const fitsCmd=(a,c)=>[...a.H].some(k=>cth.has(k))||(cth.has('tribe')&&(c.type_line||'').includes(tt));
+ const syn=cth.size&&nq?nl.filter(x=>!x.cmd&&fitsCmd(x,x.s)).reduce((a,x)=>a+x.q,0)/Math.max(1,nl.filter(x=>!x.cmd).reduce((a,x)=>a+x.q,0)):null;
+ // EDHREC: Anteil üblicher Karten für diesen Commander
+ let usual=null,odd=[];if(edh){const nn=nl.filter(x=>!x.cmd);usual=nn.filter(x=>edh.has(x.s.name)).length/Math.max(1,nn.length);odd=nn.filter(x=>!edh.has(x.s.name)).map(x=>x.s.name)}
+ // Manabasis: Länderzahl nach Frank Karsten, Farbquellen im Verhältnis zum Bedarf
+ const L=g('land'),lrec=cl(Math.round((31.42+3.13*avg-.28*(g('cramp')+g('cdraw')))*f),Math.round(28*f),Math.round(42*f));
+ const pt=Object.values(pip).reduce((a,b)=>a+b,0),cols=Object.keys(pip).filter(k=>pip[k]),mono=cols.length<=1;
+ const colr=cols.map(k=>{const sh=pip[k]/pt,need=mono?Math.round(L*.9):Math.round((sh>=.4?16:sh>=.2?13:10)*f);return{k,sh,need,have:src[k]||0}});
+ // Bracket
+ const gc=g('gc');let b=2;const why=[];
  if(gc){b=gc<=3?3:4;why.push(gc+' Game Changer')}
  if(g('mld')){b=4;why.push('Massen-Landzerstörung')}
  if(early.length){b=4;why.push('frühe Zwei-Karten-Kombo')}else if(combos.length){b=Math.max(b,3);why.push('Kombo für das späte Spiel')}
  if(g('extra')>=3){b=4;why.push('mehrere Extrazüge')}else if(g('extra')){b=Math.max(b,3);why.push('Extrazüge')}
  if(g('tutor')>=4&&b<3){b=3;why.push('viele Tutoren')}
- if(b===4&&gc>=6&&early.length&&g('tutor')>=5&&avg<=2.6){b=5;why.push('sehr schnell und konstant')}
+ const q300=nl.filter(x=>!x.cmd&&x.s.edhrec_rank&&x.s.edhrec_rank<=300).length/Math.max(1,nl.filter(x=>!x.cmd).length);
+ // Stärke-Profil (0–10, Richtwerte für 100 Karten)
+ const P=[
+  ['Tempo',cl(5+(3.2-avg)*3+(g('cramp')/f-6)*.35-Math.max(0,g('tapped')/f-6)*.25),`Ø Manawert ${fmt(avg)}, ${g('cramp')} günstige Beschleuniger, ${g('tapped')} getappte${g('tapped')===1?'s Land':' Länder'}`],
+  ['Konstanz',cl(g('draw')/f*.25+g('engine')/f*.5+g('tutor')/f*.7+(Math.abs(L-lrec)<=2?.8:0)),`${g('draw')} Kartenvorteil (davon ${g('engine')} dauerhaft), ${g('tutor')} Tutoren`],
+  ['Interaktion',cl(g('removal')/f*.4+g('wipe')/f*.6+g('counter')/f*.4+g('inst')/f*.15+(KT.every(k=>cov[k])?.8:0)),`${g('removal')} gezielt, ${g('wipe')} Massenentfernung, ${g('counter')} Gegenzauber, ${g('inst')} zur Spontanzeit`],
+  ['Siegwege',cl(g('win')/f*.8+combos.length*2.5+(early.length?2:0)),`${g('win')} Siegbringer${combos.length?`, ${combos.length} Kombo${combos.length>1?'s':''}`:''}`],
+  ['Widerstand',cl(1+g('protect')/f*.8+g('recur')/f*.6),`${g('protect')} Schutz, ${g('recur')} Rückholung`],
+  ['Kartenstärke',cl(q300*15+gc*.6),`${Math.round(q300*100)} % gehören zu den 300 meistgespielten Commander-Karten`]];
+ const pw=P.reduce((a,x)=>a+x[1],0)/P.length;
+ if(b===4&&gc>=6&&early.length&&g('tutor')>=5&&avg<=2.6&&pw>=7.5){b=5;why.push('sehr schnell und konstant')}
  if(!why.length)why.push('keine Game Changer, Kombos, Extrazüge oder Landzerstörung gefunden');
- const S=[],W=[],nm=a=>{const u=[...new Set(a||[])];return u.slice(0,8).join(', ')+(u.length>8?' …':'')},lo=Math.round((g('ramp')>=12?32:34)*f),hi=Math.round(40*f);
- if(isC&&total!==100)W.push(['ar',`Das Deck hat ${total} Karten statt 100.`,'Sideboard und Maybeboard zählen nicht mit.']);
- if(isC&&!cmds.length)W.push(['ar','Kein Commander markiert.','Im Menü ⋯ der Decklist „Commander wählen“ antippen, dann prüft die Analyse auch Farbidentität und Bracket genauer.']);
- if(off.length)W.push(['ar',`${off.length} ${off.length===1?'Karte':'Karten'} außerhalb der Farbidentität des Commanders`,nm(off)]);
- if(dup.length)W.push(['ar','Doppelte Karten (im Commander-Format ist jede Karte nur einmal erlaubt)',nm(dup)]);
- const L=g('land');if(L<lo)W.push(['aw',`Wenige Länder (${L})`,`Üblich sind etwa ${Math.round(36*f)}–${Math.round(38*f)}, mit viel Beschleunigung etwas weniger.`]);else if(L>hi)W.push(['aw',`Sehr viele Länder (${L})`,'Das Deck zieht später im Spiel oft nur noch Länder.']);
- const chk=(k,good,bad,gt,bt,rec)=>{const v=g(k);if(v>=good*f)S.push(['ag',`${gt} (${v})`,nm(lst[k])]);else if(v<bad*f)W.push(['aw',`${bt} (${v})`,`Empfohlen: etwa ${Math.round(rec*f)}. `+(v?nm(lst[k]):'')])};
- chk('ramp',12,8,'Viel Beschleunigung','Wenig Beschleunigung',10);
- chk('draw',12,8,'Viel Kartenvorteil','Wenig Kartenvorteil',10);
- chk('removal',10,6,'Viel gezielte Entfernung','Wenig gezielte Entfernung',8);
- if(isC){if(g('wipe')>=3)S.push(['ag',`Massenentfernung vorhanden (${g('wipe')})`,nm(lst.wipe)]);else if(!g('wipe'))W.push(['aw','Keine Massenentfernung','Gegen große Spielfelder der Gegner fehlen Antworten. Empfohlen: 2–4.'])}
- if(g('counter')>=4)S.push(['ag',`Viel Interaktion durch Gegenzauber (${g('counter')})`,nm(lst.counter)]);
- if(g('tutor')>=3)S.push(['ag',`Konstanz durch Tutoren (${g('tutor')})`,nm(lst.tutor)]);
- if(g('protect')>=4)S.push(['ag',`Guter Schutz für wichtige Karten (${g('protect')})`,nm(lst.protect)]);else if(cmds.length&&!g('protect'))W.push(['aw','Kein Schutz für den Commander','Karten mit Fluchsicherheit oder Unzerstörbarkeit halten den Commander am Leben.']);
- if(g('recur')>=4)S.push(['ag',`Rückholung aus dem Friedhof (${g('recur')})`,nm(lst.recur)]);
- if(avg&&avg<=2.8)S.push(['ag',`Niedrige Manakurve (Ø ${avg.toFixed(2).replace('.',',')})`,'Das Deck kann früh viel ausspielen.']);else if(avg>=3.8)W.push(['aw',`Hohe Manakurve (Ø ${avg.toFixed(2).replace('.',',')})`,'Das Deck kommt langsam in Fahrt. Mehr Beschleunigung oder billigere Karten helfen.']);
- if(combos.length)S.push(['ag','Kann per Kombo gewinnen',combos.map(c=>c.cs.join(' + ')).join('; ')]);
- return{id,total,isC,f,cmds,ci,names,cnt,lst,g,avg,combos,early,b,why,S,W,C}}
+ // Kernbereiche mit Zielwerten
+ const ZB=[['ramp','Beschleunigung',10,14],['draw','Kartenvorteil',10,15],['removal','Gezielte Entfernung',8,12],['wipe','Massenentfernung',isC?2:1,5],['protect','Schutz',cmds.length?2:0,6],['recur','Rückholung',1,6],['win','Siegbringer',3,8],['gyhate','Friedhofs-Gegenmittel',1,4]].map(([k,l,lo,hi])=>({k,l,lo:Math.round(lo*f),hi:Math.max(1,Math.round(hi*f)),v:g(k)})).filter(x=>x.lo>0);
+ // Schwächen (nach Gewicht sortiert) und Stärken
+ const W=[],S=[],nm=a=>{const u=[...new Set(a||[])];return u.slice(0,8).join(', ')+(u.length>8?' …':'')},w=(p,t,d)=>W.push([p,t,d]);
+ if(isC&&total!==100)w(3,`Das Deck hat ${total} Karten statt 100.`,'Sideboard und Maybeboard zählen nicht mit.');
+ if(isC&&!cmds.length)w(3,'Kein Commander markiert.','Im Menü ⋯ der Decklist „Commander wählen“, dann werden Farbidentität, Strategie und Bracket genauer.');
+ if(off.length)w(3,`${off.length} ${off.length===1?'Karte':'Karten'} außerhalb der Farbidentität des Commanders`,nm(off));
+ if(dup.length)w(3,'Doppelte Karten (im Commander-Format ist jede Karte nur einmal erlaubt)',nm(dup));
+ if(L<lrec-2)w(L+g('ramp')>=lrec+10?1:3,`Zu wenige Länder: ${L}, empfohlen etwa ${lrec}`,`Berechnet nach Frank Karsten aus dem Ø Manawert (${fmt(avg)}) und ${g('cramp')+g('cdraw')} günstigen Beschleunigern und Kartenziehern. ${L+g('ramp')>=lrec+10?' Mit '+g('ramp')+' Beschleunigern kann das gewollt sein.':' Sonst bleibt das Deck oft auf zu wenig Mana hängen.'}`);
+ else if(L>lrec+3)w(1,`Eher viele Länder: ${L}, empfohlen etwa ${lrec}`,'Ein bis drei Länder weniger lassen Platz für Spielkarten.');
+ const wide=themes.slice(0,2).some(x=>/tokens|combat|tribe/.test(x.k)); // viele eigene Kreaturen: Massenentfernung trifft vor allem einen selbst
+ for(const z of ZB){if(z.v<z.lo)w(z.k==='gyhate'||z.k==='recur'||(z.k==='wipe'&&wide)?1:z.v<z.lo*.6&&/ramp|draw|removal/.test(z.k)?3:2,`${z.l}: ${z.v}, empfohlen mindestens ${z.lo}`,{ramp:'Mehr Mana früh im Spiel heißt, dass du deine starken Karten eher ausspielst. Günstige Manasteine und Land-Suche (Manawert 2) sind am wirksamsten.',draw:'Ohne Nachschub gehen dir nach den ersten Runden die Karten aus. Dauerhafte Kartenzieher (Verzauberungen, Kreaturen) sind besser als einmalige.',removal:'Gegnerische Commander und Schlüsselkarten musst du gezielt beantworten können.',wipe:'Gegen große Spielfelder der Gegner brauchst du einen Reset-Knopf.',protect:'Wird dein Commander ständig entfernt, wird er immer teurer. Fluchsicherheit oder Unzerstörbarkeit hilft.',recur:'Karten aus dem Friedhof zurückholen macht das Deck widerstandsfähiger.',win:'Das Deck braucht klare Wege, eine Partie auch zu beenden.',gyhate:'Gegen Friedhofs-Decks (Reanimation) hast du sonst keine Antwort.'}[z.k]+(z.k==='wipe'&&wide?' Bei vielen eigenen Kreaturen am besten einseitig oder als Notbremse.':'')+(z.v?' Bisher: '+nm(lst[z.k]):''));
+  else if(z.v>=z.hi&&z.k!=='gyhate')S.push([`${z.l} gut abgedeckt (${z.v})`,nm(lst[z.k])])}
+ const miss=KT.filter(k=>!cov[k]&&!(k==='planeswalker'));if(miss.length&&isC)w(2,`Keine Antwort auf ${miss.map(k=>KTN[k]).join(', ')}`,'Gegnerische Karten dieser Art kannst du nicht entfernen. Flexible Entfernung wie „bleibende Karte, die kein Land ist“ hilft.');
+ if(g('draw')&&g('engine')<3*f)w(2,`Kaum dauerhafter Kartenvorteil (${g('engine')})`,'Einmalige Zieh-Effekte sind schnell verbraucht. Karten, die jede Runde ziehen, tragen durch lange Partien.');
+ if(isC&&g('removal')+g('counter')&&g('inst')<4*f)w(1,`Wenig Interaktion zur Spontanzeit (${g('inst')})`,'Mit Spontanzaubern kannst du im Zug der Gegner reagieren, statt nur im eigenen.');
+ if(g('early')<12*f)w(2,`Wenige frühe Züge: ${g('early')} Karten mit Manawert 0–2`,'In den ersten Runden passiert sonst wenig.');
+ if(g('top')>10*f)w(2,`Kopflastig: ${g('top')} Karten mit Manawert 6 oder mehr`,'Zu viele teure Karten bleiben lange auf der Hand.');
+ if(avg>=3.6)w(2,`Hohe Manakurve (Ø ${fmt(avg)})`,'Das Deck kommt langsam in Fahrt. Mehr Beschleunigung oder günstigere Karten helfen.');
+ if(g('tapped')>8*f)w(2,`Viele getappte Länder (${g('tapped')})`,'Jedes getappte Land kostet Tempo. Bedingt getappte Länder sind besser.');
+ for(const r of colr)if(!mono&&r.have<r.need)w(r.have<r.need*.7?3:2,`Zu wenige ${MCN[r.k]}-Quellen: ${r.have}, empfohlen etwa ${r.need}`,`${Math.round(r.sh*100)} % deiner Farbsymbole sind ${MCN[r.k]}. Sonst kannst du die Karten oft nicht rechtzeitig wirken.`);
+ if(syn!==null&&syn<.3)w(2,`Wenig Unterstützung für den Commander (${Math.round(syn*100)} % der Karten)`,`Der Commander spielt ${[...cth].map(k=>k==='tribe'?'Kreaturentyp '+tt:(TH.find(x=>x[0]===k)||[,k])[1]).join(', ')}. Karten mit diesem Thema machen ihn stärker.`);
+ if(usual!==null&&usual<.4)w(1,`Viele ungewöhnliche Karten (${Math.round((1-usual)*100)} % nicht in der EDHREC-Liste dieses Commanders)`,'Kann gewollt sein. Sonst lohnt ein Blick auf die Vorschläge.');
+ if(themes.length&&themes[0].c>=12*f)S.push([`Klare Strategie: ${themes[0].n} (${themes[0].c} Karten)`,nm(themes[0].l)]);
+ if(syn!==null&&syn>=.5)S.push([`Starke Abstimmung auf den Commander (${Math.round(syn*100)} % der Karten)`,'']);
+ if(g('tutor')>=3)S.push([`Konstanz durch Tutoren (${g('tutor')})`,nm(lst.tutor)]);
+ if(g('counter')>=4)S.push([`Viel Interaktion durch Gegenzauber (${g('counter')})`,nm(lst.counter)]);
+ if(avg&&avg<=2.8)S.push([`Niedrige Manakurve (Ø ${fmt(avg)})`,'Das Deck kann früh viel ausspielen.']);
+ if(combos.length)S.push(['Kann per Kombo gewinnen',combos.map(c=>c.cs.join(' + ')).join('; ')]);
+ if(KT.every(k=>cov[k]))S.push(['Kann jede Art bleibender Karte entfernen','']);
+ W.sort((a,b)=>b[0]-a[0]);
+ return{id,total,isC,f,cmds,ci,names,cnt,lst,g,avg,combos,early,b,why,S,W,C,P,pw,themes,cth,tt,syn,usual,odd,L,lrec,colr,mono,cov,covL,ZB,edh,fitsCmd}}
 function reportHtml(R){
- const li=([c,t,d])=>`<li><i class="${c}">${c==='ag'?'✓':c==='ar'?'✕':'!'}</i><div>${esc(t)}${d?`<small translate="no">${esc(d)}</small>`:''}</div></li>`,g=R.g;
- const chips=[['Länder','land'],['Beschleunigung','ramp'],['Kartenvorteil','draw'],['Entfernung','removal'],['Massenentfernung','wipe'],['Gegenzauber','counter'],['Tutoren','tutor'],['Schutz','protect'],['Game Changer','gc']].map(([l,k])=>`<span>${l} <b>${g(k)}</b></span>`).join('');
- return(R.isC?`<div class="abk"><span class="bn">${R.b}</span><div><b>Bracket ${R.b} · <span translate="no">${BN[R.b][0]}</span></b><p>${esc(BN[R.b][1])}</p><p>Grund: ${esc(R.why.join(', '))}.</p></div></div>`:'<p class="hint">Brackets gibt es nur für Commander-Decks (100 Karten mit Commander). Stärken und Schwächen werden auf die Deckgröße umgerechnet.</p>')
- +`<div class="ach">${chips}<span>Ø Manawert <b>${R.avg.toFixed(2).replace('.',',')}</b></span></div>`
- +`<h3 class="sh">Stärken</h3>${R.S.length?`<ul class="alst">${R.S.map(li).join('')}</ul>`:'<p class="hint">Keine besonderen Stärken gefunden.</p>'}`
- +`<h3 class="sh">Schwächen</h3>${R.W.length?`<ul class="alst">${R.W.map(li).join('')}</ul>`:'<p class="hint">Keine deutlichen Schwächen gefunden.</p>'}`
+ const g=R.g,bar=(v,mx,c)=>`<span class="abar"><span style="width:${Math.round(cl(v/mx,0,1)*100)}%;background:${c}"></span></span>`,cc=v=>v>=7?'#3fbf72':v>=4?'#e3b341':'#e5534b';
+ const li=([p,t,d])=>`<li><i class="${p>=3?'ar':p>=2?'aw':'am'}">${p>=3?'✕':p>=2?'!':'i'}</i><div>${esc(t)}${d?`<small>${esc(d)}</small>`:''}</div></li>`;
+ return(R.isC?`<div class="abk"><span class="bn">${R.b}</span><div><b>Bracket ${R.b} · <span translate="no">${BN[R.b][0]}</span></b><p>${esc(BN[R.b][1])}</p><p>Grund: ${esc(R.why.join(', '))}.</p></div></div>`:'<p class="hint">Brackets gibt es nur für Commander-Decks (100 Karten mit Commander). Richtwerte werden auf die Deckgröße umgerechnet.</p>')
+ +`<h3 class="sh">Stärke-Profil <b class="apv">${fmt(R.pw)} / 10</b></h3><ul class="alst">${R.P.map(([l,v,d])=>`<li class="apf"><div><span class="apl">${l}<b>${fmt(v)}</b></span>${bar(v,10,cc(v))}<small>${esc(d)}</small></div></li>`).join('')}</ul>`
+ +`<h3 class="sh">Strategie</h3><ul class="alst">${R.themes.length?R.themes.slice(0,4).map(x=>`<li><i class="am">◆</i><div>${esc(x.n)}: ${x.c} Karten<small translate="no">${esc([...new Set(x.l)].slice(0,6).join(', '))}</small></div></li>`).join(''):'<li><i class="am">◆</i><div>Keine klare Strategie erkannt<small>Ein gemeinsames Thema (z. B. Spielsteine, Friedhof, Artefakte) macht Decks stärker.</small></div></li>'}${R.syn!==null?`<li><i class="am">★</i><div>Abstimmung auf den Commander: ${Math.round(R.syn*100)} %<small>Anteil der Karten, die ein Thema des Commanders unterstützen.</small></div></li>`:''}${R.usual!==null?`<li><i class="am">★</i><div>Übliche Karten für diesen Commander: ${Math.round(R.usual*100)} %<small>Laut EDHREC.</small></div></li>`:''}</ul>`
+ +`<h3 class="sh">Kernbereiche</h3><ul class="alst">${R.ZB.map(z=>`<li class="apf"><div><span class="apl">${esc(z.l)}<b>${z.v} <small>Ziel ${z.lo}–${z.hi}</small></b></span>${bar(z.v,z.hi,z.v<z.lo?(z.v<z.lo*.6?'#e5534b':'#e8833a'):'#3fbf72')}</div></li>`).join('')}</ul>`
+ +`<h3 class="sh">Manabasis</h3><ul class="alst"><li class="apf"><div><span class="apl">Länder<b>${R.L} <small>empfohlen ${R.lrec}</small></b></span>${bar(R.L,R.lrec*1.15,Math.abs(R.L-R.lrec)<=2?'#3fbf72':'#e8833a')}<small>Getappt: ${g('tapped')}, bedingt getappt: ${g('ctapped')}. Frühe Züge (Manawert 0–2): ${g('early')}, teure Karten (6+): ${g('top')}.</small></div></li>${R.mono?'':R.colr.map(r=>`<li class="apf"><div><span class="apl"><span>${mi(r.k)} ${MCN[r.k]}</span><b>${r.have} <small>Quellen, empfohlen ${r.need}</small></b></span>${bar(r.have,r.need*1.2,r.have>=r.need?'#3fbf72':r.have>=r.need*.7?'#e8833a':'#e5534b')}<small>${Math.round(r.sh*100)} % der Farbsymbole</small></div></li>`).join('')}</ul>`
+ +`<h3 class="sh">Interaktion</h3><div class="ach">${KT.map(k=>`<span class="${R.cov[k]?'ag':'ar'}">${R.cov[k]?'✓':'✕'} ${KTN[k]} <b>${R.cov[k]||0}</b></span>`).join('')}<span>Spontanzeit <b>${g('inst')}</b></span><span>Gegenzauber <b>${g('counter')}</b></span></div>`
+ +`<h3 class="sh">Baustellen</h3>${R.W.length?`<ul class="alst">${R.W.map(li).join('')}</ul>`:'<p class="hint">Keine deutlichen Schwächen gefunden.</p>'}`
+ +`<h3 class="sh">Stärken</h3>${R.S.length?`<ul class="alst">${R.S.map(([t,d])=>li([0,t,d]).replace('class="am">i','class="ag">✓')).join('')}</ul>`:'<p class="hint">Keine besonderen Stärken gefunden.</p>'}`
  +`<h3 class="sh">Kombos</h3>${R.combos.length?`<ul class="alst">${R.combos.map(c=>`<li><i class="aw">∞</i><div><span translate="no">${esc(c.cs.join(' + '))}</span><small>${esc(c.r)}${c.cs.length<=2&&c.mv<=6?', früh im Spiel möglich':''}</small></div></li>`).join('')}</ul>`:'<p class="hint">Keine bekannten Kombos gefunden. Geprüft wird eine eingebaute Liste häufiger Kombos.</p>'}`
  +(g('gc')?`<h3 class="sh">Game Changer</h3><p class="hint" translate="no">${esc([...new Set(R.lst.gc)].join(', '))}</p>`:'')
  +`<div class="row"><button class="pri" id="ansb">Verbesserungsvorschläge anzeigen</button><button id="anr">Erneut analysieren</button></div><div id="ansg"></div>`
- +'<p class="hint">Automatische Einschätzung anhand der Kartentexte, keine offizielle Einstufung. Game-Changer-Liste von Scryfall.</p>'}
+ +'<p class="hint">Automatische Einschätzung anhand der Kartentexte, keine offizielle Einstufung. Richtwerte gelten für typische Commander-Decks. Daten: Scryfall, EDHREC.</p>'}
 async function analyze(id){
- const box=$('#anb2'),dl=$('#ana');box.innerHTML='<p class="hint">Analysiere das Deck … Kartendaten werden bei Scryfall geladen.</p>';if(!dl.open)dl.showModal();
+ const box=$('#anb2'),dl=$('#ana');box.innerHTML='<p class="hint">Analysiere das Deck … Kartendaten werden bei Scryfall und EDHREC geladen.</p>';if(!dl.open)dl.showModal();
  try{await anaLoad(Object.values(col).filter(e=>e.fo===id).map(e=>e.c.id))}catch(e){box.innerHTML='<p class="hint">Die Kartendaten konnten nicht geladen werden. Bitte Internetverbindung prüfen und erneut versuchen.</p>';return}
- const R=deckReport(id);box.innerHTML=reportHtml(R);
+ const cn=Object.values(col).filter(e=>e.fo===id&&e.b==='cmd').map(e=>(AN.get(e.c.id)||{}).name).filter(Boolean);
+ const edh=cn.length?await edhPage(cn):null,R=deckReport(id,edh);box.innerHTML=reportHtml(R);
  $('#ansb').onclick=()=>suggest(R);$('#anr').onclick=()=>analyze(id)}
 $('#anx').onclick=()=>$('#ana').close();
 $('#ana').addEventListener('click',e=>{if(e.target===$('#ana'))$('#ana').close()});
-const slug=s=>s.split(' // ')[0].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/['’,.]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const slug=s=>s.split(' // ')[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’,.]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 async function sfNames(ns){const out=[];for(let i=0;i<ns.length;i+=75){try{const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({identifiers:ns.slice(i,i+75).map(name=>({name}))})});if(r.ok)out.push(...((await r.json()).data||[]))}catch(e){}}return out}
 async function suggest(R){
  const box=$('#ansg');$('#ansb').disabled=true;box.innerHTML='<p class="hint">Suche Vorschläge …</p>';
- const f=R.f,need=[['ramp','Mehr Beschleunigung',10],['draw','Mehr Kartenvorteil',10],['removal','Mehr gezielte Entfernung',8],['wipe','Massenentfernung',R.isC?2:0],['protect','Schutz für den Commander',R.cmds.length?2:0]].map(([k,l,n])=>[k,l,Math.max(0,Math.round(n*f)-R.g(k))]).filter(x=>x[2]>0);
+ const need=R.ZB.filter(z=>z.v<z.lo).map(z=>[z.k,z.l,z.lo-z.v]);
  const okGC=R.b>=4||(R.b===3&&R.g('gc')<3),cols=R.cmds.length?[...R.ci].join('').toLowerCase()||'c':[...new Set(R.C.flatMap(x=>x.s.colors||[]))].join('').toLowerCase()||'c';
- const fits=c=>!R.names.has(c.name)&&!R.names.has(c.name.split(' // ')[0])&&(!R.cmds.length||(c.color_identity||[]).every(k=>R.ci.has(k)))&&(!R.isC||(c.legalities||{}).commander==='legal')&&!/\bLand\b/.test((c.type_line||'').split(' // ')[0]);
- let pool=[],edh=[];
- if(R.cmds.length){const cn=R.cmds.map(x=>slug(x.s.name)),tries=cn.length>1?[cn.join('-'),[...cn].reverse().join('-'),cn[0]]:cn;
-  for(const s of tries){try{const r=await fetch('https://json.edhrec.com/pages/commanders/'+s+'.json');if(!r.ok)continue;const d=await r.json(),L=((d.container||{}).json_dict||{}).cardlists||[];
-   const m=new Map();for(const l of L)if(!/lands|newcards/.test(l.tag))for(const v of l.cardviews||[])if(!m.has(v.name))m.set(v.name,{n:v.name,sc:(v.potential_decks?v.num_decks/v.potential_decks:0)+(v.synergy||0)});
-   edh=[...m.values()].filter(v=>!R.names.has(v.n)).sort((a,b)=>b.sc-a.sc);if(edh.length)break}catch(e){}}
-  if(edh.length){const by=new Map((await sfNames(edh.slice(0,150).map(v=>v.n))).map(c=>[c.name,c]));pool=edh.map(v=>by.get(v.n)).filter(Boolean)}}
- const OQ={ramp:'otag:ramp',draw:'otag:card-advantage',removal:'otag:removal',wipe:'otag:board-wipe',protect:'(o:"gains hexproof" or o:"gain hexproof" or o:"gains indestructible" or o:"gain indestructible" or o:"has hexproof" or o:"has shroud")'};
- const pick=new Map(),took=new Set(); // jede Karte nur in einer Kategorie vorschlagen
- for(const [k,,n] of need){let L=pool.filter(c=>fits(c)&&!took.has(c.name)&&tags(c).has(k)&&(okGC||!c.game_changer));
-  if(L.length<n+2){try{const r=await fetch('https://api.scryfall.com/cards/search?order=edhrec&q='+encodeURIComponent(`${OQ[k]} ${R.cmds.length?'id':'c'}<=${cols}${R.isC?' legal:commander':''} -t:land`));if(r.ok)L=L.concat(((await r.json()).data||[]).filter(c=>fits(c)&&!took.has(c.name)&&tags(c).has(k)&&(okGC||!c.game_changer)&&!L.some(x=>x.name===c.name)))}catch(e){}}
+ const fits=c=>!R.names.has(c.name)&&!R.names.has(c.name.split(' // ')[0])&&(!R.cmds.length||(c.color_identity||[]).every(k=>R.ci.has(k)))&&(!R.isC||(c.legalities||{}).commander==='legal')&&!/\bLand\b/.test((c.type_line||'').split(' // ')[0])&&(okGC||!c.game_changer);
+ const sc=c=>{const e=R.edh&&R.edh.get(c.name);return e?e.inc+e.syn:0};
+ let pool=[];if(R.edh){const L=[...R.edh.values()].filter(v=>!v.land&&!R.names.has(v.n)).sort((a,b)=>b.inc+b.syn-a.inc-a.syn).slice(0,150).map(v=>v.n);const by=new Map((await sfNames(L)).map(c=>[c.name,c]));pool=L.map(n=>by.get(n)).filter(Boolean)}
+ const OQ={ramp:'otag:ramp',draw:'otag:card-advantage',removal:'otag:removal',wipe:'otag:board-wipe',protect:'(o:"gains hexproof" or o:"gain hexproof" or o:"gains indestructible" or o:"gain indestructible" or o:"has hexproof" or o:"has shroud")',recur:'otag:recursion',win:'otag:finisher',gyhate:'otag:graveyard-hate'};
+ const pick=new Map(),took=new Set(); // jede Karte nur in einer Kategorie
+ for(const [k,,n] of need){let L=pool.filter(c=>fits(c)&&!took.has(c.name)&&tags(c).T.has(k));
+  if(L.length<n+2&&OQ[k]){try{const r=await fetch('https://api.scryfall.com/cards/search?order=edhrec&q='+encodeURIComponent(`${OQ[k]} ${R.cmds.length?'id':'c'}<=${cols}${R.isC?' legal:commander':''} -t:land`));if(r.ok)L=L.concat(((await r.json()).data||[]).filter(c=>fits(c)&&!took.has(c.name)&&tags(c).T.has(k)&&!L.some(x=>x.name===c.name)))}catch(e){}}
+  L.sort((a,b)=>(R.fitsCmd(tags(b),b)?1:0)-(R.fitsCmd(tags(a),a)?1:0)||((b.cmc||0)<=2)-((a.cmc||0)<=2)); // passend zum Commander und günstig zuerst
   L=L.slice(0,Math.min(6,n+2));L.forEach(c=>took.add(c.name));pick.set(k,L)}
- const used=new Set([...pick.values()].flat().map(c=>c.name)),top=pool.filter(c=>fits(c)&&!used.has(c.name)&&(okGC||!c.game_changer)).slice(0,8);
- const cut=R.C.filter(x=>!x.cmd&&!x.T.has('land')&&(x.s.cmc||0)>=5&&!['ramp','draw','removal','wipe','counter','tutor','protect','recur'].some(k=>x.T.has(k))&&!R.combos.some(c=>c.cs.includes(x.s.name))).sort((a,b)=>b.s.cmc-a.s.cmc).slice(0,5);
- const owned=n=>Object.values(col).some(e=>own(e)&&e.c.n===n),all=new Map([...pick.values()].flat().concat(top).map(c=>[c.id,c]));
- const item=c=>{const im=(c.image_uris||((c.card_faces||[])[0]||{}).image_uris||{}).small||'',tg=tags(c),rl=[['ramp','Beschleunigung'],['draw','Kartenvorteil'],['removal','Entfernung'],['wipe','Massenentfernung'],['counter','Gegenzauber'],['tutor','Tutor'],['protect','Schutz']].filter(([k])=>tg.has(k)).map(x=>x[1]).join(', ');
-  return`<li class="asg">${im?`<img alt="" loading="lazy" src="${esc(im)}">`:''}<div><span translate="no">${esc(c.name)}</span>${c.game_changer?'<span class="atag gc">Game Changer</span>':''}${owned(c.name)?'<span class="atag own">In deiner Sammlung</span>':''}<small>${esc(rl||(c.type_line||''))}</small></div><button data-add="${esc(c.id)}">+ Hinzufügen</button></li>`};
- let h='';for(const [k,l] of need){const L=pick.get(k)||[];if(L.length)h+=`<h3 class="sh">${esc(l)}</h3><ul class="alst">${L.map(item).join('')}</ul>`}
- if(top.length)h+=`<h3 class="sh">Beliebt bei diesem Commander</h3><ul class="alst">${top.map(item).join('')}</ul><p class="hint">Quelle: EDHREC (wie oft die Karte in Decks mit diesem Commander gespielt wird).</p>`;
- if(cut.length)h+=`<h3 class="sh">Teure Karten zum Prüfen</h3><ul class="alst">${cut.map(x=>`<li><i class="aw">?</i><div><span translate="no">${esc(x.s.name)}</span><small>Manawert ${x.s.cmc}, keine Beschleunigung, Karten oder Entfernung</small></div></li>`).join('')}</ul><p class="hint">Platz für neue Karten: Prüfe, ob diese Karten nötig sind. Siegbringer und Schlüsselkarten deiner Strategie lieber behalten.</p>`;
+ const main=R.themes[0],thp=main&&main.k!=='tribe'?pool.filter(c=>fits(c)&&!took.has(c.name)&&tags(c).H.has(main.k)).slice(0,6):[];thp.forEach(c=>took.add(c.name));
+ const top=pool.filter(c=>fits(c)&&!took.has(c.name)).slice(0,8);
+ // Streichkandidaten: ohne Rolle, nicht zum Commander/Thema passend, selten gespielt, teuer
+ const needK=new Set(need.map(n=>n[0])),cut=R.C.filter(x=>!x.cmd&&x.nl&&!R.combos.some(c=>c.cs.includes(x.s.name))&&![...x.T].some(k=>needK.has(k))).map(x=>{const e=R.edh&&R.edh.get(x.s.name),roles=['ramp','draw','removal','wipe','counter','tutor','protect','recur','win'].filter(k=>x.T.has(k)).length;
+  return{x,s:(e?e.inc*8+Math.max(0,e.syn)*3:0)+roles*1.2+(R.fitsCmd(x,x.s)?1.2:0)+R.themes.slice(0,3).filter(t=>t.k==='tribe'?(x.s.type_line||'').includes(R.tt):x.H.has(t.k)).length*.8+(x.s.edhrec_rank?1-Math.min(x.s.edhrec_rank,20000)/20000:0)-Math.max(0,x.mv-4)*.35,why:[!e&&R.edh?'selten bei diesem Commander':'',!roles?'keine Kernfunktion':'',x.mv>=5?'Manawert '+x.mv:''].filter(Boolean).join(', ')}}).sort((a,b)=>a.s-b.s).slice(0,6);
+ const adds=[...[...pick.values()].flat(),...thp,...top],owned=n=>Object.values(col).some(e=>own(e)&&e.c.n===n),all=new Map(adds.map(c=>[c.id,c]));
+ const RL=[['ramp','Beschleunigung'],['draw','Kartenvorteil'],['removal','Entfernung'],['wipe','Massenentfernung'],['counter','Gegenzauber'],['tutor','Tutor'],['protect','Schutz'],['recur','Rückholung'],['win','Siegbringer'],['gyhate','Friedhofs-Gegenmittel']];
+ const item=c=>{const im=(c.image_uris||((c.card_faces||[])[0]||{}).image_uris||{}).small||'',a=tags(c),rl=RL.filter(([k])=>a.T.has(k)).map(x=>x[1]),e=R.edh&&R.edh.get(c.name);
+  return`<li class="asg">${im?`<img alt="" loading="lazy" src="${esc(im)}">`:''}<div><span translate="no">${esc(c.name)}</span>${c.game_changer?'<span class="atag gc">Game Changer</span>':''}${owned(c.name)?'<span class="atag own">In deiner Sammlung</span>':''}<small>${esc([rl.join(', ')||c.type_line||'',`Manawert ${c.cmc||0}`,e?`in ${Math.round(e.inc*100)} % der Decks mit diesem Commander`:'',R.fitsCmd(a,c)?'passt zum Commander':''].filter(Boolean).join(' · '))}</small></div><button data-add="${esc(c.id)}">+ Hinzufügen</button></li>`};
+ let h='';
+ const sw=cut.slice(0,Math.min(cut.length,adds.length,5));
+ if(sw.length)h+=`<h3 class="sh">Tausch-Ideen</h3><ul class="alst">${sw.map((u,i)=>`<li><i class="aw">⇄</i><div><span translate="no">${esc(u.x.s.name)} → ${esc(adds[i].name)}</span><small>Raus: ${esc(u.why||'schwächste Karte im Vergleich')}. Rein: ${esc(RL.filter(([k])=>tags(adds[i]).T.has(k)).map(x=>x[1]).join(', ')||'beliebt bei diesem Commander')}</small></div><button data-swap="${i}">Tauschen</button></li>`).join('')}</ul>`;
+ for(const [k,l] of need){const L=pick.get(k)||[];if(L.length)h+=`<h3 class="sh">Mehr ${esc(l)}</h3><ul class="alst">${L.map(item).join('')}</ul>`}
+ if(thp.length)h+=`<h3 class="sh">Passt zu deiner Strategie: ${esc(main.n)}</h3><ul class="alst">${thp.map(item).join('')}</ul>`;
+ if(top.length)h+=`<h3 class="sh">Beliebt bei diesem Commander</h3><ul class="alst">${top.map(item).join('')}</ul><p class="hint">Quelle: EDHREC (Anteil der Decks mit diesem Commander, die die Karte spielen).</p>`;
+ if(cut.length)h+=`<h3 class="sh">Schwächste Karten im Deck</h3><ul class="alst">${cut.map(u=>`<li><i class="aw">?</i><div><span translate="no">${esc(u.x.s.name)}</span><small>${esc(u.why||'wenig Bezug zu Commander und Strategie')}</small></div></li>`).join('')}</ul><p class="hint">Bewertet nach Rolle, Bezug zu Commander und Strategie, Beliebtheit und Manawert. Eigene Lieblingskarten und Siegbringer lieber behalten.</p>`;
  if(!okGC)h+='<p class="hint">Game Changer werden nicht vorgeschlagen, damit das Deck in seinem Bracket bleibt.</p>';
  box.innerHTML=h||'<p class="hint">Keine Vorschläge gefunden. Das Deck deckt die wichtigsten Bereiche schon gut ab.</p>';$('#ansb').disabled=false;
- box.querySelectorAll('[data-add]').forEach(bt=>bt.onclick=async()=>{const c=all.get(bt.dataset.add);if(!c)return;bt.disabled=true;try{await fixPrices([c])}catch(e){}put(c,1,'',R.id,'');save();render();R.names.add(c.name);bt.textContent='✓ Hinzugefügt'})}
+ const addC=async c=>{try{await fixPrices([c])}catch(e){}put(c,1,'',R.id,'');R.names.add(c.name)};
+ box.querySelectorAll('[data-add]').forEach(bt=>bt.onclick=async()=>{const c=all.get(bt.dataset.add);if(!c)return;bt.disabled=true;await addC(c);save();render();bt.textContent='✓ Hinzugefügt'});
+ box.querySelectorAll('[data-swap]').forEach(bt=>bt.onclick=async()=>{const i=+bt.dataset.swap,u=sw[i],c=adds[i];bt.disabled=true;const k=Object.keys(col).find(k=>col[k].fo===R.id&&(AN.get(col[k].c.id)||{}).name===u.x.s.name&&col[k].b!=='cmd');if(k){col[k].q>1?col[k].q--:delete col[k]}await addC(c);save();render();bt.textContent='✓ Getauscht'})}
 // Sprache der Oberfläche: deutsche Texte werden beim Anzeigen übersetzt
 const P=`Meine Sammlung|My collection|Ma collection|Mi colección
 ✓ In Sammlung|✓ In collection|✓ Dans la collection|✓ En la colección
@@ -1613,6 +1709,25 @@ Gegenzauber|Counterspells|Contresorts|Contrahechizos
 Tutoren|Tutors|Tuteurs|Tutores
 Schutz|Protection|Protection|Protección
 Suche Vorschläge …|Looking for suggestions …|Recherche de suggestions …|Buscando sugerencias …
+Stärke-Profil|Power profile|Profil de puissance|Perfil de poder
+Strategie|Strategy|Stratégie|Estrategia
+Kernbereiche|Core areas|Domaines clés|Áreas clave
+Interaktion|Interaction|Interaction|Interacción
+Baustellen|To improve|À améliorer|A mejorar
+Tausch-Ideen|Swap ideas|Idées d’échange|Ideas de cambio
+Tauschen|Swap|Échanger|Cambiar
+✓ Getauscht|✓ Swapped|✓ Échangé|✓ Cambiado
+Schwächste Karten im Deck|Weakest cards in the deck|Cartes les plus faibles du deck|Cartas más débiles del mazo
+Tempo|Speed|Vitesse|Velocidad
+Konstanz|Consistency|Régularité|Consistencia
+Siegwege|Win conditions|Conditions de victoire|Formas de ganar
+Widerstand|Resilience|Résilience|Resiliencia
+Kartenstärke|Card quality|Qualité des cartes|Calidad de cartas
+Spontanzeit|Instant speed|Vitesse éphémère|Velocidad instantánea
+Rückholung|Recursion|Récursion|Recursión
+Siegbringer|Finishers|Finisseurs|Rematadores
+Friedhofs-Gegenmittel|Graveyard hate|Anti-cimetière|Contra cementerio
+Gezielte Entfernung|Targeted removal|Retrait ciblé|Eliminación selectiva
 Konto|Account|Compte|Cuenta
 E-Mail|Email|E-mail|Correo electrónico
 Passwort (mind. 6 Zeichen)|Password (min. 6 characters)|Mot de passe (6 caractères min.)|Contraseña (mín. 6 caracteres)
