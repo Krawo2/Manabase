@@ -7,5 +7,14 @@ service cloud.firestore {
         && request.auth.uid == uid
         && request.auth.token.email_verified == true;
     }
+    // Profilnamen: einzeln lesbar (Anmeldung mit Profilname), nicht auflistbar; ändern nur durch den Besitzer.
+    match /usernames/{name} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow update: if request.auth != null && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
   }
 }
