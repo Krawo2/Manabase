@@ -355,6 +355,31 @@ main{padding:0 28px 56px}
 .fadd{display:flex;align-items:center;justify-content:center;gap:10px;min-height:74px;border-radius:16px;border:1.5px dashed var(--ln2);background:transparent;color:var(--mu);font-weight:500}
 .fadd span{font-size:22px;line-height:1;font-weight:400}
 .fadd:hover{border-color:var(--ac);color:var(--tx);background:rgba(169,155,255,.06)}
+/* Farbige Kacheln: Farbe/Verlauf als Bild hinter dem Inhalt */
+.fi.cl{border-color:transparent;overflow:hidden}
+.fbg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+.fi>:not(.fbg){position:relative;z-index:1}
+.fi.cl:hover .fbg{filter:brightness(1.1)}
+.fi.cl .fic{background:rgba(255,255,255,.2);color:inherit}
+.fi.cl .fit small{color:inherit;opacity:.8}
+.fi.cl .fvb{color:inherit}.fi.cl .fch{border-color:currentColor}
+.fic.im{background:#000;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.fic.im img{width:100%;height:100%;object-fit:cover;display:block}
+.cdot.cimg{width:20px;height:20px;border-radius:6px;overflow:hidden;background:var(--pn);box-shadow:inset 0 0 0 1px var(--ln2)}.cdot.cimg img{width:100%;height:100%;object-fit:cover;display:block}
+/* Bildauswahl */
+#imq{width:100%;margin:2px 0 14px}
+.imgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;max-height:56vh;overflow:auto;padding:2px}
+.imgrid button{padding:0;min-height:0;border-radius:12px;overflow:hidden;display:grid;text-align:left;background:var(--pn2)}
+.imgrid img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#000}
+.imgrid span{font-size:12px;padding:6px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.imgrid button[aria-pressed=true]{outline:2px solid var(--ac);outline-offset:-2px}
+#ima[hidden]{display:none}
+.pal button{min-height:0;padding:0;border-radius:50%;aspect-ratio:1}#whx{border:1px solid var(--ln);border-radius:10px;padding:9px 12px;color:var(--tx)}.chip,.fvb{min-height:0}
+/* Farbverlauf im Farbfenster */
+.wgr{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
+.gsw{display:flex;gap:8px}.gsw[hidden]{display:none}
+.gsw button{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;overflow:hidden;border:2px solid var(--ln2)}
+.gsw button img{width:100%;height:100%;display:block}.gsw button[aria-pressed=true]{border-color:var(--tx);box-shadow:0 0 0 2px var(--ac)}
 /* Ordneransicht */
 .chd2{margin:22px 0 14px}.ctt{font-size:26px}
 .ct1 .icb{width:38px;height:38px;font-size:20px}
@@ -439,11 +464,16 @@ dialog{border-radius:24px}
 <div class="sfoot"><button id="aout" hidden>Abmelden</button></div>
 </div></dialog>
 <dialog id="adl"><form id="afm" class="sp" novalidate style="padding:18px 20px 20px"><div class="shd"><h2 id="adt">Anmelden</h2><button type="button" id="adx">Schließen</button></div><div class="sg" id="adf"></div><p class="hint" id="adm" aria-live="polite"></p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="pri" id="ado">Anmelden</button><button type="button" class="lnk" id="adw"></button><button type="button" class="lnk" id="arp">Passwort vergessen?</button></div></form></dialog>
+<dialog id="imd"><div class="dl" style="display:block"><div class="shd"><h2>Bild wählen</h2><button id="imx">Schließen</button></div>
+<input type="search" id="imq" placeholder="Karte suchen" aria-label="Karte suchen">
+<div id="imgr" class="imgrid"></div>
+<div class="row"><button id="ima">Commander (automatisch)</button><button id="imn">Symbol statt Bild</button></div></div></dialog>
 <dialog id="cwd"><div class="dl" style="display:block"><div class="shd"><h2>Farbe wählen</h2><span id="wpv"></span></div>
 <div id="whl" aria-label="Farbrad"><div id="wv"></div><i id="wm"></i></div>
 <label class="fld">Helligkeit<input type="range" id="wb" min="10" max="100" value="100"></label>
 <div class="fld">Schnellauswahl</div><div class="pal" id="wsw"></div>
 <label class="fld">Farbcode<input id="whx" maxlength="7" spellcheck="false" autocomplete="off" inputmode="text"></label>
+<div class="fld wgr"><label class="ck"><input type="checkbox" id="wgr"> Farbverlauf</label><span class="gsw" hidden><button type="button" id="wc1" aria-label="Farbe 1 bearbeiten" aria-pressed="true"></button><button type="button" id="wc2" aria-label="Farbe 2 bearbeiten" aria-pressed="false"></button></span></div>
 <div class="row"><button class="pri" id="wok">Übernehmen</button><button id="wno">Keine Farbe</button><button id="wcl">Abbrechen</button></div></div></dialog>
 
 <script>
@@ -533,7 +563,8 @@ function bindHead(){
  if($('#cmdx'))$('#cmdx').onclick=()=>{cmdPick=false;render()};
  if($('#cmn'))$('#cmn').onclick=e=>{e.stopPropagation();const m=$('#cmm'),open=m.hidden;m.hidden=!open;$('#cmn').setAttribute('aria-expanded',open);if(open)m.querySelector('button').focus()};
  if($('#cfv'))$('#cfv').onclick=()=>{ct[cur].fav=!ct[cur].fav;save();render()};
- if($('#fc'))$('#fc').onclick=()=>{const id=cur;openWheel(ct[id].c,c=>{if(c)ct[id].c=c;else delete ct[id].c;save();render()})};
+ if($('#fc'))$('#fc').onclick=()=>{const id=cur,o=ct[id];openWheel(o.c,(c,c2)=>{if(c){o.c=c;if(c2)o.c2=c2;else delete o.c2}else{delete o.c;delete o.c2}save();render()},o.c2)};
+ if($('#fim'))$('#fim').onclick=()=>{$('#cmm').hidden=true;openImg(cur)};
  if($('#fvo'))$('#fvo').onclick=()=>{favL=!favL;render()};
  if($('#imp2'))$('#imp2').onclick=()=>openImp(cur);
  if($('#addc'))$('#addc').onclick=()=>{const t=cur;tab='sam';cur='';setSel(true);selTo=t;$('#sto').value=t;$('#smsg').textContent='Wähle Karten aus der Sammlung, dann „In Ordner einfügen“.';render()};
@@ -542,11 +573,9 @@ function bindHead(){
 }
 function renderLists(){
  const isF=tab==='ord',items=Object.entries(ct).filter(([,x])=>x.k===(isF?'f':'d')&&(!favL||x.fav)).sort((a,b)=>(b[1].fav?1:0)-(a[1].fav?1:0)),cn=id=>Object.values(col).filter(e=>e.fo===id);
- const IC={all:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>',f:'<svg viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>',d:'<svg viewBox="0 0 24 24"><rect x="7" y="4" width="12" height="16" rx="2"/><path d="M5 7v11a2 2 0 0 0 2 2"/></svg>'};
- const tile=(cls,dc,ic,st,body,fav)=>`<div class="fi${cls}" data-c="${dc}"${st}><span class="fic">${ic}</span><div class="fit">${body}</div>${fav===undefined?'<span class="fch" aria-hidden="true"></span>':`<button class="fvb" aria-label="Favorit">${fav?'★':'☆'}</button>`}</div>`;
- const own0=Object.values(col).filter(own),allTile=isF&&!favL?tile(' all','__all',IC.all,'',`<b>Komplette Sammlung</b><small>${own0.reduce((t,e)=>t+e.q,0)} Karten${own0.length?' · '+eur(own0.reduce((t,e)=>t+price(e)*e.q,0)):''}</small><small>Alle Karten, auch die in Ordnern</small>`):'';
+ const own0=Object.values(col).filter(own),allTile=isF&&!favL?fiTile('__all',{k:'all'},`<b>Komplette Sammlung</b><small>${own0.reduce((t,e)=>t+e.q,0)} Karten${own0.length?' · '+eur(own0.reduce((t,e)=>t+price(e)*e.q,0)):''}</small><small>Alle Karten, auch die in Ordnern</small>`,undefined,' all'):'';
  const addTile=`<button class="fadd" id="${isF?'mk':'mkd'}"><span>+</span>${isF?'Neuer Ordner':'Decklist einfügen'}</button>`;
- $('#main').innerHTML=`<section><div class="lhd"><h2>${isF?'Sammlung':'Meine Decklisten'}</h2><button id="fvo" class="pill${favL?' on':''}">${favL?'★ Alle zeigen':'★ Nur Favoriten'}</button></div><div class="fgrid">${allTile}${items.map(([id,x])=>{const l=cn(id),v=l.reduce((t,e)=>t+price(e)*e.q,0);return tile('',id,IC[x.k==='d'?'d':'f'],x.c?` style="--fc:${x.c}"`:'',`<b>${esc(x.n)}</b><small>${l.reduce((t,e)=>t+e.q,0)} Karten${v?' · '+eur(v):''}${x.k==='d'&&x.p&&ct[x.p]?' · in '+esc(ct[x.p].n):''}</small>${(()=>{const m=l.find(e=>e.b==='cmd');return m?`<small translate="no">★ ${esc(m.c.d||m.c.n)}</small>`:''})()}`,!!x.fav)}).join('')}${favL&&!items.length?'<p class="empty">Noch nichts vorhanden.</p>':addTile}</div></section>`;
+ $('#main').innerHTML=`<section><div class="lhd"><h2>${isF?'Sammlung':'Meine Decklisten'}</h2><button id="fvo" class="pill${favL?' on':''}">${favL?'★ Alle zeigen':'★ Nur Favoriten'}</button></div><div class="fgrid">${allTile}${items.map(([id,x])=>{const l=cn(id),v=l.reduce((t,e)=>t+price(e)*e.q,0);return fiTile(id,x,`<b>${esc(x.n)}</b><small>${l.reduce((t,e)=>t+e.q,0)} Karten${v?' · '+eur(v):''}${x.k==='d'&&x.p&&ct[x.p]?' · in '+esc(ct[x.p].n):''}</small>${(()=>{const m=l.find(e=>e.b==='cmd');return m?`<small translate="no">★ ${esc(m.c.d||m.c.n)}</small>`:''})()}`,!!x.fav)}).join('')}${favL&&!items.length?'<p class="empty">Noch nichts vorhanden.</p>':addTile}</div></section>`;
  if($('#mk'))$('#mk').onclick=()=>{const n=(prompt(tr('Name des neuen Ordners'))||'').trim();if(!n)return;ct['f'+Date.now().toString(36)]={n,k:'f',p:''};save();render()};
  if($('#mkd'))$('#mkd').onclick=()=>openImp('new');
  bindHead();
@@ -600,8 +629,8 @@ function render(){
  if(tab==='sam')head=`<div class="chd2"><div class="ct1"><button id="bk2" class="icb" aria-label="Zurück" title="Zurück">‹</button><h2 class="ctt">Komplette Sammlung</h2></div><div class="ct2"><small class="cst">${tot} Karten, Wert ca. ${eur(val)}</small></div></div>`;
  if(sc){const o=ct[sc],subs=Object.entries(ct).filter(([,x])=>x.p===sc);
   const mItem=(id,t,c='')=>`<button id="${id}" class="${c}" role="menuitem">${t}</button>`;
-  head=`<div class="chd2"><div class="ct1"><button id="bk2" class="icb" aria-label="Zurück" title="Zurück">‹</button><h2 class="ctt">${o.c?`<i class="cdot" style="background:${o.c}"></i>`:''}<span translate="no">${esc(o.n)}</span></h2><button id="cfv" class="icb fv" aria-label="Favorit" aria-pressed="${!!o.fav}">${o.fav?'★':'☆'}</button><div class="mnu"><button id="cmn" class="icb" aria-label="Weitere Aktionen" aria-haspopup="menu" aria-expanded="false">⋯</button><div id="cmm" class="mm" role="menu" hidden>${o.k==='d'?mItem('cmdp','Commander wählen'):''}${o.k==='f'?mItem('addc','Aus Sammlung einfügen'):''}${mItem('imp2','Karten hinzufügen')}${mItem('fc',`<i class="cdot" style="background:${o.c||'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"></i>Farbe`)}${mItem('rn','Umbenennen')}${mItem('rm2','Löschen','dng')}</div></div></div>
-<div class="ct2"><small class="cst">${deck?dstat:`${tot} Karten, Wert ca. ${eur(val)}`}</small>${cmdPick?'<button id="cmdx">Commander-Auswahl beenden</button>':''}${o.k==='d'?`<div class="seg" role="group" aria-label="Ansicht"><button id="dv1" aria-pressed="${dView!=='text'}">Visuell</button><button id="dv2" aria-pressed="${dView==='text'}">Text</button></div>`:''}</div></div>${subs.length?`<div class="fgrid">${subs.map(([id,x])=>`<div class="fi${x.c?' cl':''}" data-c="${id}"${x.c?` style="background:${x.c};border-color:${x.c};color:${ink(x.c)}"`:''}><b>${esc(x.n)}</b><small>Decklist</small></div>`).join('')}</div>`:''}`}
+  head=`<div class="chd2"><div class="ct1"><button id="bk2" class="icb" aria-label="Zurück" title="Zurück">‹</button><h2 class="ctt">${o.c?`<i class="cdot" style="background:${cbg(o)}"></i>`:''}<span translate="no">${esc(o.n)}</span></h2><button id="cfv" class="icb fv" aria-label="Favorit" aria-pressed="${!!o.fav}">${o.fav?'★':'☆'}</button><div class="mnu"><button id="cmn" class="icb" aria-label="Weitere Aktionen" aria-haspopup="menu" aria-expanded="false">⋯</button><div id="cmm" class="mm" role="menu" hidden>${o.k==='d'?mItem('cmdp','Commander wählen'):''}${o.k==='f'?mItem('addc','Aus Sammlung einfügen'):''}${mItem('imp2','Karten hinzufügen')}${mItem('fc',`<i class="cdot" style="background:${o.c?cbg(o):'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"></i>Farbe`)}${mItem('fim',`<i class="cdot cimg">${artOf(sc,o)?`<img alt="" src="${esc(artOf(sc,o))}">`:''}</i>Bild`)}${mItem('rn','Umbenennen')}${mItem('rm2','Löschen','dng')}</div></div></div>
+<div class="ct2"><small class="cst">${deck?dstat:`${tot} Karten, Wert ca. ${eur(val)}`}</small>${cmdPick?'<button id="cmdx">Commander-Auswahl beenden</button>':''}${o.k==='d'?`<div class="seg" role="group" aria-label="Ansicht"><button id="dv1" aria-pressed="${dView!=='text'}">Visuell</button><button id="dv2" aria-pressed="${dView==='text'}">Text</button></div>`:''}</div></div>${subs.length?`<div class="fgrid">${subs.map(([id,x])=>fiTile(id,x,`<b>${esc(x.n)}</b><small>Decklist</small>`)).join('')}</div>`:''}`}
  if(!all.length){$('#main').innerHTML=head+'<div class="empty"><h2>Noch keine Karten</h2><p>Tippe auf „Importieren“ oder „Scannen“, um Karten hinzuzufügen.</p></div>';bindHead();return}
  const g=deck?DG:GR[$('#gr').value],gs=new Map();document.body.classList.toggle('dk',deck);const gl=$('#gr').closest&&$('#gr').closest('label');if(gl)gl.style.display=deck?'none':'';
  {const f=SO[$('#so').value];list.sort((a,b)=>dir*f(a,b))}
@@ -1057,6 +1086,25 @@ function exportText(){ // Decklisten im Moxfield-Format mit Überschriften, sons
  if(tab==='dek'&&cur){const out=[];for(const[b,h]of [['cmd','Commander'],['','Deck'],['side','Sideboard'],['maybe','Maybeboard']]){const l=Object.values(col).filter(x=>x.fo===cur&&(x.b||'')===b).map(fmtL).sort();if(l.length)out.push(h+'\n'+l.join('\n'))}return out.join('\n\n')}
  return Object.values(col).filter(x=>tab==='sam'?own(x):x.fo===cur).map(fmtL).sort().join('\n')}
 const ink=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>150?'#111':'#fff'};
+// Ordner-Kacheln: Farbe oder Farbverlauf füllt die Kachel (als Bild, damit der Dunkelmodus des Browsers sie nicht verändert), links Symbol oder Karten-Artwork
+const mixHex=(a,b)=>{if(!b)return a;const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16),m=s=>Math.round((((x>>s)&255)+((y>>s)&255))/2);return'#'+((m(16)<<16)|(m(8)<<8)|m(0)).toString(16).padStart(6,'0')};
+const fillSvg=(c,c2)=>svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'>${c2?`<defs><linearGradient id='g' x2='1' y2='1'><stop stop-color='${c}'/><stop offset='1' stop-color='${c2}'/></linearGradient></defs>`:''}<rect width='10' height='10' fill='${c2?'url(#g)':c}'/></svg>`);
+const cbg=o=>o.c2?`linear-gradient(135deg,${o.c},${o.c2})`:o.c;
+const art=u=>(u||'').replace('/normal/','/art_crop/');
+const artOf=(id,x)=>{if(!x||x.im==='-')return'';if(x.im)return x.im;if(x.k==='d'){const m=Object.values(col).find(e=>e.fo===id&&e.b==='cmd');if(m&&m.c.i)return art(m.c.i)}return''}; // Decklisten zeigen ohne eigene Wahl den Commander
+const FIC={all:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>',f:'<svg viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>',d:'<svg viewBox="0 0 24 24"><rect x="7" y="4" width="12" height="16" rx="2"/><path d="M5 7v11a2 2 0 0 0 2 2"/></svg>'};
+function fiTile(id,x,body,fav,cls=''){
+ const a=artOf(id,x),c=x.c;
+ return`<div class="fi${cls}${c?' cl':''}" data-c="${id}"${c?` style="color:${ink(mixHex(c,x.c2))}"`:''}>${c?`<img class="fbg" alt="" src="${fillSvg(c,x.c2)}">`:''}<span class="fic${a?' im':''}">${a?`<img alt="" loading="lazy" src="${esc(a)}">`:FIC[x.k]||FIC.f}</span><div class="fit">${body}</div>${fav===undefined?'<span class="fch" aria-hidden="true"></span>':`<button class="fvb" aria-label="Favorit">${fav?'★':'☆'}</button>`}</div>`}
+function openImg(id){ // Bild für Ordner/Decklist aus den Karten darin wählen
+ const o=ct[id],seen=new Set(),l=Object.values(col).filter(e=>e.fo===id&&e.c.i&&!seen.has(e.c.i)&&seen.add(e.c.i));
+ const draw=()=>{const q=$('#imq').value.trim().toLowerCase(),cu=artOf(id,o);
+  $('#imgr').innerHTML=l.filter(e=>!q||(e.c.n+' '+e.c.d).toLowerCase().includes(q)).slice(0,90).map(e=>{const a=art(e.c.i);return`<button data-a="${esc(a)}" aria-pressed="${a===cu}"><img alt="" loading="lazy" src="${esc(a)}"><span translate="no">${esc(e.c.d||e.c.n)}</span></button>`}).join('')||`<p class="hint">${l.length?'Keine passende Karte.':'Keine Karten in diesem Ordner.'}</p>`};
+ $('#imq').value='';$('#imq').oninput=draw;draw();$('#ima').hidden=o.k!=='d';
+ const set=v=>{if(v===undefined)delete o.im;else o.im=v;save();$('#imd').close();render()};
+ $('#imgr').onclick=e=>{const b=e.target.closest('button');if(b)set(b.dataset.a)};
+ $('#imn').onclick=()=>set(o.k==='d'?'-':undefined);$('#ima').onclick=()=>set(undefined);$('#imx').onclick=()=>$('#imd').close();
+ $('#imd').showModal()}
 let colName='';try{colName=localStorage.getItem('mtg-name')||''}catch(e){}
 function setTitle(){const h=$('header h1');h.textContent=colName||'Meine Sammlung';h.setAttribute('translate',colName?'no':'yes');document.title=colName||'Magic-Sammlung'}
 const uName=()=>{try{return localStorage.getItem('mtg-user')||''}catch(e){return''}};
@@ -1313,6 +1361,14 @@ Farbrad|Color wheel|Roue chromatique|Rueda de color
 Helligkeit|Brightness|Luminosité|Brillo
 Übernehmen|Apply|Appliquer|Aplicar
 Keine Farbe|No color|Aucune couleur|Sin color
+Farbverlauf|Gradient|Dégradé|Degradado
+Bild|Image|Image|Imagen
+Bild wählen|Choose image|Choisir une image|Elegir imagen
+Karte suchen|Search card|Chercher une carte|Buscar carta
+Commander (automatisch)|Commander (automatic)|Commandant (automatique)|Comandante (automático)
+Symbol statt Bild|Icon instead of image|Icône au lieu de l’image|Icono en lugar de imagen
+Keine passende Karte.|No matching card.|Aucune carte correspondante.|Ninguna carta coincide.
+Keine Karten in diesem Ordner.|No cards in this folder.|Aucune carte dans ce dossier.|No hay cartas en esta carpeta.
 Abbrechen|Cancel|Annuler|Cancelar
 Land / Region|Country / region|Pays / région|País / región
 Preise von Cardmarket (Europa) oder TCGplayer (übrige Länder) über Scryfall, in andere Währungen mit EZB-Kursen umgerechnet.|Prices from Cardmarket (Europe) or TCGplayer (other countries) via Scryfall, converted to other currencies with ECB rates.|Prix de Cardmarket (Europe) ou TCGplayer (autres pays) via Scryfall, convertis avec les taux de la BCE.|Precios de Cardmarket (Europa) o TCGplayer (otros países) vía Scryfall, convertidos con tipos del BCE.
@@ -1446,10 +1502,19 @@ function cwDraw(){const R=$('#whl').offsetWidth/2,a=h2a(cwH)*Math.PI/180,c=hsv2h
  $('#wm').style.left=(R+Math.sin(a)*cwS*R)+'px';$('#wm').style.top=(R-Math.cos(a)*cwS*R)+'px';$('#wm').style.background=c;
  $('#wv').style.opacity=1-cwV;$('#wpv').style.background=c;$('#wpv').innerHTML=`<img alt="" src="${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' fill='${c}'/></svg>`)}">`;$('#wb').value=Math.round(cwV*100);
  $('#wb').style.background=`linear-gradient(to right,#000,${hsv2hex(cwH,cwS,1)})`;if(document.activeElement!==$('#whx'))$('#whx').value=c;
- document.querySelectorAll('#wsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c))}
+ document.querySelectorAll('#wsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));cwSync()}
 function cwPick(e){const b=$('#whl').getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;
  cwH=a2h((Math.atan2(x,-y)*180/Math.PI+360)%360);cwS=Math.min(1,Math.hypot(x,y)/(b.width/2));if(cwV<.15)cwV=1;cwDraw()}
-function openWheel(c,cb){cwCb=cb;hex2hsv(c);$('#cwd').showModal();requestAnimationFrame(cwDraw)}
+// Farbverlauf: zwei Farben, der Farbkreis bearbeitet jeweils die ausgewählte
+let cwA=['',''],cwI=0;
+const swImg=c=>`<img alt="" src="${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' fill='${c}'/></svg>`)}">`;
+function cwSync(){cwA[cwI]=hsv2hex(cwH,cwS,cwV);const g=$('#wgr').checked;$('.gsw').hidden=!g;
+ $('#wc1').innerHTML=swImg(cwA[0]);$('#wc2').innerHTML=swImg(cwA[1]);$('#wc1').setAttribute('aria-pressed',cwI===0);$('#wc2').setAttribute('aria-pressed',cwI===1);
+ if(g)$('#wpv').innerHTML=`<img alt="" src="${fillSvg(cwA[0],cwA[1])}">`}
+const cwSel=i=>{cwI=i;hex2hsv(cwA[i]);cwDraw()};
+$('#wc1').onclick=()=>cwSel(0);$('#wc2').onclick=()=>cwSel(1);
+$('#wgr').onchange=()=>{if(!$('#wgr').checked&&cwI)cwSel(0);else cwDraw()};
+function openWheel(c,cb,c2){cwCb=cb;cwI=0;hex2hsv(c);cwA=[hsv2hex(cwH,cwS,cwV),c2||hsv2hex((cwH+45)%360,cwS,Math.max(.25,cwV*.55))];$('#wgr').checked=!!c2;$('#cwd').showModal();requestAnimationFrame(cwDraw)}
 $('#whl').onpointerdown=e=>{cwDrag=true;try{$('#whl').setPointerCapture(e.pointerId)}catch(x){}cwPick(e)};
 $('#whl').onpointermove=e=>{if(cwDrag)cwPick(e)};
 $('#whl').onpointerup=$('#whl').onpointercancel=()=>{cwDrag=false};
@@ -1458,7 +1523,7 @@ $('#wb').oninput=e=>{cwV=e.target.value/100;cwDraw()};
  $('#wsw').innerHTML=[...row(.35,1),...row(.8,.95),...row(.9,.6),...G].map(c=>`<button style="background:${c}" data-c="${c}" aria-label="${c}" aria-pressed="false"><img alt="" src="${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' fill='${c}'/></svg>`)}"></button>`).join('')} // helle, kräftige und dunkle Töne aller Farben plus Grautöne
 $('#whx').oninput=e=>{let v=e.target.value.trim();if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v)){hex2hsv(v.toLowerCase());cwDraw()}};
 $('#wsw').onclick=e=>{const b=e.target.closest('button');if(b){hex2hsv(b.dataset.c);cwDraw()}};
-$('#wok').onclick=()=>{$('#cwd').close();cwCb&&cwCb(hsv2hex(cwH,cwS,cwV))};
+$('#wok').onclick=()=>{cwSync();$('#cwd').close();cwCb&&cwCb(cwA[0],$('#wgr').checked?cwA[1]:'')};
 $('#wno').onclick=()=>{$('#cwd').close();cwCb&&cwCb('')};
 $('#wcl').onclick=()=>$('#cwd').close();
 $('#cwd').addEventListener('click',e=>{if(e.target===$('#cwd'))$('#cwd').close()});
