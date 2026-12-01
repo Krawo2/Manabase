@@ -439,6 +439,7 @@ dialog.ana{width:min(560px,100vw)}
 .xp[open]>.sg{border-top-left-radius:0;border-top-right-radius:0;margin-top:0}
 .xpc{width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .15s;margin-top:-4px;color:var(--mu)}.xp[open] .xpc{transform:rotate(-135deg);margin-top:4px}
 @media(prefers-reduced-motion:reduce){.xpc{transition:none}}
+.xph{margin:8px 4px 0}
 </style></head>
 <body>
 <header>
@@ -493,9 +494,9 @@ dialog.ana{width:min(560px,100vw)}
 <p class="hint" id="plk" hidden>Melde dich an, um ein Profil anzulegen.</p>
 <details class="xp"><summary><span>Sammlung</span><i class="xpc"></i></summary>
 <div class="sg"><label class="srow"><span>Name der Sammlung</span><input id="pcn" maxlength="60" placeholder="Meine Sammlung"></label></div></details>
-<h3 class="sh">Allgemein</h3>
+<details class="xp"><summary><span>Allgemein</span><i class="xpc"></i></summary>
 <div class="sg"><label class="srow"><span>Darstellung</span><select id="thm"><option value="light">Hell</option><option value="dark">Dunkel</option></select></label><label class="srow"><span>Sprache</span><select id="lg" translate="no"><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select></label><label class="srow"><span>Land / Region</span><select id="rg" translate="no"></select></label></div>
-<p class="hint">Preise von Cardmarket (Europa) oder TCGplayer (übrige Länder) über Scryfall, in andere Währungen mit EZB-Kursen umgerechnet.</p>
+<p class="hint xph">Preise von Cardmarket (Europa) oder TCGplayer (übrige Länder) über Scryfall, in andere Währungen mit EZB-Kursen umgerechnet.</p></details>
 <details class="xp"><summary><span>Daten</span><i class="xpc"></i></summary>
 <div class="sg"><button id="pr" class="sb">Preise aktualisieren</button><button id="cp" class="sb">Als Text kopieren</button><button id="bk" class="sb">Backup speichern</button><button id="ld" class="sb">Backup laden</button></div></details>
 <div class="sfoot"><button id="aout" hidden>Abmelden</button></div>
