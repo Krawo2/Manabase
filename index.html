@@ -451,6 +451,11 @@ dialog.ana{width:min(560px,100vw)}
 .bbt{display:flex;gap:6px;flex-wrap:wrap}.bbt button{flex:1;padding:6px 8px;font-size:13px}.bbt button:disabled{opacity:.5}.tmb.in{color:var(--ac)}
 #tabs{overflow-x:auto;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}
 @media(max-width:640px){.bgrid{grid-template-columns:repeat(2,1fr)}#tabs button{padding:10px 2px;font-size:14px}}
+.bstep{display:flex;align-items:center;gap:10px;margin:14px 0 8px}.bstep select{flex:1}.bno{width:28px;height:28px;border-radius:50%;background:var(--ac);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
+.bhead{display:flex;align-items:center;gap:12px;background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:12px;margin:12px 0}.bhead img,.bhead .nim{width:56px}.bhead>div{flex:1;min-width:0;display:grid;gap:3px}.bhead small{color:var(--mu);font-size:12.5px}.bhead .bcnt{font-size:18px}
+.bplan{display:grid;gap:6px}.bp{display:grid;grid-template-columns:110px 1fr 54px;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:12px;background:var(--pn);border:1px solid var(--ln)}.bp.on{border-color:var(--ac)}
+.bp .br{height:8px;border-radius:5px;background:var(--bg);overflow:hidden}.bp .br i{display:block;height:100%;background:var(--ac);border-radius:5px}.bp b{text-align:right;font-variant-numeric:tabular-nums}.bp b.ok{color:#2fa36b}
+.bcard.done{opacity:.6}.lnk{background:none;border:0;padding:0;color:var(--ac);text-decoration:underline;cursor:pointer}
 </style></head>
 <body>
 <header>
@@ -601,7 +606,16 @@ function slim(c){
  i:im.normal||'',i2:!c.image_uris&&b&&b.image_uris?b.image_uris.normal:'',p:parseFloat((c.prices||{}).eur)||0,pf:parseFloat((c.prices||{}).eur_foil)||0,pu:parseFloat((c.prices||{}).usd)||0,puf:parseFloat((c.prices||{}).usd_foil)||0,pue:parseFloat((c.prices||{}).usd_etched)||0,pe:parseFloat((c.prices||{}).eur_etched)||0,fin:c.finishes||[],lg:c.lang||'',mp:c.produced_mana||[],pm:c.promo_types||[],oi:c.oracle_id||'',ci:c.color_identity||[],o:c.printed_text||f.printed_text||c.oracle_text||f.oracle_text||''};
 }
 
-function stats(){
+function stats(){ // Wertanzeige oben passt zum Reiter: Sammlung, alle Decklisten oder Wantlist
+ const st=$('#stats');
+ if(tab==='dek'||tab==='want'||tab==='bld'){
+  if(tab==='bld'||(tab==='dek'&&cur&&ct[cur])){st.innerHTML='';return}
+  const E=Object.values(col).filter(e=>tab==='want'?isWant(e):ct[e.fo]&&ct[e.fo].k==='d'&&e.b!=='maybe'),v=E.reduce((t,e)=>t+price(e)*e.q,0),n=E.reduce((t,e)=>t+e.q,0);
+  if(!E.length){st.innerHTML='';return}
+  if(tab==='want'){const has=ownCount(),got=E.filter(e=>(has.get(e.c.n)||0)>=e.q).length;
+   st.innerHTML=`<span class="sv"><small>Wert der Wantlist ca.</small> <b>${eur(v)}</b></span><span class="sd">${n} Karten${got?`, ${got} davon schon in deiner Sammlung`:''}</span>`}
+  else{const dk=Object.values(ct).filter(x=>x.k==='d').length;st.innerHTML=`<span class="sv"><small>Wert aller Decklisten ca.</small> <b>${eur(v)}</b></span><span class="sd">${dk} Decklisten, ${n} Karten</span>`}
+  return}
  const all=Object.values(col).filter(e=>e.b!=='maybe'&&!isWant(e)),a=all.filter(own),d=all.filter(e=>!own(e)),sum=l=>l.reduce((t,e)=>t+price(e)*e.q,0),n=a.reduce((t,e)=>t+e.q,0),miss=all.filter(e=>!price(e)).length;
  $('#stats').innerHTML=a.length||d.length?`<span class="sv"><small>Gesamtwert ca.</small> <b>${eur(sum(all))}</b></span><span class="sd">${n} Karten, ${a.length} verschiedene${d.length?`, inkl. Decklisten: ${eur(sum(d))}`:''}${miss?`, ${miss} ohne Preis`:''}${!FX&&CUR[reg]!==(EUSRC.has(reg)?'EUR':'USD')?', Wechselkurse werden geladen …':''}</span>`:'';
 }
@@ -626,7 +640,7 @@ function renderLists(){
  const isF=tab==='ord',items=Object.entries(ct).filter(([,x])=>x.k===(isF?'f':'d')&&(!favL||x.fav)).sort((a,b)=>(b[1].fav?1:0)-(a[1].fav?1:0)),cn=id=>Object.values(col).filter(e=>e.fo===id);
  const own0=Object.values(col).filter(own),allTile=isF&&!favL?fiTile('__all',{k:'all'},`<b>Komplette Sammlung</b><small>${own0.reduce((t,e)=>t+e.q,0)} Karten${own0.length?' · '+eur(own0.reduce((t,e)=>t+price(e)*e.q,0)):''}</small><small>Alle Karten, auch die in Ordnern</small>`,undefined,' all'):'';
  const addTile=`<button class="fadd" id="${isF?'mk':'mkd'}"><span>+</span>${isF?'Neuer Ordner':'Decklist einfügen'}</button>`;
- $('#main').innerHTML=`<section><div class="lhd"><h2>${isF?'Sammlung':'Meine Decklisten'}</h2><button id="fvo" class="pill${favL?' on':''}">${favL?'★ Alle zeigen':'★ Nur Favoriten'}</button></div><div class="fgrid">${allTile}${items.map(([id,x])=>{const l=cn(id),v=l.reduce((t,e)=>t+price(e)*e.q,0);return fiTile(id,x,`<b>${esc(x.n)}</b><small>${l.reduce((t,e)=>t+e.q,0)} Karten${v?' · '+eur(v):''}${x.k==='d'&&x.p&&ct[x.p]?' · in '+esc(ct[x.p].n):''}</small>${(()=>{const m=l.find(e=>e.b==='cmd');return m?`<small translate="no">★ ${esc(m.c.d||m.c.n)}</small>`:''})()}`,!!x.fav)}).join('')}${favL&&!items.length?'<p class="empty">Noch nichts vorhanden.</p>':addTile}</div></section>`;
+ $('#main').innerHTML=`<section><div class="lhd"><h2>${isF?'Sammlung':'Meine Decklisten'}</h2><button id="fvo" class="pill${favL?' on':''}">${favL?'★ Alle zeigen':'★ Nur Favoriten'}</button></div><div class="fgrid">${allTile}${items.map(([id,x])=>{const l=cn(id),v=l.filter(e=>e.b!=='maybe').reduce((t,e)=>t+price(e)*e.q,0);return fiTile(id,x,`<b>${esc(x.n)}</b><small>${l.reduce((t,e)=>t+e.q,0)} Karten${v?' · '+eur(v):''}${x.k==='d'&&x.p&&ct[x.p]?' · in '+esc(ct[x.p].n):''}</small>${(()=>{const m=l.find(e=>e.b==='cmd');return m?`<small translate="no">★ ${esc(m.c.d||m.c.n)}</small>`:''})()}`,!!x.fav)}).join('')}${favL&&!items.length?'<p class="empty">Noch nichts vorhanden.</p>':addTile}</div></section>`;
  if($('#mk'))$('#mk').onclick=()=>{const n=(prompt(tr('Name des neuen Ordners'))||'').trim();if(!n)return;ct['f'+Date.now().toString(36)]={n,k:'f',p:''};save();render()};
  if($('#mkd'))$('#mkd').onclick=()=>openImp('new');
  bindHead();
@@ -668,7 +682,7 @@ function renderWant(){ // Karten, die man noch haben möchte, mit Preis und Abgl
  const W=wantId(),has=ownCount(),L=Object.entries(col).filter(([,e])=>e.fo===W).sort((a,b)=>(a[1].c.d||a[1].c.n).localeCompare(b[1].c.d||b[1].c.n,'de'));
  const n=L.reduce((t,[,e])=>t+e.q,0),tot=L.reduce((t,[,e])=>t+price(e)*e.q,0),got=L.filter(([,e])=>(has.get(e.c.n)||0)>=e.q).length;
  const decks=Object.entries(ct).filter(([,x])=>x.k==='d').map(([id,x])=>`<option value="${id}">${esc(x.n)}</option>`).join('');
- $('#main').innerHTML=`<div class="chd2"><div class="ct1"><h2 class="ctt">Wantlist</h2></div><div class="ct2"><small class="cst">${n} Karten, ca. ${eur(tot)}${got?`, ${got} davon schon in deiner Sammlung`:''}</small></div></div>
+ $('#main').innerHTML=`<div class="chd2"><div class="ct1"><h2 class="ctt">Wantlist</h2></div></div>
 <div class="wadd"><input id="wq" type="search" placeholder="Karte suchen und hinzufügen (Deutsch oder Englisch)" autocomplete="off" aria-label="Karte suchen"><div id="wsug" class="sug" hidden></div></div>
 <div class="row">${decks?`<select id="wdk" aria-label="Fehlende Karten aus Decklist übernehmen"><option value="">Fehlende Karten aus Decklist …</option>${decks}</select>`:''}${n?'<button id="wcp">Als Text kopieren</button><button id="wclr" class="dng">Liste leeren</button>':''}</div>
 <p class="hint" id="wmsg" aria-live="polite">${esc(wMsg)}</p>
@@ -691,53 +705,70 @@ function renderWant(){ // Karten, die man noch haben möchte, mit Preis und Abgl
  $('#wl').onclick=e=>{const b=e.target.closest('[data-a]'),r=e.target.closest('.wrow');if(!b||!r)return;const k=r.dataset.k,x=col[k];if(!x)return;
   if(b.dataset.a==='+')x.q++;else if(b.dataset.a==='-'){if(x.q>1)x.q--;else delete col[k]}else delete col[k];save();render()};
 }
-let bQ='',bOwn=false,bCI=true,bRes=[],bNext=null,bMsg='',bQuick='';
-const BQ=[['Ramp','otag:ramp',/add \{|search your library for (?:a|up to \w+) (?:basic )?land/i],['Kartenziehen','otag:draw',/draws? (?:a|two|three|\w+) cards?/i],['Entfernung','otag:removal',/(?:destroy|exile) target/i],['Brettwipe','otag:board-wipe',/(?:destroy|exile) all/i],['Konter','otag:counterspell',/counter target/i],['Länder','t:land',null]];
-const ciOf=s=>(s.ci&&s.ci.length?s.ci:s.co)||[];
-const isBasic=s=>/Basic Land/.test(s.t||'');
-async function bSearch(more){ // Scryfall oder eigene Sammlung durchsuchen, beliebteste Commander-Karten zuerst
- const id=bldId(),cmds=id?Object.values(col).filter(e=>e.fo===id&&e.b==='cmd'):[],ci=[...new Set(cmds.flatMap(e=>ciOf(e.c)))];
- const qk=BQ.find(x=>x[0]===bQuick);bMsg='';
- if(bOwn){const has=new Set(),out=[],q=bQ.toLowerCase();
-  for(const e of Object.values(col))if(own(e)&&!has.has(e.c.n)){const s=e.c,txt=(s.n+' '+(s.d||'')+' '+s.t+' '+s.o).toLowerCase();
-   if(q&&!txt.includes(q))continue;if(qk&&(qk[2]?!qk[2].test(s.o):!/\bLand\b/.test(s.t)))continue;if(bCI&&cmds.length&&!ciOf(s).every(x=>ci.includes(x)))continue;has.add(s.n);out.push({s})}
-  bRes=out;bNext=null;if(!out.length)bMsg=tr('Keine passenden Karten in deiner Sammlung.');render();return}
- const q=[bQ,qk?qk[1]:'',cmds.length?'f:commander':'',bCI&&cmds.length?'id<='+(ci.length?ci.join('').toLowerCase():'c'):''].filter(Boolean).join(' ');
- if(!q.trim()){bMsg=tr('Gib einen Suchbegriff ein oder wähle eine Kategorie.');render();return}
- bMsg=tr('Suche …');render();
- try{const r=await fetch(more&&bNext?bNext:'https://api.scryfall.com/cards/search?order=edhrec&q='+encodeURIComponent(q)),d=await r.json();
-  if(!r.ok){bRes=more?bRes:[];bNext=null;bMsg=d.details||tr('Keine Karten gefunden.')}
-  else{const add=(d.data||[]).map(c=>({s:slim(c),raw:c}));bRes=more?bRes.concat(add):add;bNext=d.has_more?d.next_page:null;bMsg=''}}
- catch(e){bMsg=tr('Keine Verbindung zu Scryfall.')}
- render()}
+let bQ='',bOwn=false,bRes=[],bNext=null,bMsg='',bCat='',bBusy=false;
+const BC=[['ramp','Ramp',10,'otag:ramp',/add \{|erzeuge \{|search your library for (?:a|up to \w+) (?:basic )?lands?|durchsuche deine bibliothek nach .*land/i],
+ ['draw','Kartenziehen',10,'otag:draw',/draws? (?:a|an additional|two|three|\w+) cards?|ziehe (?:eine|zwei|drei|\w+) (?:zusätzliche )?karten?/i],
+ ['removal','Entfernung',8,'otag:removal',/(?:destroy|exile) target|zerstöre (?:eine?n? |die )?(?:\w+ )?(?:kreatur|bleibende|artefakt|verzauberung)|schicke .*ins exil/i],
+ ['wipe','Brettwipe',3,'otag:board-wipe',/(?:destroy|exile) all|zerstöre alle|schicke alle/i],
+ ['lands','Länder',36,'t:land',null]];
+const ciOf=s=>(s.ci&&s.ci.length?s.ci:s.co)||[],isLandT=s=>/\bLand\b/.test(s.t||''),isBasic=s=>/Basic Land/.test(s.t||'');
+const inCat=(s,c)=>c[0]==='lands'?isLandT(s):!isLandT(s)&&c[4].test(s.o||'');
 function bldId(){let id='';try{id=localStorage.getItem('mtg-bld')||''}catch(e){}return ct[id]&&ct[id].k==='d'?id:''}
-function renderBld(){ // Deck bauen: Karten suchen und per Tipp ins Deck legen
- const id=bldId(),D=id?Object.values(col).filter(e=>e.fo===id):[],cmds=D.filter(e=>e.b==='cmd'),ci=[...new Set(cmds.flatMap(e=>ciOf(e.c)))],cnt=D.filter(e=>e.b!=='side'&&e.b!=='maybe').reduce((t,e)=>t+e.q,0);
- const inDeck=new Map();D.forEach(e=>{if(e.b!=='maybe')inDeck.set(e.c.n,(inDeck.get(e.c.n)||0)+e.q)});const has=ownCount();
- const decks=Object.entries(ct).filter(([,x])=>x.k==='d').map(([k,x])=>`<option value="${k}"${k===id?' selected':''}>${esc(x.n)}</option>`).join('');
- $('#main').innerHTML=`<div class="chd2"><div class="ct1"><h2 class="ctt">Deckbuilder</h2></div></div>
-<div class="row"><select id="bdk" aria-label="Deck"><option value="">Deck wählen …</option>${decks}<option value="__new">➕ Neues Deck …</option></select>${id?'<button id="bop">Decklist öffnen</button>':''}</div>
-${id?`<div class="bsum"><span>${cmds.length?`Commander: <b translate="no">${cmds.map(e=>esc(e.c.d||e.c.n)).join(' & ')}</b> ${ci.map(x=>mi(x)).join('')}`:tr('Noch kein Commander. Such eine legendäre Kreatur und tippe „Als Commander“.')}</span><b class="bcnt${cnt>100?' over':''}">${cnt}/100</b></div>`:'<p class="hint">Wähle ein Deck oder leg ein neues an. Die Karten landen direkt in der Decklist.</p>'}
-${id?`<form id="bfm" class="srch"><input id="bq" type="search" value="${esc(bQ)}" placeholder="Karten suchen, z. B. Name, Text oder t:elf" aria-label="Karten suchen"><button class="pri">Suchen</button></form>
-<div class="fr bchips">${BQ.map(([l])=>`<button type="button" class="chip t" data-q="${l}" aria-pressed="${bQuick===l}">${l}</button>`).join('')}</div>
-<div class="row"><label class="ck"><input type="checkbox" id="bown"${bOwn?' checked':''}> Nur aus meiner Sammlung</label>${cmds.length?`<label class="ck"><input type="checkbox" id="bci"${bCI?' checked':''}> Nur Farben des Commanders</label>`:''}</div>
-<p class="hint" aria-live="polite">${esc(bMsg)}</p>
-<div class="bgrid" id="bres">${bRes.map((r,i)=>{const s=r.s,o=has.get(s.n)||0,d=inDeck.get(s.n)||0,lg=/Legendary/.test(s.t)&&/Creature|Planeswalker/.test(s.t),p=price({c:s,f:''});
- return`<div class="bcard">${thumb(s)}<b translate="no">${esc(s.d||s.n)}</b><small>${p?eur(p):''}${o?' <i class="tmb ok">✓ Sammlung</i>':''}${d?` <i class="tmb in">${d}× im Deck</i>`:''}</small><div class="bbt"><button class="pri" data-add="${i}"${d&&!isBasic(s)?' disabled':''}>+ Deck</button>${lg&&!cmds.some(e=>e.c.n===s.n)?`<button data-cmd="${i}">Als Commander</button>`:''}</div></div>`}).join('')}</div>
-${bNext?'<div class="row"><button id="bmore">Mehr laden</button></div>':''}`:''}`;
+function bInfo(id){const D=Object.values(col).filter(e=>e.fo===id&&e.b!=='side'&&e.b!=='maybe'),cmds=D.filter(e=>e.b==='cmd');
+ return{D,cmds,ci:[...new Set(cmds.flatMap(e=>ciOf(e.c)))],cnt:D.reduce((t,e)=>t+e.q,0),val:D.reduce((t,e)=>t+price(e)*e.q,0),noCmd:!!ct[id].noCmd}}
+async function bSearch(more){ // Vorschläge: beliebteste passende Karten zuerst (Scryfall, sortiert nach EDHREC)
+ const id=bldId();if(!id)return;const I=bInfo(id),pick=!I.cmds.length&&!I.noCmd,cat=BC.find(c=>c[0]===bCat);
+ if(bOwn&&!pick){const seen=new Set(),out=[],q=bQ.toLowerCase();
+  for(const e of Object.values(col))if(own(e)&&!seen.has(e.c.n)){const s=e.c,txt=(s.n+' '+(s.d||'')+' '+s.t+' '+s.o).toLowerCase();
+   if(q&&!txt.includes(q))continue;if(cat&&!inCat(s,cat))continue;if(I.cmds.length&&!ciOf(s).every(x=>I.ci.includes(x)))continue;seen.add(s.n);out.push({s})}
+  bRes=out;bNext=null;bMsg=out.length?'':tr('Keine passenden Karten in deiner Sammlung.');render();return}
+ const q=pick?['is:commander',bQ].filter(Boolean).join(' '):[bQ,cat?cat[3]:'','f:commander',I.cmds.length?'id<='+(I.ci.length?I.ci.join('').toLowerCase():'c'):''].filter(Boolean).join(' ');
+ bBusy=true;bMsg=tr('Suche …');if(!more)bRes=[];render();
+ try{const r=await fetch(more&&bNext?bNext:'https://api.scryfall.com/cards/search?order=edhrec&q='+encodeURIComponent(q)),d=await r.json();
+  if(!r.ok){bNext=null;bMsg=tr('Keine Karten gefunden.')}else{const add=(d.data||[]).map(c=>({s:slim(c),raw:c}));bRes=more?bRes.concat(add):add;bNext=d.has_more?d.next_page:null;bMsg=''}}
+ catch(e){bMsg=tr('Keine Verbindung zu Scryfall.')}
+ bBusy=false;render()}
+async function bLands(id){ // Standardländer passend zu den Farben auffüllen, bis 36 Länder im Deck sind
+ const I=bInfo(id),have=I.D.filter(e=>isLandT(e.c)).reduce((t,e)=>t+e.q,0),need=36-have;if(need<=0)return;
+ const cols=I.ci.length?I.ci:['C'],P={};cols.forEach(k=>P[k]=0);
+ for(const e of I.D)for(const m of (e.c.mc||'').match(/\{[^}]+\}/g)||[])for(const x of m.slice(1,-1).split('/'))if(x in P)P[x]+=e.q;
+ const tot=Object.values(P).reduce((a,b)=>a+b,0)||cols.length,raw=cols.map(k=>[k,need*((P[k]||(tot===cols.length?1:0))/tot)]),fl=raw.map(([k,v])=>[k,Math.floor(v),v-Math.floor(v)]);
+ let rest=need-fl.reduce((a,x)=>a+x[1],0);fl.sort((a,b)=>b[2]-a[2]).forEach(x=>{if(rest>0){x[1]++;rest--}});
+ const NM={W:'Plains',U:'Island',B:'Swamp',R:'Mountain',G:'Forest',C:'Wastes'};bMsg=tr('Lege Länder an …');render();
+ for(const[k,n]of fl)if(n>0){try{const r=await fetch('https://api.scryfall.com/cards/named?exact='+NM[k]);if(r.ok)putS(slim(await r.json()),n,id,'')}catch(e){}}
+ bMsg=tr('Länder aufgefüllt.');render()}
+function renderBld(){ // geführt: Deck wählen, Commander wählen, Bauplan abarbeiten
+ const id=bldId(),has=ownCount(),decks=Object.entries(ct).filter(([,x])=>x.k==='d').map(([k,x])=>`<option value="${k}"${k===id?' selected':''}>${esc(x.n)}</option>`).join('');
+ let h=`<div class="chd2"><div class="ct1"><h2 class="ctt">Deckbuilder</h2></div></div>
+<div class="bstep"><span class="bno">1</span><select id="bdk" aria-label="Deck"><option value="">Deck wählen …</option>${decks}<option value="__new">➕ Neues Deck …</option></select></div>`;
+ if(!id){$('#main').innerHTML=h+'<p class="hint">Wähle ein Deck oder leg ein neues an. Danach führt dich der Deckbuilder Schritt für Schritt.</p>';bindBld(id);return}
+ const I=bInfo(id),pick=!I.cmds.length&&!I.noCmd,inDeck=new Map();I.D.forEach(e=>inDeck.set(e.c.n,(inDeck.get(e.c.n)||0)+e.q));
+ if(pick)h+=`<div class="bstep"><span class="bno">2</span><b>Commander wählen</b></div><p class="hint">Such nach Name oder Farbe (z. B. „c:bg“) oder tippe auf „Suchen“ für die beliebtesten Commander. <button class="lnk" id="bnoc">Ohne Commander bauen</button></p>`;
+ else{const c=I.cmds[0];h+=`<div class="bhead">${c?thumb(c.c):''}<div><b translate="no">${c?I.cmds.map(e=>esc(e.c.d||e.c.n)).join(' & '):esc(ct[id].n)}</b><span>${I.ci.map(x=>mi(x)).join('')}</span><small>${tr('noch')} ${Math.max(0,100-I.cnt)} ${tr('Karten')}, ${tr('Wert ca.')} ${eur(I.val)}</small></div><b class="bcnt${I.cnt>100?' over':''}">${I.cnt}/100</b></div>
+<div class="bstep"><span class="bno">2</span><b>Bauplan</b><small class="hint" style="margin:0">Tippe eine Zeile für passende Vorschläge</small></div>
+<div class="bplan">${BC.map(c=>{const n=I.D.filter(e=>inCat(e.c,c)).reduce((t,e)=>t+e.q,0),ok=n>=c[2];return`<button class="bp${bCat===c[0]?' on':''}" data-cat="${c[0]}"><span>${c[1]}</span><span class="br"><i style="width:${Math.min(100,n/c[2]*100)}%"></i></span><b class="${ok?'ok':''}">${n}/${c[2]}</b></button>`}).join('')}</div>
+<div class="row">${I.D.filter(e=>isLandT(e.c)).reduce((t,e)=>t+e.q,0)<36?'<button id="blnd">Länder automatisch auffüllen</button>':''}<button id="bop" class="pri">Decklist öffnen</button></div>`}
+ h+=`<form id="bfm" class="srch"><input id="bq" type="search" value="${esc(bQ)}" placeholder="${pick?'Commander suchen …':'Weitere Karten suchen …'}" aria-label="Suchen"><button class="pri">Suchen</button></form>
+${pick?'':`<label class="ck"><input type="checkbox" id="bown"${bOwn?' checked':''}> Nur aus meiner Sammlung</label>`}
+<p class="hint" aria-live="polite">${bCat&&!pick?`${tr('Vorschläge:')} ${BC.find(c=>c[0]===bCat)[1]} `:''}${esc(bMsg)}</p>
+<div class="bgrid" id="bres">${bRes.map((r,i)=>{const s=r.s,o=has.get(s.n)||0,d=inDeck.get(s.n)||0,p=price({c:s,f:''});
+ return`<div class="bcard${d&&!isBasic(s)?' done':''}">${thumb(s)}<b translate="no">${esc(s.d||s.n)}</b><small>${p?eur(p):''}${o?' <i class="tmb ok">✓ Sammlung</i>':''}${d?` <i class="tmb in">${d}× im Deck</i>`:''}</small><div class="bbt">${pick?`<button class="pri" data-cmd="${i}">Als Commander</button>`:`<button class="pri" data-add="${i}"${d&&!isBasic(s)?' disabled':''}>${d&&!isBasic(s)?'✓ Im Deck':'+ Deck'}</button>`}</div></div>`}).join('')}</div>
+${bNext?'<div class="row"><button id="bmore">Mehr laden</button></div>':''}`;
+ $('#main').innerHTML=h;bindBld(id)}
+function bindBld(id){
  $('#bdk').onchange=e=>{let v=e.target.value;if(v==='__new'){const n=prompt(tr('Name des neuen Decks'),tr('Neues Deck'));if(!n||!n.trim()){render();return}v='d'+Date.now().toString(36);ct[v]={n:n.trim(),k:'d',p:''};save()}
-  try{localStorage.setItem('mtg-bld',v)}catch(x){}bRes=[];bNext=null;render()};
+  try{localStorage.setItem('mtg-bld',v)}catch(x){}bRes=[];bNext=null;bCat='';bQ='';bMsg='';render();if(v&&!bInfo(v).cmds.length)bSearch()};
  if(!id)return;
- $('#bop').onclick=()=>{tab='dek';cur=id;render()};
+ if($('#bnoc'))$('#bnoc').onclick=()=>{ct[id].noCmd=true;save();bRes=[];bSearch()};
+ if($('#bop'))$('#bop').onclick=()=>{tab='dek';cur=id;render()};
+ if($('#blnd'))$('#blnd').onclick=()=>bLands(id);
+ document.querySelectorAll('.bplan [data-cat]').forEach(b=>b.onclick=()=>{bCat=bCat===b.dataset.cat?'':b.dataset.cat;bQ='';bSearch()});
  $('#bfm').onsubmit=e=>{e.preventDefault();bQ=$('#bq').value.trim();bSearch()};
- document.querySelectorAll('.bchips [data-q]').forEach(b=>b.onclick=()=>{bQuick=bQuick===b.dataset.q?'':b.dataset.q;bQ=$('#bq').value.trim();bSearch()});
- $('#bown').onchange=e=>{bOwn=e.target.checked;bQ=$('#bq').value.trim();bSearch()};
- if($('#bci'))$('#bci').onchange=e=>{bCI=e.target.checked;bQ=$('#bq').value.trim();bSearch()};
+ if($('#bown'))$('#bown').onchange=e=>{bOwn=e.target.checked;bSearch()};
  if($('#bmore'))$('#bmore').onclick=()=>bSearch(true);
- $('#bres').onclick=async e=>{const a=e.target.closest('[data-add]'),c=e.target.closest('[data-cmd]');if(!a&&!c)return;const r=bRes[+(a||c).dataset[a?'add':'cmd']];if(!r)return;
-  if(r.raw&&typeof fixPrices==='function')await fixPrices([r.raw]);
-  const s=r.raw?slim(r.raw):r.s;putS(s,1,id,c?'cmd':'');
-  bMsg=(c?tr('Commander gesetzt:'):tr('Ins Deck gelegt:'))+' '+(s.d||s.n);render()};
+ $('#bres').onclick=async e=>{const a=e.target.closest('[data-add]'),c=e.target.closest('[data-cmd]');if(!a&&!c)return;const r=bRes[+(a?a.dataset.add:c.dataset.cmd)];if(!r)return;
+  if(r.raw&&typeof fixPrices==='function')await fixPrices([r.raw]);const s=r.raw?slim(r.raw):r.s;putS(s,1,id,c?'cmd':'');
+  if(c){bMsg=tr('Commander gesetzt:')+' '+(s.d||s.n);bRes=[];bQ='';bCat='ramp';bSearch()}else{bMsg=tr('Ins Deck gelegt:')+' '+(s.d||s.n);render()}};
 }
 
 function render(){
@@ -1513,6 +1544,21 @@ async function suggest(R){
  box.querySelectorAll('[data-swap]').forEach(bt=>bt.onclick=async()=>{const i=+bt.dataset.swap,u=sw[i],c=adds[i];bt.disabled=true;const k=Object.keys(col).find(k=>col[k].fo===R.id&&(AN.get(col[k].c.id)||{}).name===u.x.s.name&&col[k].b!=='cmd');if(k){col[k].q>1?col[k].q--:delete col[k]}await addC(c);save();render();bt.textContent='✓ Getauscht'})}
 // Sprache der Oberfläche: deutsche Texte werden beim Anzeigen übersetzt
 const P=`Meine Sammlung|My collection|Ma collection|Mi colección
+Wert der Wantlist ca.|Wantlist value approx.|Valeur de la liste env.|Valor de la lista aprox.
+Wert aller Decklisten ca.|Value of all decklists approx.|Valeur de toutes les decklists env.|Valor de todas las listas aprox.
+Commander wählen|Choose commander|Choisir le commandant|Elegir comandante
+Ohne Commander bauen|Build without commander|Construire sans commandant|Construir sin comandante
+Bauplan|Build plan|Plan de construction|Plan
+Tippe eine Zeile für passende Vorschläge|Tap a row for matching suggestions|Touche une ligne pour des suggestions|Toca una fila para ver sugerencias
+Länder automatisch auffüllen|Fill up lands automatically|Compléter les terrains|Completar tierras
+Lege Länder an …|Adding lands …|Ajout des terrains …|Añadiendo tierras …
+Länder aufgefüllt.|Lands filled up.|Terrains complétés.|Tierras completadas.
+Commander suchen …|Search commander …|Chercher un commandant …|Buscar comandante …
+Weitere Karten suchen …|Search more cards …|Chercher d’autres cartes …|Buscar más cartas …
+Vorschläge:|Suggestions:|Suggestions :|Sugerencias:
+✓ Im Deck|✓ In deck|✓ Dans le deck|✓ En el mazo
+noch|still|encore|faltan
+Wähle ein Deck oder leg ein neues an. Danach führt dich der Deckbuilder Schritt für Schritt.|Choose a deck or create one. The deckbuilder then guides you step by step.|Choisis un deck ou crée-en un. Le constructeur te guide ensuite étape par étape.|Elige o crea un mazo. Después el constructor te guía paso a paso.
 Wantlist|Wantlist|Liste de souhaits|Lista de deseos
 Deckbuilder|Deckbuilder|Création de deck|Constructor
 Karte suchen und hinzufügen (Deutsch oder Englisch)|Search and add a card (German or English)|Chercher et ajouter une carte|Buscar y añadir una carta
