@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">
 <script>try{if(localStorage.getItem('mtg-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){} // vor dem Zeichnen setzen, damit nichts aufblitzt</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Magic-Sammlung</title>
+<title>Rystic Archive</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0c0d10" media="(prefers-color-scheme: dark)"><meta name="application-name" content="Rystic Archive"><meta name="apple-mobile-web-app-title" content="Rystic Archive"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#16312f;--pn:#1f423f;--ln:#34625d;--tx:#eef2ea;--mu:#9fbab3;--ac:#e3b341;color-scheme:dark}
 *{box-sizing:border-box}
@@ -844,7 +846,7 @@ $('#go').onclick=async()=>{
 
 // Backup, Text, Filter
 function dl(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;a.click()}
-$('#bk').onclick=()=>dl('magic-sammlung-backup.json',JSON.stringify({v:2,col,ct,name:colName}));
+$('#bk').onclick=()=>dl('rystic-archive-backup.json',JSON.stringify({v:2,col,ct,name:colName}));
 $('#ld').onclick=()=>{$('#set').close();$('#file').click()};
 $('#file').onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());if(typeof o!=='object')throw 0;col=migrate(o.v===2?o.col:o);ct=o.v===2?(o.ct||{}):{};if(o.v===2&&o.name!==undefined){colName=o.name;try{localStorage.setItem('mtg-name',colName)}catch(x){}setTitle()}save();render()}catch(x){alert('Datei konnte nicht gelesen werden.')}e.target.value=''};
 $('#cp').onclick=async()=>{const t=exportText();try{await navigator.clipboard.writeText(t);$('#cp').textContent='Kopiert'}catch(e){prompt('Text kopieren:',t)}setTimeout(()=>$('#cp').textContent='Als Text kopieren',1500)};
@@ -1140,7 +1142,7 @@ function openImg(id){ // Bild für Ordner/Decklist aus den Karten darin wählen
  $('#imf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{set(await squareImg(f,192,.85))}catch(x){alert(tr('Das Bild konnte nicht gespeichert werden.'))}}; // klein halten, wird mit der Sammlung in der Cloud gespeichert
  $('#imd').showModal()}
 let colName='';try{colName=localStorage.getItem('mtg-name')||''}catch(e){}
-function setTitle(){const h=$('header h1');h.textContent=colName||'Meine Sammlung';h.setAttribute('translate',colName?'no':'yes');document.title=colName||'Magic-Sammlung'}
+function setTitle(){const h=$('header h1');h.textContent=colName||'Meine Sammlung';h.setAttribute('translate',colName?'no':'yes');document.title=colName?colName+' · Rystic Archive':'Rystic Archive'}
 const uName=()=>{try{return localStorage.getItem('mtg-user')||''}catch(e){return''}};
 function pfDraw(){ // Profilkarte und Avatar
  const u=uName(),em=window.accEmail||'',ini=((u||em||'?').trim()[0]||'?').toUpperCase(); // Profil zeigt nur den Profilnamen, nie den Sammlungsnamen
