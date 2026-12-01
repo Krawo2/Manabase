@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="de"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">
+<script>try{if(localStorage.getItem('mtg-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){} // vor dem Zeichnen setzen, damit nichts aufblitzt</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Magic-Sammlung</title>
 <style>
 :root{--bg:#16312f;--pn:#1f423f;--ln:#34625d;--tx:#eef2ea;--mu:#9fbab3;--ac:#e3b341;color-scheme:dark}
@@ -139,6 +140,7 @@ dialog.sheet{margin:0 0 0 auto;width:min(420px,100vw);max-width:100vw;height:100
 .sg{background:var(--pn);border:1px solid var(--ln);border-radius:12px;overflow:hidden}
 .srow{display:grid;gap:6px;padding:12px 14px;border-bottom:1px solid var(--ln);font-size:14px}.srow:last-child{border-bottom:0}.srow span{color:var(--mu);font-size:12px}
 .srow input,.srow select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:8px 10px;width:100%}
+#adl{max-width:440px;width:94vw;max-height:none;border-radius:18px;border:1px solid var(--ln)}#adl .srow input{font-size:16px}
 .arow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 14px}.arow p{margin:0;flex-basis:100%;font-size:14px}.lnk{background:none;border:0;color:var(--ac);padding:4px 0;text-decoration:underline}.lnk:hover{border:0}
 .srow input:disabled,.av:disabled{opacity:.55;cursor:default}
 .sb{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:13px 14px}.sb:last-child{border-bottom:0}.sb:hover{background:var(--ln)}
@@ -232,17 +234,213 @@ section.zu>.grid{display:none}.zu>.sech .chev{transform:rotate(-45deg);margin-bo
 .pal button img,#wpv img{width:100%;height:100%;display:block;border-radius:inherit;pointer-events:none}#wpv{overflow:hidden}
 .fi.all{background:linear-gradient(135deg,#2a4f2c,#173431);border-color:var(--ac)}.fi.all b{color:var(--ac)}
 .fr[hidden]{display:none}
-.mb{position:absolute;left:50%;top:6px;transform:translateX(-50%);font:700 11px "Segoe UI",sans-serif;font-style:normal;padding:2px 8px;border-radius:20px;white-space:nowrap;box-shadow:0 1px 4px #0008}
+.mb~.lgb{bottom:26px}
+.mb{position:absolute;right:4px;bottom:4px;font:700 11px "Segoe UI",sans-serif;font-style:normal;padding:2px 8px;border-radius:20px;white-space:nowrap;box-shadow:0 1px 4px #0008}
 .mb.ok{background:#1f8f4e;color:#fff}.mb.no{background:#c8402c;color:#fff}.list .card .mb{display:none}
 .tmb{font-style:normal;font-size:11px;font-weight:700;padding:1px 6px;border-radius:10px}.tmb.ok{color:#5fd28a}.tmb.no{background:#c8402c;color:#fff}
+/* ===== Modernes, ruhiges Design: neutrale Grautöne, ein Akzent, Systemschrift, wenige Rahmen ===== */
+/* Hell (Standard) */
+:root{color-scheme:light;--bg:#f5f6f8;--pn:#ffffff;--pn2:#eff0f3;--ln:rgba(16,19,32,.09);--ln2:rgba(16,19,32,.16);--tx:#15171c;--mu:#666b7a;--ac:#6c5ce7;--ach:#5b4bd8;--acs:108,92,231;--on:#ffffff;
+ --hov:#e6e7ec;--hov2:#e6e7ec;--hdr:rgba(245,246,248,.85);--glass:rgba(255,255,255,.92);--star:#d99a00;--err:#d6342c;
+ --cs1:0 1px 3px rgba(16,19,32,.12),0 4px 12px rgba(16,19,32,.08);--cs2:0 12px 28px rgba(16,19,32,.18);--sh:0 10px 30px rgba(16,19,32,.14);--r:12px;
+ --ff:"Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif}
+/* Dunkel */
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c0d10;--pn:#15161a;--pn2:#1d1f24;--ln:rgba(255,255,255,.08);--ln2:rgba(255,255,255,.14);--tx:#ececef;--mu:#8e909b;--ac:#a99bff;--ach:#bbb0ff;--acs:169,155,255;--on:#15112e;
+ --hov:#25272d;--hov2:#2a2c33;--hdr:rgba(12,13,16,.85);--glass:rgba(21,22,26,.92);--star:#f2c14e;--err:#ff9b8f;
+ --cs1:0 4px 14px rgba(0,0,0,.35);--cs2:0 14px 30px rgba(0,0,0,.55);--sh:0 10px 30px rgba(0,0,0,.45)}
+.chip.mc[aria-pressed=true]{border-color:var(--tx)}
+:root:not([data-theme=dark]) dialog::backdrop{background:rgba(16,19,32,.35)}
+:root:not([data-theme=dark]) .fic.im{box-shadow:0 0 0 1px var(--ln2)}
+body{background:var(--bg);font:15px/1.5 var(--ff);letter-spacing:-.005em}
+h1,h2,h3,h4,#stats .sv b,.ctt{font-family:var(--ff);letter-spacing:-.02em}
+h1{font-weight:650}h2{font-weight:600}
+button,select,input,textarea,.cvn,.cvl,.pb,.lgb,.fo,.fd,.mb,.m,.av,.sh,.tsec h3,.dbox h4,section h2,section h2 small,.pnm{font-family:var(--ff)}
+/* Kopfzeile */
+header{background:var(--hdr);border-bottom:1px solid var(--ln);padding:14px 24px}
+header h1{font-size:20px}
+#stats .sv b{font-size:20px;font-weight:650}#stats .sv,#stats .sd{color:var(--mu)}
+/* Knöpfe und Eingaben */
+button,select,input[type=search],input[type=url],textarea,#sname,#url,#nn,#dn,.lb2{background:var(--pn2);border:1px solid var(--ln);border-radius:10px;color:var(--tx);padding:8px 14px;font-weight:500}
+button:hover{background:var(--hov);border-color:var(--ln2)}
+button.pri,.lb{background:var(--ac);border-color:transparent;color:var(--on);font-weight:600}
+button.pri:hover,.lb:hover{background:var(--ach);border-color:transparent}
+input:focus,select:focus,textarea:focus,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(var(--acs),.22)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.srow input,.srow select{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:9px 12px}
+.lnk{color:var(--ac);text-decoration:none;font-weight:500}.lnk:hover{text-decoration:underline;background:none}
+/* Reiter und Segmente: neutral, aktiver Eintrag hell hervorgehoben */
+#tabs{margin:16px 24px 0;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:4px;gap:2px}
+#tabs button{border-radius:9px;padding:7px 16px;color:var(--mu);background:none;font-weight:500}
+#tabs button:hover{color:var(--tx);background:none}
+#tabs button.on{background:var(--pn2);color:var(--tx);box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 0 0 1px var(--ln)}
+.seg{background:var(--pn);border:1px solid var(--ln)}.seg button[aria-pressed=true]{background:var(--pn2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--ln2)}
+#za[aria-pressed=true]{background:var(--ac);color:var(--on)}
+.bar{padding:14px 24px}
+.srch #q{background-color:var(--pn);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%238e909b' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M13 13l4 4'/%3E%3C/svg%3E")}
+#tg.act{border-color:var(--ac);color:var(--ac)}
+#opts{background:var(--pn);border:1px solid var(--ln);box-shadow:none}
+.chip.t{background:var(--pn2)}.chip[aria-pressed=true]{border-color:var(--tx)}
+/* Inhalt */
+main{padding:0 24px 48px}
+section h2{font-size:15px;font-weight:600;color:var(--tx)}
+section h2 small{background:var(--pn2);border:0;color:var(--mu)}
+.hint,.cst{color:var(--mu)}
+.ctt{font-size:24px;font-weight:650}
+.grid{gap:18px 14px}
+.ci{background:var(--pn);border-radius:4.75%;box-shadow:var(--cs1)}
+.card:not(.tl):hover .ci{transform:translateY(-3px);box-shadow:var(--cs2)}
+.cap{color:var(--mu);font-size:12.5px}
+.card span.nm{color:var(--mu)}
+.list .card:hover,.tl.card:hover{background:var(--pn)}
+.q{background:var(--tx);color:var(--bg);border:2px solid var(--bg)}
+.card.sel .ci,.list .card.sel{outline:2px solid var(--ac);outline-offset:2px}
+.card.sel::after{background:var(--ac);color:var(--on)}
+.pb,.lgb,.fd{background:rgba(10,10,12,.72);font-weight:600}
+.mb{box-shadow:none;font-weight:600}.mb.no{background:#e5484d}.mb.ok{background:#30a46c}.tmb.no{background:#e5484d}.tmb.ok{color:#4cc38a}
+/* Ordner-Kacheln */
+.fi{background:var(--pn);border:1px solid var(--ln);border-radius:14px;box-shadow:none}
+.fi:hover{border-color:var(--ln2);background:var(--pn2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.fi.all{background:var(--pn);border-color:rgba(var(--acs),.45)}.fi.all b{color:var(--tx)}.fi .fvb,.fvb{color:var(--star)}.icb.fv{color:var(--star)}
+/* Statistik */
+.dbox{background:var(--pn);border:1px solid var(--ln)}
+.br{background:var(--pn2);box-shadow:none}
+/* Dialoge, Seitenleiste, Menüs */
+dialog{background:var(--pn);border:1px solid var(--ln);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+dialog.sheet{background:var(--bg);border:0;border-left:1px solid var(--ln);border-radius:0}
+.shd h2,.dl h2{font-size:20px;border:0;padding:0}
+.sg,.pcard{background:var(--pn);border:1px solid var(--ln);border-radius:14px}
+.srow,.sb{border-bottom-color:var(--ln)}.sb:hover{background:var(--pn2)}
+.sh{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+.av{background:var(--pn2);color:var(--tx);border:1px solid var(--ln2)}#pf:hover{border-color:var(--tx)}
+.mm{background:var(--pn2);border:1px solid var(--ln)}.mm button:hover,.mm button:focus-visible{background:var(--hov2)}
+#sbar{background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--ln2)}
+.sst,#sres{background:var(--bg);border-color:var(--ln)}
+@media(max-width:640px){
+ header{background:var(--bg);padding:12px 16px}
+ #tabs{margin:12px 16px 0}.bar{padding:12px 16px}main{padding:0 16px calc(110px + env(safe-area-inset-bottom))}
+ .acts{background:var(--glass);border:1px solid var(--ln2)}
+ dialog:not(.sheet){border:0;border-top:1px solid var(--ln)}
+}
+/* ===== Formen und Aufbau ===== */
+button,select,input[type=search],input[type=url],#sname,#url,#dn,.lb,.lb2{border-radius:999px;padding:8px 16px;min-height:38px}
+.icb{border-radius:50%}
+/* Kopfzeile: Titel links, Aktionen rechts, Kennzahlen als eigene Karte darunter */
+header{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;padding:14px 28px;border-bottom:0;background:var(--hdr);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+header h1{font-size:19px;margin-right:auto}
+.acts{gap:8px}#pf{order:0;margin-left:4px;width:38px;height:38px}
+/* Reiter als Unterstreichung über die ganze Breite */
+#tabs{margin:0;padding:0 28px;width:auto;gap:24px;background:none;border:0;border-bottom:1px solid var(--ln);border-radius:0;display:flex}
+#tabs button{background:none!important;border-radius:0;padding:10px 0 12px;min-height:0;color:var(--mu);font-weight:500;box-shadow:none!important;position:relative;flex:none}
+#tabs button.on{color:var(--tx)}
+#tabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--ac)}
+/* Kennzahlen */
+#stats.hero{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:4px 24px;margin:22px 28px 0;padding:20px 24px;border-radius:20px;background:linear-gradient(135deg,rgba(var(--acs),.14),rgba(var(--acs),.03) 60%),var(--pn);border:1px solid var(--ln);min-width:0;flex:none;font-size:13px}
+#stats.hero:empty{display:none}
+.hero .sv{display:flex;flex-direction:column;gap:2px;color:var(--mu)}
+.hero .sv small{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+#stats.hero .sv b{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.03em;color:var(--tx)}
+#stats.hero .sd{color:var(--mu);font-size:13px;padding-bottom:5px}
+/* Suche und Filter */
+.bar{padding:18px 28px 6px}
+.srch{gap:10px}.srch #q{border-radius:999px;min-height:44px;padding-left:42px;background-position:15px center}
+#tg{min-height:44px;padding:0 18px}
+#opts{border-radius:20px;padding:16px 18px}
+/* Übersicht */
+main{padding:0 28px 56px}
+.lhd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 14px}
+.lhd h2{font-size:17px;font-weight:650;margin:0;padding:0;border:0}
+.pill{min-height:32px;padding:5px 14px;font-size:13px;background:transparent;border:1px solid var(--ln2);color:var(--mu)}
+.pill:hover{color:var(--tx)}.pill.on{background:rgba(242,193,78,.12);border-color:rgba(242,193,78,.5);color:var(--star)}
+.fgrid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:0}
+.fi{display:flex;align-items:center;gap:14px;min-height:0;padding:14px 16px;border-radius:16px;background:var(--pn);border:1px solid var(--ln);position:relative;transform:none}
+.fi:hover{background:var(--pn2);border-color:var(--ln2);transform:none;box-shadow:none}
+.fic{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--fc,var(--ac)) 18%,transparent);color:var(--fc,var(--ac))}
+.fic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fit{flex:1;min-width:0;display:grid;gap:2px}
+.fit b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fit small{color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi .fvb{position:static;font-size:20px;padding:4px;min-height:0;flex:none;color:var(--star);background:none;border:0}
+.fch{width:8px;height:8px;border-right:2px solid var(--mu);border-top:2px solid var(--mu);transform:rotate(45deg);margin-right:4px;flex:none}
+.fi.all{border-color:rgba(var(--acs),.35);background:linear-gradient(135deg,rgba(var(--acs),.1),transparent 70%),var(--pn)}
+.fadd{display:flex;align-items:center;justify-content:center;gap:10px;min-height:74px;border-radius:16px;border:1.5px dashed var(--ln2);background:transparent;color:var(--mu);font-weight:500}
+.fadd span{font-size:22px;line-height:1;font-weight:400}
+.fadd:hover{border-color:var(--ac);color:var(--tx);background:rgba(var(--acs),.06)}
+/* Farbige Kacheln: Farbe/Verlauf als Bild hinter dem Inhalt */
+.fi.cl{border-color:transparent;overflow:hidden}
+.fbg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+.fi>:not(.fbg){position:relative;z-index:1}
+.fi.cl:hover .fbg{filter:brightness(1.1)}
+.fi.cl .fic{background:rgba(255,255,255,.2);color:inherit}
+.fi.cl .fit small{color:inherit;opacity:.8}
+.fi.cl .fvb{color:inherit}.fi.cl .fch{border-color:currentColor}
+.fic.im{background:#000;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.fic.im img{width:100%;height:100%;object-fit:cover;display:block}
+.cdot.cimg{width:20px;height:20px;border-radius:6px;overflow:hidden;background:var(--pn);box-shadow:inset 0 0 0 1px var(--ln2)}.cdot.cimg img{width:100%;height:100%;object-fit:cover;display:block}
+/* Bildauswahl */
+#imq{width:100%;margin:2px 0 14px}
+.imgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;max-height:56vh;overflow:auto;padding:2px}
+.imgrid button{padding:0;min-height:0;border-radius:12px;overflow:hidden;display:grid;text-align:left;background:var(--pn2)}
+.imgrid img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#000}
+.imgrid span{font-size:12px;padding:6px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.imgrid button[aria-pressed=true]{outline:2px solid var(--ac);outline-offset:-2px}
+#ima[hidden]{display:none}
+.pal button{min-height:0;padding:0;border-radius:50%;aspect-ratio:1}#whx{border:1px solid var(--ln);border-radius:10px;padding:9px 12px;color:var(--tx)}.chip,.fvb{min-height:0}
+/* Farbverlauf im Farbfenster */
+.wgr{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
+.gsw{display:flex;gap:8px}.gsw[hidden]{display:none}
+.gsw button{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;overflow:hidden;border:2px solid var(--ln2)}
+.gsw button img{width:100%;height:100%;display:block}.gsw button[aria-pressed=true]{border-color:var(--tx);box-shadow:0 0 0 2px var(--ac)}
+/* Ordneransicht */
+.chd2{margin:22px 0 14px}.ctt{font-size:26px}
+.ct1 .icb{width:38px;height:38px;font-size:20px}
+section{margin-top:18px}
+.empty{border:1.5px dashed var(--ln2);border-radius:20px;padding:56px 20px}
+/* Karten */
+.ci{border-radius:5%}
+.cap{text-align:left;padding:0 2px;color:var(--tx);font-weight:500}
+/* Seitenleiste und Fenster */
+.sg,.pcard{border-radius:18px}
+dialog{border-radius:24px}
+#sbar{border-radius:999px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);padding:8px 10px 8px 20px}
+#sbar #smsg:empty{display:none}
+@media(max-width:640px){
+ header{padding:12px 16px;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none} /* Unschärfe würde die feste Aktionsleiste an die Kopfzeile binden */
+ #tabs{padding:0 16px;gap:20px}#tabs button{flex:none;padding:10px 0 12px}
+ #stats.hero{margin:16px 16px 0;padding:16px 18px;border-radius:18px}#stats.hero .sv b{font-size:28px}
+ .bar{padding:14px 16px 4px}main{padding:0 16px calc(110px + env(safe-area-inset-bottom))}
+ .fgrid{grid-template-columns:1fr;gap:10px}
+ .acts{border-radius:999px;padding:6px}.acts button{border-radius:999px;min-height:46px}
+ #sbar{border-radius:20px;left:12px;right:12px;transform:none;width:auto}
+ dialog:not(.sheet){border-radius:24px 24px 0 0}
+}
+/* Deck-Analyse */
+dialog.ana{width:min(560px,100vw)}
+.abk{display:flex;gap:14px;align-items:center;background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:14px 16px;margin-top:6px}
+.abk .bn{flex:none;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;background:var(--ac);color:var(--on,#241c04)}
+.abk b{font-size:17px}.abk p{margin:3px 0 0;color:var(--mu);font-size:13px}
+.ach{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.ach span{background:var(--pn);border:1px solid var(--ln);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--mu)}.ach b{color:var(--tx)}
+.alst{list-style:none;margin:0;padding:0;background:var(--pn);border:1px solid var(--ln);border-radius:16px;overflow:hidden}
+.alst li{padding:10px 14px;border-bottom:1px solid var(--ln);font-size:14px;display:flex;gap:10px;align-items:flex-start}.alst li:last-child{border-bottom:0}
+.alst li>i{flex:none;font-style:normal;width:18px;text-align:center}.alst li>div{flex:1;min-width:0}.alst small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
+.ag{color:#3fbf72}.aw{color:#e8833a}.ar{color:#e5534b}.am{color:var(--mu)}
+.ach span.ag{color:#3fbf72}.ach span.ar{color:#e5534b}
+.abar{display:block;height:7px;border-radius:4px;background:var(--ln);overflow:hidden;margin:6px 0 2px}.abar>span{display:block;height:100%;border-radius:4px}
+.apl{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.apl b{font-variant-numeric:tabular-nums;white-space:nowrap}.apl b small{display:inline;font-weight:400}.apl .ms{width:15px;height:15px;vertical-align:-2px}
+.apv{float:right;color:var(--tx);font-size:13px}
+.asg{align-items:center!important}.asg img{width:44px;border-radius:4px;flex:none}.asg button{flex:none;padding:6px 10px;font-size:13px}
+.atag{display:inline-block;font-size:11px;border-radius:6px;padding:1px 6px;margin-left:6px;border:1px solid var(--ln);color:var(--mu)}.atag.gc{color:#e8833a}.atag.own{color:#3fbf72}
+#ana .row{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:640px){dialog.ana{width:100vw}}
 </style></head>
 <body>
 <header>
-<h1>Meine Sammlung</h1><div id="stats" aria-live="polite"></div>
+<h1>Meine Sammlung</h1>
 <div class="acts"><button class="pri" id="sc">Scannen</button><button id="open">Importieren</button></div>
 <button id="pf" class="av" aria-label="Profil und Einstellungen" title="Profil und Einstellungen">?</button><input type="file" id="file" accept=".json" hidden>
 </header>
 <nav id="tabs"><button data-t="ord">Sammlung</button><button data-t="dek">Decklisten</button></nav>
+<div id="stats" class="hero" aria-live="polite"></div>
 <div class="bar" id="bar">
 <div class="srch"><input type="search" id="q" placeholder="Suchen (Name, Typ, Text)" aria-label="Suchen"><button id="tg" aria-expanded="false">Filter</button></div><div id="opts">
 <div id="chips"></div>
@@ -258,7 +456,7 @@ section.zu>.grid{display:none}.zu>.sech .chev{transform:rotate(-45deg);margin-bo
 <h2>Karten importieren</h2>
 <p>Liste einfügen, eine Karte pro Zeile, z. B. <b>4 Lightning Bolt</b> oder <b>1 Sol Ring (C21) 263</b>. Auch Exporte aus ManaBox, Moxfield oder Archidekt (Text oder CSV) funktionieren. Kartennamen können Deutsch oder Englisch sein (deutsche Namen werden einzeln gesucht, das dauert etwas länger).</p>
 <div class="row"><input id="url" type="url" placeholder="Deck-URL (Moxfield, Archidekt, TappedOut, MTGGoldfish)" aria-label="Deck-URL"><button id="gu">Von URL laden</button><button id="gclip">Aus Zwischenablage einfügen</button></div>
-<p class="hint" style="margin:4px 0 8px">Die Adresse wird direkt oder über öffentliche Weiterleitungsdienste (corsproxy.io, codetabs.com, allorigins.win) geladen, die dabei die Deck-Adresse sehen. Blockiert die Seite das, kopiere die Liste dort über „Export“ und tippe auf „Aus Zwischenablage einfügen“.</p>
+<p class="hint" style="margin:4px 0 8px">Die Adresse wird über den eigenen Dienst der App geladen. Blockiert die Seite auch den, kopiere die Liste dort über „Export“ und tippe auf „Aus Zwischenablage einfügen“.</p>
 <textarea id="txt" spellcheck="false" placeholder="4 Lightning Bolt&#10;2 Counterspell&#10;1 Sol Ring"></textarea>
 <div class="row"><label>Ziel <select id="tgt"></select></label><input id="dn" placeholder="Name der neuen Decklist" aria-label="Name der Decklist" style="display:none;flex:1;min-width:140px;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:7px 11px"></div>
 <div class="row"><label><input type="checkbox" id="rep"> Inhalt des Ziels ersetzen</label></div>
@@ -277,6 +475,7 @@ section.zu>.grid{display:none}.zu>.sech .chev{transform:rotate(-45deg);margin-bo
 <details class="sx2"><summary>Technische Infos</summary><div id="diag"></div></details>
 <input type="file" id="sfile" class="vh" accept="image/*" capture="environment"></div></dialog>
 <dialog id="det"></dialog>
+<dialog id="ana" class="sheet ana"><div class="sp"><div class="shd"><h2>Deck-Analyse</h2><button id="anx">Schließen</button></div><div id="anb2" aria-live="polite"></div></div></dialog>
 
 <dialog id="set" class="sheet"><div class="sp">
 <div class="shd"><h2>Profil und Einstellungen</h2><button id="setx">Schließen</button></div>
@@ -288,17 +487,24 @@ section.zu>.grid{display:none}.zu>.sech .chev{transform:rotate(-45deg);margin-bo
 <h3 class="sh">Sammlung</h3>
 <div class="sg"><label class="srow"><span>Name der Sammlung</span><input id="pcn" maxlength="60" placeholder="Meine Sammlung"></label></div>
 <h3 class="sh">Allgemein</h3>
-<div class="sg"><label class="srow"><span>Sprache</span><select id="lg" translate="no"><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select></label><label class="srow"><span>Land / Region</span><select id="rg" translate="no"></select></label></div>
+<div class="sg"><label class="srow"><span>Darstellung</span><select id="thm"><option value="light">Hell</option><option value="dark">Dunkel</option></select></label><label class="srow"><span>Sprache</span><select id="lg" translate="no"><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select></label><label class="srow"><span>Land / Region</span><select id="rg" translate="no"></select></label></div>
 <p class="hint">Preise von Cardmarket (Europa) oder TCGplayer (übrige Länder) über Scryfall, in andere Währungen mit EZB-Kursen umgerechnet.</p>
 <h3 class="sh">Daten</h3>
-<div class="sg"><label class="srow"><span>Weiterleitungsdienst für Deck-Links (optional)</span><input id="pxu" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://deck-proxy.DEINNAME.workers.dev"><small class="hint" id="pxm" aria-live="polite" style="margin:0"></small></label><button id="pr" class="sb">Preise aktualisieren</button><button id="cp" class="sb">Als Text kopieren</button><button id="bk" class="sb">Backup speichern</button><button id="ld" class="sb">Backup laden</button></div>
+<div class="sg"><button id="pr" class="sb">Preise aktualisieren</button><button id="cp" class="sb">Als Text kopieren</button><button id="bk" class="sb">Backup speichern</button><button id="ld" class="sb">Backup laden</button></div>
 <div class="sfoot"><button id="aout" hidden>Abmelden</button></div>
 </div></dialog>
+<dialog id="adl"><form id="afm" class="sp" novalidate style="padding:18px 20px 20px"><div class="shd"><h2 id="adt">Anmelden</h2><button type="button" id="adx">Schließen</button></div><div class="sg" id="adf"></div><p class="hint" id="adm" aria-live="polite"></p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="pri" id="ado">Anmelden</button><button type="button" class="lnk" id="adw"></button><button type="button" class="lnk" id="arp">Passwort vergessen?</button></div></form></dialog>
+<dialog id="imd"><div class="dl" style="display:block"><div class="shd"><h2>Bild wählen</h2><button id="imx">Schließen</button></div>
+<input type="search" id="imq" placeholder="Karte suchen" aria-label="Karte suchen">
+<div id="imgr" class="imgrid"></div>
+<div class="row"><button class="pri" id="imu">Eigenes Bild hochladen</button><button id="ima">Commander (automatisch)</button><button id="imn">Symbol statt Bild</button></div>
+<input type="file" id="imf" class="vh" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif"></div></dialog>
 <dialog id="cwd"><div class="dl" style="display:block"><div class="shd"><h2>Farbe wählen</h2><span id="wpv"></span></div>
 <div id="whl" aria-label="Farbrad"><div id="wv"></div><i id="wm"></i></div>
 <label class="fld">Helligkeit<input type="range" id="wb" min="10" max="100" value="100"></label>
 <div class="fld">Schnellauswahl</div><div class="pal" id="wsw"></div>
 <label class="fld">Farbcode<input id="whx" maxlength="7" spellcheck="false" autocomplete="off" inputmode="text"></label>
+<div class="fld wgr"><label class="ck"><input type="checkbox" id="wgr"> Farbverlauf</label><span class="gsw" hidden><button type="button" id="wc1" aria-label="Farbe 1 bearbeiten" aria-pressed="true"></button><button type="button" id="wc2" aria-label="Farbe 2 bearbeiten" aria-pressed="false"></button></span></div>
 <div class="row"><button class="pri" id="wok">Übernehmen</button><button id="wno">Keine Farbe</button><button id="wcl">Abbrechen</button></div></div></dialog>
 
 <script>
@@ -388,18 +594,21 @@ function bindHead(){
  if($('#cmdx'))$('#cmdx').onclick=()=>{cmdPick=false;render()};
  if($('#cmn'))$('#cmn').onclick=e=>{e.stopPropagation();const m=$('#cmm'),open=m.hidden;m.hidden=!open;$('#cmn').setAttribute('aria-expanded',open);if(open)m.querySelector('button').focus()};
  if($('#cfv'))$('#cfv').onclick=()=>{ct[cur].fav=!ct[cur].fav;save();render()};
- if($('#fc'))$('#fc').onclick=()=>{const id=cur;openWheel(ct[id].c,c=>{if(c)ct[id].c=c;else delete ct[id].c;save();render()})};
+ if($('#fc'))$('#fc').onclick=()=>{const id=cur,o=ct[id];openWheel(o.c,(c,c2)=>{if(c){o.c=c;if(c2)o.c2=c2;else delete o.c2}else{delete o.c;delete o.c2}save();render()},o.c2)};
+ if($('#fim'))$('#fim').onclick=()=>{$('#cmm').hidden=true;openImg(cur)};
  if($('#fvo'))$('#fvo').onclick=()=>{favL=!favL;render()};
  if($('#imp2'))$('#imp2').onclick=()=>openImp(cur);
+ if($('#anb'))$('#anb').onclick=()=>analyze(cur);
  if($('#addc'))$('#addc').onclick=()=>{const t=cur;tab='sam';cur='';setSel(true);selTo=t;$('#sto').value=t;$('#smsg').textContent='Wähle Karten aus der Sammlung, dann „In Ordner einfügen“.';render()};
  if($('#rn'))$('#rn').onclick=()=>{const n=prompt('Neuer Name',ct[cur].n);if(n&&n.trim()){ct[cur].n=n.trim();save();render()}};
  if($('#rm2'))$('#rm2').onclick=()=>{if(!confirm('„'+ct[cur].n+'“ samt Karten darin löschen?'))return;for(const k in col)if(col[k].fo===cur)delete col[k];for(const id in ct)if(ct[id].p===cur)ct[id].p='';delete ct[cur];cur='';save();render()};
 }
 function renderLists(){
  const isF=tab==='ord',items=Object.entries(ct).filter(([,x])=>x.k===(isF?'f':'d')&&(!favL||x.fav)).sort((a,b)=>(b[1].fav?1:0)-(a[1].fav?1:0)),cn=id=>Object.values(col).filter(e=>e.fo===id);
- const own0=Object.values(col).filter(own),allTile=isF&&!favL?`<div class="fi all" data-c="__all"><b>Komplette Sammlung</b><small>${own0.reduce((t,e)=>t+e.q,0)} Karten${own0.length?', '+eur(own0.reduce((t,e)=>t+price(e)*e.q,0)):''}</small><small>Alle Karten, auch die in Ordnern</small></div>`:'';
- $('#main').innerHTML=`<section><h2>${isF?'Sammlung':'Meine Decklisten'}</h2><div class="row">${isF?'<input id="nn" placeholder="Name des neuen Ordners" aria-label="Ordnername"><button class="pri" id="mk">Ordner erstellen</button>':'<button class="pri" id="mkd">Decklist einfügen</button>'}<button id="fvo">${favL?'★ Alle zeigen':'★ Nur Favoriten'}</button></div><div class="fgrid">${allTile}${items.map(([id,x])=>{const l=cn(id),v=l.reduce((t,e)=>t+price(e)*e.q,0);return`<div class="fi${x.c?' cl':''}" data-c="${id}"${x.c?` style="background:${x.c};border-color:${x.c};color:${ink(x.c)}"`:''}><button class="fvb" aria-label="Favorit">${x.fav?'★':'☆'}</button><b>${esc(x.n)}</b><small>${l.reduce((t,e)=>t+e.q,0)} Karten${v?', '+eur(v):''}${x.k==='d'&&x.p&&ct[x.p]?', in '+esc(ct[x.p].n):''}</small>${(()=>{const m=l.find(e=>e.b==='cmd');return m?`<small translate="no">★ ${esc(m.c.d||m.c.n)}</small>`:''})()}</div>`}).join('')||(allTile?'':'<p class="empty">Noch nichts vorhanden.</p>')}</div></section>`;
- if($('#mk'))$('#mk').onclick=()=>{const n=$('#nn').value.trim();if(!n)return;ct['f'+Date.now().toString(36)]={n,k:'f',p:''};save();render()};
+ const own0=Object.values(col).filter(own),allTile=isF&&!favL?fiTile('__all',{k:'all'},`<b>Komplette Sammlung</b><small>${own0.reduce((t,e)=>t+e.q,0)} Karten${own0.length?' · '+eur(own0.reduce((t,e)=>t+price(e)*e.q,0)):''}</small><small>Alle Karten, auch die in Ordnern</small>`,undefined,' all'):'';
+ const addTile=`<button class="fadd" id="${isF?'mk':'mkd'}"><span>+</span>${isF?'Neuer Ordner':'Decklist einfügen'}</button>`;
+ $('#main').innerHTML=`<section><div class="lhd"><h2>${isF?'Sammlung':'Meine Decklisten'}</h2><button id="fvo" class="pill${favL?' on':''}">${favL?'★ Alle zeigen':'★ Nur Favoriten'}</button></div><div class="fgrid">${allTile}${items.map(([id,x])=>{const l=cn(id),v=l.reduce((t,e)=>t+price(e)*e.q,0);return fiTile(id,x,`<b>${esc(x.n)}</b><small>${l.reduce((t,e)=>t+e.q,0)} Karten${v?' · '+eur(v):''}${x.k==='d'&&x.p&&ct[x.p]?' · in '+esc(ct[x.p].n):''}</small>${(()=>{const m=l.find(e=>e.b==='cmd');return m?`<small translate="no">★ ${esc(m.c.d||m.c.n)}</small>`:''})()}`,!!x.fav)}).join('')}${favL&&!items.length?'<p class="empty">Noch nichts vorhanden.</p>':addTile}</div></section>`;
+ if($('#mk'))$('#mk').onclick=()=>{const n=(prompt(tr('Name des neuen Ordners'))||'').trim();if(!n)return;ct['f'+Date.now().toString(36)]={n,k:'f',p:''};save();render()};
  if($('#mkd'))$('#mkd').onclick=()=>openImp('new');
  bindHead();
 }
@@ -418,8 +627,8 @@ function deckStats(all,zu){ // Manakurve, Kartentypen und Manabasis der Decklist
  if(!tot)return'';
  const cv=Array(8).fill(0);nl.forEach(c=>cv[Math.min(7,Math.floor(c.cmc||0))]+=c.q);const cm=Math.max(1,...cv);
  const nq=nl.reduce((a,c)=>a+c.q,0),avg=nq?nl.reduce((a,c)=>a+(c.cmc||0)*c.q,0)/nq:0,lands=L.filter(isL).reduce((a,c)=>a+c.q,0);
- const W=300,H=110,bw=W/8;
- const curve=`<img class="cvs" alt="Manakurve: ${cv.map((v,i)=>(i===7?'7+':i)+': '+v).join(', ')}" src="${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H+34}' font-family='Segoe UI,Roboto,Arial,sans-serif'>${cv.map((v,i)=>{const h=v/cm*H;return`<rect x='${i*bw+5}' y='${H-h+16}' width='${bw-10}' height='${h}' rx='4' fill='#f0bf4a'/><text x='${i*bw+bw/2}' y='${H-h+11}' text-anchor='middle' font-size='12' font-weight='600' fill='#eef3ec'>${v||''}</text><text x='${i*bw+bw/2}' y='${H+31}' text-anchor='middle' font-size='12' fill='#a9c4bc'>${i===7?'7+':i}</text>`}).join('')}</svg>`)}">`;
+ const W=300,H=110,bw=W/8,dk=document.documentElement.dataset.theme==='dark',tc=dk?'#eef3ec':'#15171c',lc=dk?'#8e909b':'#666b7a'; // Bild: Schriftfarben passend zu Hell/Dunkel
+ const curve=`<img class="cvs" alt="Manakurve: ${cv.map((v,i)=>(i===7?'7+':i)+': '+v).join(', ')}" src="${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H+34}' font-family='Segoe UI,Roboto,Arial,sans-serif'>${cv.map((v,i)=>{const h=v/cm*H;return`<rect x='${i*bw+5}' y='${H-h+16}' width='${bw-10}' height='${h}' rx='4' fill='#f0bf4a'/><text x='${i*bw+bw/2}' y='${H-h+11}' text-anchor='middle' font-size='12' font-weight='600' fill='${tc}'>${v||''}</text><text x='${i*bw+bw/2}' y='${H+31}' text-anchor='middle' font-size='12' fill='${lc}'>${i===7?'7+':i}</text>`}).join('')}</svg>`)}">`;
  const ty=new Map();L.forEach(c=>{const[o,l]=DG({...c,b:''});ty.set(l,{o,n:(ty.get(l)||{n:0}).n+c.q})});const tl=[...ty.entries()].sort((a,b)=>a[1].o-b[1].o),tm=Math.max(1,...tl.map(x=>x[1].n));
  const types=tl.map(([l,v])=>`<div class="srw"><span>${esc(l)}</span>${bar(v.n,tm,'#f0bf4a')}<b>${v.n}</b></div>`).join('');
  const P={},S={};L.forEach(c=>{const p=pips(c.mc);for(const k in p)P[k]=(P[k]||0)+p[k]*c.q;for(const k of prod(c))S[k]=(S[k]||0)+c.q});
@@ -452,8 +661,8 @@ function render(){
  if(tab==='sam')head=`<div class="chd2"><div class="ct1"><button id="bk2" class="icb" aria-label="Zurück" title="Zurück">‹</button><h2 class="ctt">Komplette Sammlung</h2></div><div class="ct2"><small class="cst">${tot} Karten, Wert ca. ${eur(val)}</small></div></div>`;
  if(sc){const o=ct[sc],subs=Object.entries(ct).filter(([,x])=>x.p===sc);
   const mItem=(id,t,c='')=>`<button id="${id}" class="${c}" role="menuitem">${t}</button>`;
-  head=`<div class="chd2"><div class="ct1"><button id="bk2" class="icb" aria-label="Zurück" title="Zurück">‹</button><h2 class="ctt">${o.c?`<i class="cdot" style="background:${o.c}"></i>`:''}<span translate="no">${esc(o.n)}</span></h2><button id="cfv" class="icb fv" aria-label="Favorit" aria-pressed="${!!o.fav}">${o.fav?'★':'☆'}</button><div class="mnu"><button id="cmn" class="icb" aria-label="Weitere Aktionen" aria-haspopup="menu" aria-expanded="false">⋯</button><div id="cmm" class="mm" role="menu" hidden>${o.k==='d'?mItem('cmdp','Commander wählen'):''}${o.k==='f'?mItem('addc','Aus Sammlung einfügen'):''}${mItem('imp2','Karten hinzufügen')}${mItem('fc',`<i class="cdot" style="background:${o.c||'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"></i>Farbe`)}${mItem('rn','Umbenennen')}${mItem('rm2','Löschen','dng')}</div></div></div>
-<div class="ct2"><small class="cst">${deck?dstat:`${tot} Karten, Wert ca. ${eur(val)}`}</small>${cmdPick?'<button id="cmdx">Commander-Auswahl beenden</button>':''}${o.k==='d'?`<div class="seg" role="group" aria-label="Ansicht"><button id="dv1" aria-pressed="${dView!=='text'}">Visuell</button><button id="dv2" aria-pressed="${dView==='text'}">Text</button></div>`:''}</div></div>${subs.length?`<div class="fgrid">${subs.map(([id,x])=>`<div class="fi${x.c?' cl':''}" data-c="${id}"${x.c?` style="background:${x.c};border-color:${x.c};color:${ink(x.c)}"`:''}><b>${esc(x.n)}</b><small>Decklist</small></div>`).join('')}</div>`:''}`}
+  head=`<div class="chd2"><div class="ct1"><button id="bk2" class="icb" aria-label="Zurück" title="Zurück">‹</button><h2 class="ctt">${o.c?`<i class="cdot" style="background:${cbg(o)}"></i>`:''}<span translate="no">${esc(o.n)}</span></h2><button id="cfv" class="icb fv" aria-label="Favorit" aria-pressed="${!!o.fav}">${o.fav?'★':'☆'}</button><div class="mnu"><button id="cmn" class="icb" aria-label="Weitere Aktionen" aria-haspopup="menu" aria-expanded="false">⋯</button><div id="cmm" class="mm" role="menu" hidden>${o.k==='d'?mItem('cmdp','Commander wählen'):''}${o.k==='f'?mItem('addc','Aus Sammlung einfügen'):''}${mItem('imp2','Karten hinzufügen')}${mItem('fc',`<i class="cdot" style="background:${o.c?cbg(o):'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"></i>Farbe`)}${mItem('fim',`<i class="cdot cimg">${artOf(sc,o)?`<img alt="" src="${esc(artOf(sc,o))}">`:''}</i>Bild`)}${mItem('rn','Umbenennen')}${mItem('rm2','Löschen','dng')}</div></div></div>
+<div class="ct2"><small class="cst">${deck?dstat:`${tot} Karten, Wert ca. ${eur(val)}`}</small>${cmdPick?'<button id="cmdx">Commander-Auswahl beenden</button>':''}${o.k==='d'&&tot?'<button id="anb" class="pri">Analyse</button>':''}${o.k==='d'?`<div class="seg" role="group" aria-label="Ansicht"><button id="dv1" aria-pressed="${dView!=='text'}">Visuell</button><button id="dv2" aria-pressed="${dView==='text'}">Text</button></div>`:''}</div></div>${subs.length?`<div class="fgrid">${subs.map(([id,x])=>fiTile(id,x,`<b>${esc(x.n)}</b><small>Decklist</small>`)).join('')}</div>`:''}`}
  if(!all.length){$('#main').innerHTML=head+'<div class="empty"><h2>Noch keine Karten</h2><p>Tippe auf „Importieren“ oder „Scannen“, um Karten hinzuzufügen.</p></div>';bindHead();return}
  const g=deck?DG:GR[$('#gr').value],gs=new Map();document.body.classList.toggle('dk',deck);const gl=$('#gr').closest&&$('#gr').closest('label');if(gl)gl.style.display=deck?'none':'';
  {const f=SO[$('#so').value];list.sort((a,b)=>dir*f(a,b))}
@@ -575,11 +784,7 @@ async function lookup(es,prog){
  }
  return{res,bad};
 }
-const DECK_PROXY_STD='https://deck-proxy.simoncarsten.workers.dev'; // eigener Dienst, gilt für alle Nutzer der App
-let DECK_PROXY=(()=>{try{const v=localStorage.getItem('mtg-proxy');return v===null?DECK_PROXY_STD:v}catch(e){return DECK_PROXY_STD}})(); // eigener Weiterleitungsdienst (Cloudflare Worker), Aufruf als DECK_PROXY+'?url='+Adresse
-$('#pxu').value=DECK_PROXY;
-$('#pxu').onchange=e=>{let v=e.target.value.trim().replace(/\/+$/,'');if(v&&!/^https:\/\/[^\s/]+\.[^\s]+$/.test(v)){$('#pxm').textContent=tr('Bitte eine Adresse mit https:// eingeben.');return}
- DECK_PROXY=v;try{localStorage.setItem('mtg-proxy',v)}catch(x){}$('#pxm').textContent=v?tr('Gespeichert. Deck-Links laden jetzt zuerst über deinen Dienst.'):tr('Entfernt.')};
+const DECK_PROXY='https://deck-proxy.simoncarsten.workers.dev'; // eigener Cloudflare Worker, gilt für alle Nutzer; Aufruf als DECK_PROXY+'?url='+Adresse
 const PX=u=>{const e=encodeURIComponent(u);return[...(DECK_PROXY?[DECK_PROXY+'?url='+e]:[]),u,'https://corsproxy.io/?url='+e,'https://api.codetabs.com/v1/proxy/?quest='+e,'https://api.allorigins.win/raw?url='+e,{w:'https://api.allorigins.win/get?url='+e}]};
 async function getTxt(u,json){ // direkt abrufen, bei CORS-Sperre über öffentliche Proxys
  let err;for(const x of PX(u)){try{const r=await fetch(x.w||x);if(!r.ok){err=r.status;continue}let t=await r.text();if(x.w)t=JSON.parse(t).contents||'';if(!t||/^\s*<!doctype html/i.test(t)&&json)throw 0;if(json)JSON.parse(t);return t}catch(e){err=e}}
@@ -913,6 +1118,27 @@ function exportText(){ // Decklisten im Moxfield-Format mit Überschriften, sons
  if(tab==='dek'&&cur){const out=[];for(const[b,h]of [['cmd','Commander'],['','Deck'],['side','Sideboard'],['maybe','Maybeboard']]){const l=Object.values(col).filter(x=>x.fo===cur&&(x.b||'')===b).map(fmtL).sort();if(l.length)out.push(h+'\n'+l.join('\n'))}return out.join('\n\n')}
  return Object.values(col).filter(x=>tab==='sam'?own(x):x.fo===cur).map(fmtL).sort().join('\n')}
 const ink=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>150?'#111':'#fff'};
+// Ordner-Kacheln: Farbe oder Farbverlauf füllt die Kachel (als Bild, damit der Dunkelmodus des Browsers sie nicht verändert), links Symbol oder Karten-Artwork
+const mixHex=(a,b)=>{if(!b)return a;const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16),m=s=>Math.round((((x>>s)&255)+((y>>s)&255))/2);return'#'+((m(16)<<16)|(m(8)<<8)|m(0)).toString(16).padStart(6,'0')};
+const fillSvg=(c,c2)=>svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'>${c2?`<defs><linearGradient id='g' x2='1' y2='1'><stop stop-color='${c}'/><stop offset='1' stop-color='${c2}'/></linearGradient></defs>`:''}<rect width='10' height='10' fill='${c2?'url(#g)':c}'/></svg>`);
+const cbg=o=>o.c2?`linear-gradient(135deg,${o.c},${o.c2})`:o.c;
+const art=u=>(u||'').replace('/normal/','/art_crop/');
+const artOf=(id,x)=>{if(!x||x.im==='-')return'';if(x.im)return x.im;if(x.k==='d'){const m=Object.values(col).find(e=>e.fo===id&&e.b==='cmd');if(m&&m.c.i)return art(m.c.i)}return''}; // Decklisten zeigen ohne eigene Wahl den Commander
+const FIC={all:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>',f:'<svg viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>',d:'<svg viewBox="0 0 24 24"><rect x="7" y="4" width="12" height="16" rx="2"/><path d="M5 7v11a2 2 0 0 0 2 2"/></svg>'};
+function fiTile(id,x,body,fav,cls=''){
+ const a=artOf(id,x),c=x.c;
+ return`<div class="fi${cls}${c?' cl':''}" data-c="${id}"${c?` style="color:${ink(mixHex(c,x.c2))}"`:''}>${c?`<img class="fbg" alt="" src="${fillSvg(c,x.c2)}">`:''}<span class="fic${a?' im':''}">${a?`<img alt="" loading="lazy" src="${esc(a)}">`:FIC[x.k]||FIC.f}</span><div class="fit">${body}</div>${fav===undefined?'<span class="fch" aria-hidden="true"></span>':`<button class="fvb" aria-label="Favorit">${fav?'★':'☆'}</button>`}</div>`}
+function openImg(id){ // Bild für Ordner/Decklist aus den Karten darin wählen
+ const o=ct[id],seen=new Set(),l=Object.values(col).filter(e=>e.fo===id&&e.c.i&&!seen.has(e.c.i)&&seen.add(e.c.i));
+ const draw=()=>{const q=$('#imq').value.trim().toLowerCase(),cu=artOf(id,o),own=o.im&&o.im.startsWith('data:')?o.im:'';
+  $('#imgr').innerHTML=(own&&!q?`<button data-a="${own}" aria-pressed="true"><img alt="" src="${own}"><span>Eigenes Bild</span></button>`:'')+l.filter(e=>!q||(e.c.n+' '+e.c.d).toLowerCase().includes(q)).slice(0,90).map(e=>{const a=art(e.c.i);return`<button data-a="${esc(a)}" aria-pressed="${a===cu}"><img alt="" loading="lazy" src="${esc(a)}"><span translate="no">${esc(e.c.d||e.c.n)}</span></button>`}).join('')||`<p class="hint">${l.length?'Keine passende Karte.':'Keine Karten in diesem Ordner.'}</p>`};
+ $('#imq').value='';$('#imq').oninput=draw;draw();$('#ima').hidden=o.k!=='d';
+ const set=v=>{if(v===undefined)delete o.im;else o.im=v;save();$('#imd').close();render()};
+ $('#imgr').onclick=e=>{const b=e.target.closest('button');if(b)set(b.dataset.a)};
+ $('#imn').onclick=()=>set(o.k==='d'?'-':undefined);$('#ima').onclick=()=>set(undefined);$('#imx').onclick=()=>$('#imd').close();
+ $('#imu').onclick=()=>$('#imf').click(); // Galerie bzw. Fotoauswahl des Handys
+ $('#imf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{set(await squareImg(f,192,.85))}catch(x){alert(tr('Das Bild konnte nicht gespeichert werden.'))}}; // klein halten, wird mit der Sammlung in der Cloud gespeichert
+ $('#imd').showModal()}
 let colName='';try{colName=localStorage.getItem('mtg-name')||''}catch(e){}
 function setTitle(){const h=$('header h1');h.textContent=colName||'Meine Sammlung';h.setAttribute('translate',colName?'no':'yes');document.title=colName||'Magic-Sammlung'}
 const uName=()=>{try{return localStorage.getItem('mtg-user')||''}catch(e){return''}};
@@ -928,12 +1154,14 @@ const hasAv=()=>{try{return!!localStorage.getItem('mtg-avatar')}catch(e){return 
 $('#pf').onclick=()=>{$('#pun').value=uName();$('#pcn').value=colName;pfDraw();$('#set').showModal()}; // ohne Bild: direkt Bild auswählen
 $('#pfa').onclick=()=>$('#pfi').click(); // Galerie bzw. Fotoauswahl des Handys
 $('#setx').onclick=()=>$('#set').close();
-$('#pfi').onchange=async e=>{ // Bild quadratisch zuschneiden und verkleinert speichern
+async function squareImg(f,s,q){ // Bild quadratisch zuschneiden und verkleinert als Daten-URL liefern
+ const im=await createImageBitmap(f,{premultiplyAlpha:'none',colorSpaceConversion:'default'}).catch(()=>createImageBitmap(f)),z=Math.min(im.width,im.height),cv=document.createElement('canvas');cv.width=cv.height=s;
+ const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,(im.width-z)/2,(im.height-z)/2,z,z,0,0,s,s);
+ let d=cv.toDataURL('image/webp',q);if(!d.startsWith('data:image/webp'))d=cv.toDataURL('image/png'); // kein JPEG: Transparenz würde sonst schwarz und das Bild dunkler
+ return d}
+$('#pfi').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const im=await createImageBitmap(f,{premultiplyAlpha:'none',colorSpaceConversion:'default'}).catch(()=>createImageBitmap(f)),z=Math.min(im.width,im.height),cv=document.createElement('canvas');cv.width=cv.height=320;
-  const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,(im.width-z)/2,(im.height-z)/2,z,z,0,0,320,320);
-  let d=cv.toDataURL('image/webp',.92);if(!d.startsWith('data:image/webp'))d=cv.toDataURL('image/png'); // kein JPEG: Transparenz würde sonst schwarz und das Bild dunkler
-  localStorage.setItem('mtg-avatar',d);pfDraw();cloud()}
+ try{localStorage.setItem('mtg-avatar',await squareImg(f,320,.92));pfDraw();cloud()}
  catch(x){alert(tr('Das Bild konnte nicht gespeichert werden.'))}};
 
 $('#set').addEventListener('click',e=>{if(e.target===$('#set'))$('#set').close()});
@@ -945,12 +1173,243 @@ $('#pun').onchange=async e=>{ // angemeldet: Name im Konto reservieren (keine Do
 $('#pcn').oninput=e=>{const v=e.target.value.trim();colName=v==='Meine Sammlung'?'':v;try{localStorage.setItem('mtg-name',colName)}catch(x){}setTitle();pfDraw();cloud()};
 setTitle();pfDraw();
 $('#pr').onclick=refresh;
+// Deck-Analyse: Stärken, Schwächen, Kombos und Bracket-Einschätzung (Commander Brackets von Wizards of the Coast)
+const CMB=[ // bekannte Kombos [Karten, Ergebnis]; Commander Spellbook lässt keine Abfragen direkt aus dem Browser zu
+ [["Thassa's Oracle","Demonic Consultation"],'Sofortiger Sieg'],[["Thassa's Oracle","Tainted Pact"],'Sofortiger Sieg'],
+ [["Laboratory Maniac","Demonic Consultation"],'Sofortiger Sieg'],[["Laboratory Maniac","Tainted Pact"],'Sofortiger Sieg'],
+ [["Jace, Wielder of Mysteries","Demonic Consultation"],'Sofortiger Sieg'],[["Jace, Wielder of Mysteries","Tainted Pact"],'Sofortiger Sieg'],
+ [["Doomsday","Thassa's Oracle"],'Sofortiger Sieg (mit passendem Doomsday-Stapel)'],
+ [["Underworld Breach","Lion's Eye Diamond","Brain Freeze"],'Sofortiger Sieg durch Mahlen'],
+ [["Sensei's Divining Top","Bolas's Citadel","Aetherflux Reservoir"],'Sofortiger Sieg'],
+ [["Isochron Scepter","Dramatic Reversal"],'Unendlich Mana (mit Manasteinen für 3+ Mana)'],
+ [["Kiki-Jiki, Mirror Breaker","Zealous Conscripts"],'Unendlich Kreaturen mit Eile'],[["Kiki-Jiki, Mirror Breaker","Pestermite"],'Unendlich Kreaturen mit Eile'],
+ [["Kiki-Jiki, Mirror Breaker","Deceiver Exarch"],'Unendlich Kreaturen mit Eile'],[["Kiki-Jiki, Mirror Breaker","Restoration Angel"],'Unendlich Kreaturen mit Eile'],
+ [["Kiki-Jiki, Mirror Breaker","Felidar Guardian"],'Unendlich Kreaturen mit Eile'],[["Splinter Twin","Pestermite"],'Unendlich Kreaturen mit Eile'],
+ [["Splinter Twin","Deceiver Exarch"],'Unendlich Kreaturen mit Eile'],[["Saheeli Rai","Felidar Guardian"],'Unendlich Kreaturen mit Eile'],
+ [["Dualcaster Mage","Twinflame"],'Unendlich Kreaturen mit Eile'],[["Dualcaster Mage","Heat Shimmer"],'Unendlich Kreaturen mit Eile'],
+ [["Heliod, Sun-Crowned","Walking Ballista"],'Unendlich Schaden'],[["Mikaeus, the Unhallowed","Triskelion"],'Unendlich Schaden'],
+ [["Mikaeus, the Unhallowed","Walking Ballista"],'Unendlich Schaden'],
+ [["Exquisite Blood","Sanguine Bond"],'Unendlicher Lebensverlust'],[["Exquisite Blood","Vito, Thorn of the Dusk Rose"],'Unendlicher Lebensverlust'],
+ [["Exquisite Blood","Bloodthirsty Conqueror"],'Unendlicher Lebensverlust'],[["Sanguine Bond","Bloodthirsty Conqueror"],'Unendlicher Lebensverlust'],
+ [["Bloodchief Ascension","Mindcrank"],'Unendlicher Lebensverlust'],[["Chatterfang, Squirrel General","Pitiless Plunderer"],'Unendlicher Lebensverlust und Schätze'],
+ [["Niv-Mizzet, Parun","Curiosity"],'Unendlich Schaden und Karten'],[["Niv-Mizzet, Parun","Ophidian Eye"],'Unendlich Schaden und Karten'],
+ [["Niv-Mizzet, Parun","Tandem Lookout"],'Unendlich Schaden und Karten'],[["Niv-Mizzet, the Firemind","Curiosity"],'Unendlich Schaden und Karten'],
+ [["Niv-Mizzet, the Firemind","Ophidian Eye"],'Unendlich Schaden und Karten'],[["Niv-Mizzet, the Firemind","Tandem Lookout"],'Unendlich Schaden und Karten'],
+ [["Devoted Druid","Vizier of Remedies"],'Unendlich grünes Mana'],[["Bloom Tender","Freed from the Real"],'Unendlich Mana (bei 2+ Farben)'],
+ [["Grand Architect","Pili-Pala"],'Unendlich farbiges Mana'],[["Basalt Monolith","Rings of Brighthearth"],'Unendlich farbloses Mana'],
+ [["Basalt Monolith","Power Artifact"],'Unendlich farbloses Mana'],[["Grim Monolith","Power Artifact"],'Unendlich farbloses Mana'],
+ [["Kinnan, Bonder Prodigy","Basalt Monolith"],'Unendlich farbloses Mana'],[["Peregrine Drake","Deadeye Navigator"],'Unendlich Mana'],
+ [["Palinchron","Deadeye Navigator"],'Unendlich Mana'],[["Dockside Extortionist","Temur Sabertooth"],'Unendlich Mana (bei genug gegnerischen Artefakten/Verzauberungen)'],
+ [["Food Chain","Squee, the Immortal"],'Unendlich Mana für Kreaturen'],[["Food Chain","Eternal Scourge"],'Unendlich Mana für Kreaturen'],
+ [["Food Chain","Misthollow Griffin"],'Unendlich Mana für Kreaturen'],
+ [["Worldgorger Dragon","Animate Dead"],'Unendliche Schleife (Mana, Eintritts-Effekte)'],[["Worldgorger Dragon","Necromancy"],'Unendliche Schleife (Mana, Eintritts-Effekte)'],
+ [["Worldgorger Dragon","Dance of the Dead"],'Unendliche Schleife (Mana, Eintritts-Effekte)'],
+ [["Thopter Foundry","Sword of the Meek"],'Unendlich Thopter und Leben (mit Mana)'],[["Painter's Servant","Grindstone"],'Gegnerische Bibliothek komplett gemahlen'],
+ [["Helm of the Host","Godo, Bandit Warlord"],'Unendlich Kampfphasen'],[["Sword of Feast and Famine","Aggravated Assault"],'Unendlich Kampfphasen'],
+ [["Gravecrawler","Phyrexian Altar"],'Unendlich Opfern und Wiederbeleben (mit weiterem Zombie)'],[["Earthcraft","Squirrel Nest"],'Unendlich Eichhörnchen'],
+ [["The Gitrog Monster","Dakmor Salvage"],'Ganze Bibliothek ziehen (mit Abwurfmöglichkeit)']];
+const BN={1:['Exhibition','Themen- und Spaßdecks mit sehr niedriger Stärke.'],2:['Core','Etwa auf dem Niveau aktueller Vorkonstruierter: keine Game Changer, keine Kombos, keine Landzerstörung.'],3:['Upgraded','Verbessert: bis zu 3 Game Changer, keine frühen Zwei-Karten-Kombos, keine Massen-Landzerstörung.'],4:['Optimized','Optimiert: starke Karten ohne Einschränkungen.'],5:['cEDH','Turnierniveau, ganz auf schnelle Siege ausgelegt.']};
+const AN=new Map(); // Scryfall-Daten je Karten-ID (englischer Oracle-Text, Game-Changer-Kennzeichen)
+const ftxt=c=>[c.oracle_text||'',...(c.card_faces||[]).map(f=>f.oracle_text||'')].join('\n');
+async function anaLoad(ids){const need=[...new Set(ids)].filter(i=>!AN.has(i));
+ for(let i=0;i<need.length;i+=75){const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({identifiers:need.slice(i,i+75).map(id=>({id}))})});if(!r.ok)throw 0;const d=await r.json();for(const c of d.data||[])AN.set(c.id,c)}}
+const KT=['creature','artifact','enchantment','planeswalker'],KTN={creature:'Kreaturen',artifact:'Artefakte',enchantment:'Verzauberungen',planeswalker:'Planeswalker'};
+const TH=[ // Strategien: [Schlüssel, Name, Test(Regeltext, Typzeile)]
+ ['tokens','Spielsteine',t=>/create [^.]*tokens?|populate/.test(t)],
+ ['counters','+1/+1-Marken',t=>/\+1\/\+1 counters?|proliferate/.test(t)],
+ ['grave','Friedhof',t=>/from your graveyard|\bmills?\b|into your graveyard|flashback|\bescape\b|unearth|dredge|cards? in your graveyard/.test(t)],
+ ['sac','Opfern',t=>/sacrifice (?:a|an|another|two|x) (?:creature|permanent|artifact|token|nontoken)|whenever (?:a|another|one or more) (?:nontoken )?creatures? (?:you control )?(?:dies|die)/.test(t)],
+ ['spells','Spontanzauber & Hexereien',t=>/instant or sorcery|whenever you cast an? (?:instant|sorcery|noncreature)|magecraft|prowess|copy target (?:instant|sorcery)/.test(t)],
+ ['artifacts','Artefakte',t=>/artifacts? you control|whenever an artifact|artifact spells?|for each artifact|\baffinity\b|improvise|metalcraft/.test(t)],
+ ['ench','Verzauberungen',t=>/enchantments? you control|whenever an enchantment|enchantment spells?|constellation|for each enchantment/.test(t)],
+ ['life','Lebenspunkte',t=>/whenever you gain life|gain (?:\d+|x|that much) life|lifelink/.test(t)],
+ ['landfall','Länder & Landfall',t=>/landfall|whenever a land (?:you control )?enters|play an additional land|play lands from|lands? from your graveyard/.test(t)],
+ ['blink','Flackern & Eintritts-Effekte',t=>/exile [^.]*,? then return (?:it|that card|them|those cards)|return (?:it|that card|them) to the battlefield under (?:its|their) owner's control|whenever (?:a|another) (?:nontoken )?creature (?:you control )?enters/.test(t)],
+ ['voltron','Ausrüstung & Auren',(t,ty)=>/\b(?:Equipment|Aura)\b/.test(ty)||/equipped creature|enchanted creature gets|\battach\b/.test(t)],
+ ['combat','Angriff',t=>/whenever [^.]* attacks|additional combat|creatures you control get \+\d|double strike|extra combat/.test(t)],
+ ['wheel','Hand-Erneuerung',t=>/each player (?:discards|shuffles) their hand|whenever an opponent draws|discards? (?:their|your) hand, then draws?/.test(t)],
+ ['pw','Planeswalker',(t,ty)=>/\bPlaneswalker\b/.test(ty)||/proliferate|loyalty/.test(t)],
+ ['drain','Lebensverlust der Gegner',t=>/each opponent loses (?:\d+|x|that much) life|deals? (?:\d+|x) damage to each opponent/.test(t)]];
+function tags(c){ // Rolle, Strategie und Eigenschaften einer Karte aus ihrem englischen Regeltext
+ const t=ftxt(c).toLowerCase().replace(/\([^)]*\)/g,''),fty=c.type_line||'',ty=fty.split(' // ')[0],land=/\bLand\b/.test(ty),T=new Set(),H=new Set(),cov=new Set();
+ if(land)T.add('land');
+ if(/destroy all (?:nonbasic )?lands|destroy all artifacts, creatures, and lands|destroy all permanents|sacrifices? all lands|each player sacrifices (?:x|half|\w+) lands|lands don't untap|can't untap more than (?:one|two) lands?|exile all lands|destroy each land/.test(t))T.add('mld');
+ if(/takes? (?:an|two|x) extra turns?/.test(t))T.add('extra');
+ if(!land&&(/\badd (?:\{|one mana|two mana|three mana|x mana|an amount of|that much|an additional)/.test(t)||/search your library for [^.]*?(?:land|plains|island|swamp|mountain|forest)[^.]*?onto the battlefield/.test(t)||/put (?:a|up to \w+) land cards? from your hand onto the battlefield/.test(t)||/play (?:an|two) additional lands?/.test(t)||/create (?:a|two|three|x) treasure/.test(t)))T.add('ramp');
+ if(/\bdraws? (?:a|an|one|two|three|four|five|six|seven|x|that many|\d+|cards equal|an additional) ?(?:cards?|additional)/.test(t)||/\binvestigate\b/.test(t)||/exile the top [^.]* of your library[^.]*\.[^.]*you may (?:play|cast)/.test(t))T.add('draw');
+ if(T.has('draw')&&!/\b(?:Instant|Sorcery)\b/.test(ty)&&/whenever|at the beginning|\{t\}|\}: |pay [^.]*: /.test(t))T.add('engine');
+ if(/(?:destroy|exile) (?:up to (?:one|two|three|x) )?(?:other |another )?target (?:[a-z]+ )?(?:creature|artifact|enchantment|planeswalker|permanent|battle|nonland permanent)(?! cards?)/.test(t)||/deals? (?:\d+|x|that much) damage to (?:any target|target creature|target planeswalker|target creature or planeswalker|up to (?:one|two|three) target)/.test(t)||/target (?:player|opponent) sacrifices (?:a|an|two)? ?(?:creature|nonland|artifact|enchantment|permanent|attacking)/.test(t)||/each opponent sacrifices (?:a|an) (?:creature|nonland|attacking)/.test(t)||/return (?:up to one )?target (?:nonland )?(?:creature|permanent|nonland permanent|artifact|enchantment)[^.]*to its owner's hand/.test(t)||/\bfights? (?:another )?(?:target|up to one target)/.test(t)||/target creature (?:an opponent controls )?gets -(?:\d+|x)\/-(?:\d+|x)/.test(t))T.add('removal');
+ if(!T.has('mld')&&(/(?:destroy|exile) all (?:other )?(?:[a-z]+ )?(?:creatures|nonland permanents|permanents|artifacts|enchantments|planeswalkers)/.test(t)||/all (?:other )?creatures get -/.test(t)||/deals? (?:\d+|x) damage to each (?:other )?creature/.test(t)||/return all (?:other )?(?:nonland )?(?:creatures|permanents|nonland permanents)[^.]*to their owners'? hands?/.test(t)||/each (?:player|opponent) sacrifices (?:all|that many|x|\w+) (?:creatures|nonland permanents)/.test(t)||/(?:destroy|exile) each (?:other )?(?:creature|nonland permanent)/.test(t)))T.add('wipe');
+ if(T.has('removal')||T.has('wipe'))for(const s of t.split(/[.\n]/))if(/destroy|exile|owner's hand|owners' hands|sacrifices|damage to|gets? -/.test(s)&&/target|all |each /.test(s)&&!/graveyard/.test(s)){
+  if(/nonland permanent|\bpermanents?\b/.test(s))KT.forEach(x=>cov.add(x));for(const x of KT)if(new RegExp('\\b'+x).test(s))cov.add(x);if(/any target/.test(s)){cov.add('creature');cov.add('planeswalker')}}
+ if(/counter target [a-z ,]*?spell/.test(t))T.add('counter');
+ for(const m of t.matchAll(/search your library for ([^.]*?)\bcards?\b(?! named)/g))if(!/land|plains|island|swamp|mountain|forest|with the same name/.test(m[1])){T.add('tutor');break}
+ if(/(?:target|creatures you control|permanents you control|your commander|equipped creature|enchanted creature|each creature you control|other [a-z]+s you control)[^.]*\b(?:gains?|has|have|gets?)\b[^.]*\b(?:hexproof|indestructible|shroud|protection from)/.test(t)||/phase out/.test(t)||/you have hexproof/.test(t))T.add('protect');
+ if(/return [^.]*?cards? from your graveyard to (?:the battlefield|your hand)/.test(t))T.add('recur');
+ if(/exile (?:all |each |target )?(?:cards? from )?(?:a |target player's |each opponent's |all )?graveyards?|exile [^.]*from (?:a|all|each|target player's|an opponent's) graveyards?|cards in graveyards can't|would be put into an opponent's graveyard/.test(t))T.add('gyhate');
+ if(/you win the game|creatures you control get \+(?:\d+|x)\/\+(?:\d+|x)|each opponent loses (?:\d+|x|half)|deals? (?:\d+|x) damage to each opponent|additional combat phase|extra combat|\binfect\b|poison counters?|double (?:the )?(?:damage|power)/.test(t)||(/\bCreature\b/.test(ty)&&+c.power>=7))T.add('win');
+ for(const [k,,f] of TH)if(f(t,fty))H.add(k);
+ const inst=/\bInstant\b/.test(fty)||(c.keywords||[]).includes('Flash')||/\}: [^.]*(?:destroy|exile|counter target|damage to)/.test(t);
+ const tap=land&&/enters (?:the battlefield )?tapped/.test(t),ctap=tap&&/unless|you may pay|if you control/.test(t);
+ return{T,H,cov,inst,tap:tap&&!ctap,ctap,t}}
+const mcOf=c=>c.mana_cost||((c.card_faces||[])[0]||{}).mana_cost||'';
+const fmt=v=>v.toFixed(1).replace('.',',');
+const und=a=>a.length>1?a.slice(0,-1).join(', ')+' und '+a[a.length-1]:(a[0]||''); // Aufzählung mit „und“
+const pl=(n,s,p)=>n+' '+(n===1?s:p); // Anzahl mit Ein- oder Mehrzahl, z. B. pl(1,'Karte','Karten') → „1 Karte“
+const cl=(v,a=0,b=10)=>Math.max(a,Math.min(b,v));
+async function edhPage(cmds){ // EDHREC-Daten zum Commander: wie oft eine Karte in Decks mit ihm gespielt wird
+ const cn=cmds.map(n=>slug(n)),tries=cn.length>1?[cn.join('-'),[...cn].reverse().join('-'),cn[0]]:cn;
+ for(const s of tries){try{const r=await fetch('https://json.edhrec.com/pages/commanders/'+s+'.json');if(!r.ok)continue;const d=await r.json(),L=((d.container||{}).json_dict||{}).cardlists||[],m=new Map();
+  for(const l of L)for(const v of l.cardviews||[])if(!m.has(v.name))m.set(v.name,{n:v.name,inc:v.potential_decks?v.num_decks/v.potential_decks:0,syn:v.synergy||0,land:/lands/.test(l.tag)});
+  if(m.size)return m}catch(e){}}
+ return null}
+function deckReport(id,edh){
+ const E=Object.values(col).filter(e=>e.fo===id&&e.b!=='side'&&e.b!=='maybe'),total=E.reduce((a,e)=>a+e.q,0);
+ const C=E.map(e=>({s:AN.get(e.c.id),q:e.q,cmd:e.b==='cmd'})).filter(x=>x.s);
+ const cnt={},lst={},add=(k,x)=>{cnt[k]=(cnt[k]||0)+x.q;(lst[k]=lst[k]||[]).push(x.s.name)},g=k=>cnt[k]||0;
+ const names=new Set(),qn=new Map(),byN=new Map(),thc={},thl={},tribe=new Map(),pip={},src={},cov={},covL={};
+ for(const x of C){const a=tags(x.s);Object.assign(x,a);x.mv=x.s.cmc||0;x.nl=!x.T.has('land');
+  for(const k of x.T)add(k,x);if(x.s.game_changer)add('gc',x);if(x.inst&&(x.T.has('removal')||x.T.has('counter')||x.T.has('wipe')))add('inst',x);
+  if(x.tap)add('tapped',x);if(x.ctap)add('ctapped',x);if(x.nl&&x.mv<=2&&x.T.has('ramp'))add('cramp',x);if(x.nl&&x.mv<=2&&x.T.has('draw'))add('cdraw',x);if(x.nl&&x.mv<=2)add('early',x);if(x.nl&&x.mv>=6)add('top',x);
+  if(!x.cmd)for(const k of x.H){thc[k]=(thc[k]||0)+x.q;(thl[k]=thl[k]||[]).push(x.s.name)}
+  for(const k of x.cov){cov[k]=(cov[k]||0)+x.q;(covL[k]=covL[k]||[]).push(x.s.name)}
+  const ty=(x.s.type_line||'').split(' // ')[0];if(/\bCreature\b/.test(ty)&&ty.includes('—'))for(const st of ty.split('—')[1].trim().split(/\s+/))tribe.set(st,(tribe.get(st)||0)+x.q);
+  if(x.nl){const p=pips(mcOf(x.s));for(const k in p)if(k!=='C')pip[k]=(pip[k]||0)+p[k]*x.q}
+  if(!x.nl||x.T.has('ramp'))for(const k of (x.s.produced_mana||[]))if('WUBRG'.includes(k))src[k]=(src[k]||0)+x.q;
+  for(const n of [x.s.name,x.s.name.split(' // ')[0]]){names.add(n);byN.set(n,x.s)}qn.set(x.s.name,(qn.get(x.s.name)||0)+x.q)}
+ const cmds=C.filter(x=>x.cmd),isC=cmds.length>0||total>=98,f=isC?1:Math.max(.4,total/100),ci=new Set(cmds.flatMap(x=>x.s.color_identity||[]));
+ const off=cmds.length?C.filter(x=>!x.cmd&&(x.s.color_identity||[]).some(k=>!ci.has(k))).map(x=>x.s.name):[];
+ const dup=isC?[...qn].filter(([n,q])=>q>1&&!/Basic/.test((byN.get(n)||{}).type_line||'')&&!/any number of cards named/i.test(ftxt(byN.get(n)||{}))).map(([n,q])=>q+'× '+n):[];
+ const nl=C.filter(x=>x.nl),nq=nl.reduce((a,x)=>a+x.q,0),avg=nq?nl.reduce((a,x)=>a+x.mv*x.q,0)/nq:0;
+ const combos=CMB.filter(([cs])=>cs.every(n=>names.has(n))).map(([cs,r])=>({cs,r,mv:cs.reduce((a,n)=>a+((byN.get(n)||{}).cmc||0),0)})),early=combos.filter(c=>c.cs.length<=2&&c.mv<=6);
+ // Strategie: Themen der Karten, Kreaturentyp und Themen des Commanders
+ const [tt,tn]=[...tribe].filter(([k])=>!/^(?:Human|Wizard|Warrior|Soldier|Shaman|Cleric|Rogue)$/.test(k)||tribe.get(k)>=15*f).sort((a,b)=>b[1]-a[1])[0]||['',0];
+ const TY={artifacts:[/\bArtifact\b/,20],ench:[/\bEnchantment\b/,15],spells:[/\b(?:Instant|Sorcery)\b/,25]}; // viele Karten eines Typs zählen auch als Strategie
+ for(const k in TY){const l=C.filter(x=>x.nl&&!x.cmd&&TY[k][0].test(x.s.type_line||'')),n=l.reduce((a,x)=>a+x.q,0);if(n>=TY[k][1]*f&&n>(thc[k]||0)){thc[k]=n;thl[k]=l.map(x=>x.s.name)}}
+ const themes=TH.map(([k,n])=>({k,n,c:thc[k]||0,l:thl[k]||[]})).filter(x=>x.c>=6*f).sort((a,b)=>b.c-a.c);
+ if(g('ramp')>=18*f)themes.push({k:'rampx',n:'Viel Mana (Ramp)',c:g('ramp'),l:lst.ramp});
+ if(tt&&tn>=10*f)themes.unshift({k:'tribe',n:'Kreaturentyp '+tt,c:tn,l:C.filter(x=>(x.s.type_line||'').includes(tt)).map(x=>x.s.name)});
+ const cth=new Set(cmds.flatMap(x=>[...x.H]));if(tt&&cmds.some(x=>x.t.includes(tt.toLowerCase())))cth.add('tribe');
+ const fitsCmd=(a,c)=>[...a.H].some(k=>cth.has(k))||(cth.has('tribe')&&(c.type_line||'').includes(tt));
+ const syn=cth.size&&nq?nl.filter(x=>!x.cmd&&fitsCmd(x,x.s)).reduce((a,x)=>a+x.q,0)/Math.max(1,nl.filter(x=>!x.cmd).reduce((a,x)=>a+x.q,0)):null;
+ // EDHREC: Anteil üblicher Karten für diesen Commander
+ let usual=null,odd=[];if(edh){const nn=nl.filter(x=>!x.cmd);usual=nn.filter(x=>edh.has(x.s.name)).length/Math.max(1,nn.length);odd=nn.filter(x=>!edh.has(x.s.name)).map(x=>x.s.name)}
+ // Manabasis: Länderzahl nach Frank Karsten, Farbquellen im Verhältnis zum Bedarf
+ const L=g('land'),lrec=cl(Math.round((31.42+3.13*avg-.28*(g('cramp')+g('cdraw')))*f),Math.round(28*f),Math.round(42*f));
+ const pt=Object.values(pip).reduce((a,b)=>a+b,0),cols=Object.keys(pip).filter(k=>pip[k]),mono=cols.length<=1;
+ const colr=cols.map(k=>{const sh=pip[k]/pt,need=mono?Math.round(L*.9):Math.round((sh>=.4?16:sh>=.2?13:10)*f);return{k,sh,need,have:src[k]||0}});
+ // Bracket
+ const gc=g('gc');let b=2;const why=[];
+ if(gc){b=gc<=3?3:4;why.push(gc+' Game Changer')}
+ if(g('mld')){b=4;why.push('Massen-Landzerstörung')}
+ if(early.length){b=4;why.push('frühe Zwei-Karten-Kombo')}else if(combos.length){b=Math.max(b,3);why.push('Kombo für das späte Spiel')}
+ if(g('extra')>=3){b=4;why.push('mehrere Extrazüge')}else if(g('extra')){b=Math.max(b,3);why.push('Extrazüge')}
+ if(g('tutor')>=4&&b<3){b=3;why.push('viele Tutoren')}
+ const q300=nl.filter(x=>!x.cmd&&x.s.edhrec_rank&&x.s.edhrec_rank<=300).length/Math.max(1,nl.filter(x=>!x.cmd).length);
+ // Stärke-Profil (0–10, Richtwerte für 100 Karten)
+ const P=[
+  ['Tempo',cl(5+(3.2-avg)*3+(g('cramp')/f-6)*.35-Math.max(0,g('tapped')/f-6)*.25),`Ø Manawert ${fmt(avg)}, ${pl(g('cramp'),'günstiger Beschleuniger','günstige Beschleuniger')}, ${pl(g('tapped'),'getapptes Land','getappte Länder')}`],
+  ['Konstanz',cl(g('draw')/f*.25+g('engine')/f*.5+g('tutor')/f*.7+(Math.abs(L-lrec)<=2?.8:0)),`${pl(g('draw'),'Karte','Karten')} mit Kartenvorteil (davon ${g('engine')} dauerhaft), ${pl(g('tutor'),'Tutor','Tutoren')}`],
+  ['Interaktion',cl(g('removal')/f*.4+g('wipe')/f*.6+g('counter')/f*.4+g('inst')/f*.15+(KT.every(k=>cov[k])?.8:0)),`${pl(g('removal'),'gezielte Entfernung','gezielte Entfernungen')}, ${pl(g('wipe'),'Massenentfernung','Massenentfernungen')}, ${pl(g('counter'),'Gegenzauber','Gegenzauber')}, ${pl(g('inst'),'Spontanzauber','Spontanzauber')}`],
+  ['Siegwege',cl(g('win')/f*.8+combos.length*2.5+(early.length?2:0)),`${pl(g('win'),'Siegbringer','Siegbringer')}${combos.length?', '+pl(combos.length,'Kombo','Kombos'):''}`],
+  ['Widerstand',cl(1+g('protect')/f*.8+g('recur')/f*.6),`${pl(g('protect'),'Schutzkarte','Schutzkarten')}, ${pl(g('recur'),'Rückholkarte','Rückholkarten')}`],
+  ['Kartenstärke',cl(q300*15+gc*.6),`${Math.round(q300*100)} % gehören zu den 300 meistgespielten Commander-Karten`]];
+ const pw=P.reduce((a,x)=>a+x[1],0)/P.length;
+ if(b===4&&gc>=6&&early.length&&g('tutor')>=5&&avg<=2.6&&pw>=7.5){b=5;why.push('sehr schnell und konstant')}
+ if(!why.length)why.push('keine Game Changer, Kombos, Extrazüge oder Landzerstörung gefunden');
+ // Kernbereiche mit Zielwerten
+ const ZB=[['ramp','Beschleunigung',10,14],['draw','Kartenvorteil',10,15],['removal','Gezielte Entfernung',8,12],['wipe','Massenentfernung',isC?2:1,5],['protect','Schutz',cmds.length?2:0,6],['recur','Rückholung',1,6],['win','Siegbringer',3,8],['gyhate','Friedhofs-Gegenmittel',1,4]].map(([k,l,lo,hi])=>({k,l,lo:Math.round(lo*f),hi:Math.max(1,Math.round(hi*f)),v:g(k)})).filter(x=>x.lo>0);
+ // Schwächen (nach Gewicht sortiert) und Stärken
+ const W=[],S=[],nm=a=>{const u=[...new Set(a||[])];return u.slice(0,8).join(', ')+(u.length>8?' …':'')},w=(p,t,d)=>W.push([p,t,d]);
+ if(isC&&total!==100)w(3,`Das Deck hat ${pl(total,'Karte','Karten')} statt 100.`,'Sideboard und Maybeboard zählen nicht mit.');
+ if(isC&&!cmds.length)w(3,'Kein Commander markiert.','Im Menü ⋯ der Decklist „Commander wählen“, dann werden Farbidentität, Strategie und Bracket genauer.');
+ if(off.length)w(3,`${pl(off.length,'Karte','Karten')} außerhalb der Farbidentität des Commanders`,nm(off));
+ if(dup.length)w(3,'Doppelte Karten (im Commander-Format ist jede Karte nur einmal erlaubt)',nm(dup));
+ if(L<lrec-2)w(L+g('ramp')>=lrec+10?1:3,`Zu wenige Länder: ${L}, empfohlen etwa ${lrec}`,`Berechnet nach Frank Karsten aus dem Ø Manawert (${fmt(avg)}) und ${pl(g('cramp')+g('cdraw'),'günstigen Beschleuniger oder Kartenzieher','günstigen Beschleunigern und Kartenziehern')}.${L+g('ramp')>=lrec+10?' Mit '+g('ramp')+' Beschleunigern kann das gewollt sein.':' Sonst bleibt das Deck oft auf zu wenig Mana hängen.'}`);
+ else if(L>lrec+3)w(1,`Eher viele Länder: ${L}, empfohlen etwa ${lrec}`,'Ein bis drei Länder weniger lassen Platz für Spielkarten.');
+ const wide=themes.slice(0,2).some(x=>/tokens|combat|tribe/.test(x.k)); // viele eigene Kreaturen: Massenentfernung trifft vor allem einen selbst
+ for(const z of ZB){if(z.v<z.lo)w(z.k==='gyhate'||z.k==='recur'||(z.k==='wipe'&&wide)?1:z.v<z.lo*.6&&/ramp|draw|removal/.test(z.k)?3:2,`${z.l}: ${z.v}, empfohlen mindestens ${z.lo}`,{ramp:'Mehr Mana früh im Spiel heißt, dass du deine starken Karten eher ausspielst. Günstige Manasteine und Land-Suche (Manawert 2) sind am wirksamsten.',draw:'Ohne Nachschub gehen dir nach den ersten Runden die Karten aus. Dauerhafte Kartenzieher (Verzauberungen, Kreaturen) sind besser als einmalige.',removal:'Gegnerische Commander und Schlüsselkarten musst du gezielt beantworten können.',wipe:'Gegen große Spielfelder der Gegner brauchst du einen Reset-Knopf.',protect:'Wird dein Commander ständig entfernt, wird er immer teurer. Fluchsicherheit oder Unzerstörbarkeit hilft.',recur:'Karten aus dem Friedhof zurückholen macht das Deck widerstandsfähiger.',win:'Das Deck braucht klare Wege, eine Partie auch zu beenden.',gyhate:'Gegen Friedhofs-Decks (Reanimation) hast du sonst keine Antwort.'}[z.k]+(z.k==='wipe'&&wide?' Bei vielen eigenen Kreaturen am besten einseitig oder als Notbremse.':'')+(z.v?' Bisher: '+nm(lst[z.k]):''));
+  else if(z.v>=z.hi&&z.k!=='gyhate')S.push([`${z.l} gut abgedeckt (${z.v})`,nm(lst[z.k])])}
+ const miss=KT.filter(k=>!cov[k]&&!(k==='planeswalker'));if(miss.length&&isC)w(2,`Keine Antwort auf ${und(miss.map(k=>KTN[k]))}`,'Gegnerische Karten dieser Art kannst du nicht entfernen. Flexible Entfernung wie „bleibende Karte, die kein Land ist“ hilft.');
+ if(g('draw')&&g('engine')<3*f)w(2,`Kaum dauerhafter Kartenvorteil (${g('engine')})`,'Einmalige Zieh-Effekte sind schnell verbraucht. Karten, die jede Runde ziehen, tragen durch lange Partien.');
+ if(isC&&g('removal')+g('counter')&&g('inst')<4*f)w(1,g('inst')?`Wenige Spontanzauber zur Interaktion (${g('inst')})`:'Keine Spontanzauber zur Interaktion','Mit Spontanzaubern kannst du im Zug der Gegner reagieren, statt nur im eigenen.');
+ if(g('early')<12*f)w(2,`Wenige frühe Züge: ${pl(g('early'),'Karte','Karten')} mit Manawert 0–2`,'In den ersten Runden passiert sonst wenig.');
+ if(g('top')>10*f)w(2,`Kopflastig: ${pl(g('top'),'Karte','Karten')} mit Manawert 6 oder mehr`,'Zu viele teure Karten bleiben lange auf der Hand.');
+ if(avg>=3.6)w(2,`Hohe Manakurve (Ø ${fmt(avg)})`,'Das Deck kommt langsam in Fahrt. Mehr Beschleunigung oder günstigere Karten helfen.');
+ if(g('tapped')>8*f)w(2,`Viele getappte Länder (${g('tapped')})`,'Jedes getappte Land kostet Tempo. Bedingt getappte Länder sind besser.');
+ for(const r of colr)if(!mono&&r.have<r.need)w(r.have<r.need*.7?3:2,`Zu wenige ${MCN[r.k]}-Quellen: ${r.have}, empfohlen etwa ${r.need}`,`${Math.round(r.sh*100)} % deiner Farbsymbole sind ${MCN[r.k]}. Sonst kannst du die Karten oft nicht rechtzeitig wirken.`);
+ if(syn!==null&&syn<.3)w(2,`Wenig Unterstützung für den Commander (${Math.round(syn*100)} % der Karten)`,`Der Commander spielt ${und([...cth].map(k=>k==='tribe'?'Kreaturentyp '+tt:(TH.find(x=>x[0]===k)||[,k])[1]))}. Karten mit ${cth.size>1?'diesen Themen':'diesem Thema'} machen ihn stärker.`);
+ if(usual!==null&&usual<.4)w(1,`Viele ungewöhnliche Karten (${Math.round((1-usual)*100)} % nicht in der EDHREC-Liste dieses Commanders)`,'Kann gewollt sein. Sonst lohnt ein Blick auf die Vorschläge.');
+ if(themes.length&&themes[0].c>=12*f)S.push([`Klare Strategie: ${themes[0].n} (${pl(themes[0].c,'Karte','Karten')})`,nm(themes[0].l)]);
+ if(syn!==null&&syn>=.5)S.push([`Starke Abstimmung auf den Commander (${Math.round(syn*100)} % der Karten)`,'']);
+ if(g('tutor')>=3)S.push([`Konstanz durch Tutoren (${g('tutor')})`,nm(lst.tutor)]);
+ if(g('counter')>=4)S.push([`Viel Interaktion durch Gegenzauber (${g('counter')})`,nm(lst.counter)]);
+ if(avg&&avg<=2.8)S.push([`Niedrige Manakurve (Ø ${fmt(avg)})`,'Das Deck kann früh viel ausspielen.']);
+ if(combos.length)S.push(['Kann per Kombo gewinnen',combos.map(c=>c.cs.join(' + ')).join('; ')]);
+ if(KT.every(k=>cov[k]))S.push(['Kann jede Art bleibender Karte entfernen','']);
+ W.sort((a,b)=>b[0]-a[0]);
+ return{id,total,isC,f,cmds,ci,names,cnt,lst,g,avg,combos,early,b,why,S,W,C,P,pw,themes,cth,tt,syn,usual,odd,L,lrec,colr,mono,cov,covL,ZB,edh,fitsCmd}}
+function reportHtml(R){
+ const g=R.g,bar=(v,mx,c)=>`<span class="abar"><span style="width:${Math.round(cl(v/mx,0,1)*100)}%;background:${c}"></span></span>`,cc=v=>v>=7?'#3fbf72':v>=4?'#e3b341':'#e5534b';
+ const li=([p,t,d])=>`<li><i class="${p>=3?'ar':p>=2?'aw':'am'}">${p>=3?'✕':p>=2?'!':'i'}</i><div>${esc(t)}${d?`<small>${esc(d)}</small>`:''}</div></li>`;
+ return(R.isC?`<div class="abk"><span class="bn">${R.b}</span><div><b>Bracket ${R.b} · <span translate="no">${BN[R.b][0]}</span></b><p>${esc(BN[R.b][1])}</p><p>Grund: ${esc(R.why.join(', '))}.</p></div></div>`:'<p class="hint">Brackets gibt es nur für Commander-Decks (100 Karten mit Commander). Richtwerte werden auf die Deckgröße umgerechnet.</p>')
+ +`<h3 class="sh">Stärke-Profil <b class="apv">${fmt(R.pw)} / 10</b></h3><ul class="alst">${R.P.map(([l,v,d])=>`<li class="apf"><div><span class="apl">${l}<b>${fmt(v)}</b></span>${bar(v,10,cc(v))}<small>${esc(d)}</small></div></li>`).join('')}</ul>`
+ +`<h3 class="sh">Strategie</h3><ul class="alst">${R.themes.length?R.themes.slice(0,4).map(x=>`<li><i class="am">◆</i><div>${esc(x.n)}: ${pl(x.c,'Karte','Karten')}<small translate="no">${esc([...new Set(x.l)].slice(0,6).join(', '))}</small></div></li>`).join(''):'<li><i class="am">◆</i><div>Keine klare Strategie erkannt<small>Ein gemeinsames Thema (z. B. Spielsteine, Friedhof, Artefakte) macht Decks stärker.</small></div></li>'}${R.syn!==null?`<li><i class="am">★</i><div>Abstimmung auf den Commander: ${Math.round(R.syn*100)} %<small>Anteil der Karten, die ein Thema des Commanders unterstützen.</small></div></li>`:''}${R.usual!==null?`<li><i class="am">★</i><div>Übliche Karten für diesen Commander: ${Math.round(R.usual*100)} %<small>Laut EDHREC.</small></div></li>`:''}</ul>`
+ +`<h3 class="sh">Kernbereiche</h3><ul class="alst">${R.ZB.map(z=>`<li class="apf"><div><span class="apl">${esc(z.l)}<b>${z.v} <small>Ziel ${z.lo}–${z.hi}</small></b></span>${bar(z.v,z.hi,z.v<z.lo?(z.v<z.lo*.6?'#e5534b':'#e8833a'):'#3fbf72')}</div></li>`).join('')}</ul>`
+ +`<h3 class="sh">Manabasis</h3><ul class="alst"><li class="apf"><div><span class="apl">Länder<b>${R.L} <small>empfohlen ${R.lrec}</small></b></span>${bar(R.L,R.lrec*1.15,Math.abs(R.L-R.lrec)<=2?'#3fbf72':'#e8833a')}<small>Getappt: ${g('tapped')}, bedingt getappt: ${g('ctapped')}. Frühe Züge (Manawert 0–2): ${g('early')}, teure Karten (6+): ${g('top')}.</small></div></li>${R.mono?'':R.colr.map(r=>`<li class="apf"><div><span class="apl"><span>${mi(r.k)} ${MCN[r.k]}</span><b>${r.have} <small>${r.have===1?'Quelle':'Quellen'}, empfohlen ${r.need}</small></b></span>${bar(r.have,r.need*1.2,r.have>=r.need?'#3fbf72':r.have>=r.need*.7?'#e8833a':'#e5534b')}<small>${Math.round(r.sh*100)} % der Farbsymbole</small></div></li>`).join('')}</ul>`
+ +`<h3 class="sh">Interaktion</h3><div class="ach">${KT.map(k=>`<span class="${R.cov[k]?'ag':'ar'}">${R.cov[k]?'✓':'✕'} ${KTN[k]} <b>${R.cov[k]||0}</b></span>`).join('')}<span>Spontanzauber <b>${g('inst')}</b></span><span>Gegenzauber <b>${g('counter')}</b></span></div>`
+ +`<h3 class="sh">Baustellen</h3>${R.W.length?`<ul class="alst">${R.W.map(li).join('')}</ul>`:'<p class="hint">Keine deutlichen Schwächen gefunden.</p>'}`
+ +`<h3 class="sh">Stärken</h3>${R.S.length?`<ul class="alst">${R.S.map(([t,d])=>li([0,t,d]).replace('class="am">i','class="ag">✓')).join('')}</ul>`:'<p class="hint">Keine besonderen Stärken gefunden.</p>'}`
+ +`<h3 class="sh">Kombos</h3>${R.combos.length?`<ul class="alst">${R.combos.map(c=>`<li><i class="aw">∞</i><div><span translate="no">${esc(c.cs.join(' + '))}</span><small>${esc(c.r)}${c.cs.length<=2&&c.mv<=6?', früh im Spiel möglich':''}</small></div></li>`).join('')}</ul>`:'<p class="hint">Keine bekannten Kombos gefunden. Geprüft wird eine eingebaute Liste häufiger Kombos.</p>'}`
+ +(g('gc')?`<h3 class="sh">Game Changer</h3><p class="hint" translate="no">${esc([...new Set(R.lst.gc)].join(', '))}</p>`:'')
+ +`<div class="row"><button class="pri" id="ansb">Verbesserungsvorschläge anzeigen</button><button id="anr">Erneut analysieren</button></div><div id="ansg"></div>`
+ +'<p class="hint">Automatische Einschätzung anhand der Kartentexte, keine offizielle Einstufung. Richtwerte gelten für typische Commander-Decks. Daten: Scryfall, EDHREC.</p>'}
+async function analyze(id){
+ const box=$('#anb2'),dl=$('#ana');box.innerHTML='<p class="hint">Analysiere das Deck … Kartendaten werden bei Scryfall und EDHREC geladen.</p>';if(!dl.open)dl.showModal();
+ try{await anaLoad(Object.values(col).filter(e=>e.fo===id).map(e=>e.c.id))}catch(e){box.innerHTML='<p class="hint">Die Kartendaten konnten nicht geladen werden. Bitte Internetverbindung prüfen und erneut versuchen.</p>';return}
+ const cn=Object.values(col).filter(e=>e.fo===id&&e.b==='cmd').map(e=>(AN.get(e.c.id)||{}).name).filter(Boolean);
+ const edh=cn.length?await edhPage(cn):null,R=deckReport(id,edh);box.innerHTML=reportHtml(R);
+ $('#ansb').onclick=()=>suggest(R);$('#anr').onclick=()=>analyze(id)}
+$('#anx').onclick=()=>$('#ana').close();
+$('#ana').addEventListener('click',e=>{if(e.target===$('#ana'))$('#ana').close()});
+const slug=s=>s.split(' // ')[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’,.]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+async function sfNames(ns){const out=[];for(let i=0;i<ns.length;i+=75){try{const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({identifiers:ns.slice(i,i+75).map(name=>({name}))})});if(r.ok)out.push(...((await r.json()).data||[]))}catch(e){}}return out}
+async function suggest(R){
+ const box=$('#ansg');$('#ansb').disabled=true;box.innerHTML='<p class="hint">Suche Vorschläge …</p>';
+ const need=R.ZB.filter(z=>z.v<z.lo).map(z=>[z.k,z.l,z.lo-z.v]);
+ const okGC=R.b>=4||(R.b===3&&R.g('gc')<3),cols=R.cmds.length?[...R.ci].join('').toLowerCase()||'c':[...new Set(R.C.flatMap(x=>x.s.colors||[]))].join('').toLowerCase()||'c';
+ const fits=c=>!R.names.has(c.name)&&!R.names.has(c.name.split(' // ')[0])&&(!R.cmds.length||(c.color_identity||[]).every(k=>R.ci.has(k)))&&(!R.isC||(c.legalities||{}).commander==='legal')&&!/\bLand\b/.test((c.type_line||'').split(' // ')[0])&&(okGC||!c.game_changer);
+ const sc=c=>{const e=R.edh&&R.edh.get(c.name);return e?e.inc+e.syn:0};
+ let pool=[];if(R.edh){const L=[...R.edh.values()].filter(v=>!v.land&&!R.names.has(v.n)).sort((a,b)=>b.inc+b.syn-a.inc-a.syn).slice(0,150).map(v=>v.n);const by=new Map((await sfNames(L)).map(c=>[c.name,c]));pool=L.map(n=>by.get(n)).filter(Boolean)}
+ const OQ={ramp:'otag:ramp',draw:'otag:card-advantage',removal:'otag:removal',wipe:'otag:board-wipe',protect:'(o:"gains hexproof" or o:"gain hexproof" or o:"gains indestructible" or o:"gain indestructible" or o:"has hexproof" or o:"has shroud")',recur:'otag:recursion',win:'otag:finisher',gyhate:'otag:graveyard-hate'};
+ const pick=new Map(),took=new Set(); // jede Karte nur in einer Kategorie
+ for(const [k,,n] of need){let L=pool.filter(c=>fits(c)&&!took.has(c.name)&&tags(c).T.has(k));
+  if(L.length<n+2&&OQ[k]){try{const r=await fetch('https://api.scryfall.com/cards/search?order=edhrec&q='+encodeURIComponent(`${OQ[k]} ${R.cmds.length?'id':'c'}<=${cols}${R.isC?' legal:commander':''} -t:land`));if(r.ok)L=L.concat(((await r.json()).data||[]).filter(c=>fits(c)&&!took.has(c.name)&&tags(c).T.has(k)&&!L.some(x=>x.name===c.name)))}catch(e){}}
+  L.sort((a,b)=>(R.fitsCmd(tags(b),b)?1:0)-(R.fitsCmd(tags(a),a)?1:0)||((b.cmc||0)<=2)-((a.cmc||0)<=2)); // passend zum Commander und günstig zuerst
+  L=L.slice(0,Math.min(6,n+2));L.forEach(c=>took.add(c.name));pick.set(k,L)}
+ const main=R.themes[0],thp=main&&main.k!=='tribe'?pool.filter(c=>fits(c)&&!took.has(c.name)&&tags(c).H.has(main.k)).slice(0,6):[];thp.forEach(c=>took.add(c.name));
+ const top=pool.filter(c=>fits(c)&&!took.has(c.name)).slice(0,8);
+ // Streichkandidaten: ohne Rolle, nicht zum Commander/Thema passend, selten gespielt, teuer
+ const needK=new Set(need.map(n=>n[0])),cut=R.C.filter(x=>!x.cmd&&x.nl&&!R.combos.some(c=>c.cs.includes(x.s.name))&&![...x.T].some(k=>needK.has(k))).map(x=>{const e=R.edh&&R.edh.get(x.s.name),roles=['ramp','draw','removal','wipe','counter','tutor','protect','recur','win'].filter(k=>x.T.has(k)).length;
+  return{x,s:(e?e.inc*8+Math.max(0,e.syn)*3:0)+roles*1.2+(R.fitsCmd(x,x.s)?1.2:0)+R.themes.slice(0,3).filter(t=>t.k==='tribe'?(x.s.type_line||'').includes(R.tt):x.H.has(t.k)).length*.8+(x.s.edhrec_rank?1-Math.min(x.s.edhrec_rank,20000)/20000:0)-Math.max(0,x.mv-4)*.35,why:[!e&&R.edh?'selten bei diesem Commander':'',!roles?'keine Kernfunktion':'',x.mv>=5?'Manawert '+x.mv:''].filter(Boolean).join(', ')}}).sort((a,b)=>a.s-b.s).slice(0,6);
+ const adds=[...[...pick.values()].flat(),...thp,...top],owned=n=>Object.values(col).some(e=>own(e)&&e.c.n===n),all=new Map(adds.map(c=>[c.id,c]));
+ const RL=[['ramp','Beschleunigung'],['draw','Kartenvorteil'],['removal','Entfernung'],['wipe','Massenentfernung'],['counter','Gegenzauber'],['tutor','Tutor'],['protect','Schutz'],['recur','Rückholung'],['win','Siegbringer'],['gyhate','Friedhofs-Gegenmittel']];
+ const item=c=>{const im=(c.image_uris||((c.card_faces||[])[0]||{}).image_uris||{}).small||'',a=tags(c),rl=RL.filter(([k])=>a.T.has(k)).map(x=>x[1]),e=R.edh&&R.edh.get(c.name);
+  return`<li class="asg">${im?`<img alt="" loading="lazy" src="${esc(im)}">`:''}<div><span translate="no">${esc(c.name)}</span>${c.game_changer?'<span class="atag gc">Game Changer</span>':''}${owned(c.name)?'<span class="atag own">In deiner Sammlung</span>':''}<small>${esc([rl.join(', ')||c.type_line||'',`Manawert ${c.cmc||0}`,e?`in ${Math.round(e.inc*100)} % der Decks mit diesem Commander`:'',R.fitsCmd(a,c)?'passt zum Commander':''].filter(Boolean).join(' · '))}</small></div><button data-add="${esc(c.id)}">+ Hinzufügen</button></li>`};
+ let h='';
+ const sw=cut.slice(0,Math.min(cut.length,adds.length,5));
+ if(sw.length)h+=`<h3 class="sh">Tausch-Ideen</h3><ul class="alst">${sw.map((u,i)=>`<li><i class="aw">⇄</i><div><span translate="no">${esc(u.x.s.name)} → ${esc(adds[i].name)}</span><small>Raus: ${esc(u.why||'schwächste Karte im Vergleich')}. Rein: ${esc(RL.filter(([k])=>tags(adds[i]).T.has(k)).map(x=>x[1]).join(', ')||'beliebt bei diesem Commander')}</small></div><button data-swap="${i}">Tauschen</button></li>`).join('')}</ul>`;
+ for(const [k,l] of need){const L=pick.get(k)||[];if(L.length)h+=`<h3 class="sh">Mehr ${esc(l)}</h3><ul class="alst">${L.map(item).join('')}</ul>`}
+ if(thp.length)h+=`<h3 class="sh">Passt zu deiner Strategie: ${esc(main.n)}</h3><ul class="alst">${thp.map(item).join('')}</ul>`;
+ if(top.length)h+=`<h3 class="sh">Beliebt bei diesem Commander</h3><ul class="alst">${top.map(item).join('')}</ul><p class="hint">Quelle: EDHREC (Anteil der Decks mit diesem Commander, die die Karte spielen).</p>`;
+ if(cut.length)h+=`<h3 class="sh">Schwächste Karten im Deck</h3><ul class="alst">${cut.map(u=>`<li><i class="aw">?</i><div><span translate="no">${esc(u.x.s.name)}</span><small>${esc(u.why||'wenig Bezug zu Commander und Strategie')}</small></div></li>`).join('')}</ul><p class="hint">Bewertet nach Rolle, Bezug zu Commander und Strategie, Beliebtheit und Manawert. Eigene Lieblingskarten und Siegbringer lieber behalten.</p>`;
+ if(!okGC)h+='<p class="hint">Game Changer werden nicht vorgeschlagen, damit das Deck in seinem Bracket bleibt.</p>';
+ box.innerHTML=h||'<p class="hint">Keine Vorschläge gefunden. Das Deck deckt die wichtigsten Bereiche schon gut ab.</p>';$('#ansb').disabled=false;
+ const addC=async c=>{try{await fixPrices([c])}catch(e){}put(c,1,'',R.id,'');R.names.add(c.name)};
+ box.querySelectorAll('[data-add]').forEach(bt=>bt.onclick=async()=>{const c=all.get(bt.dataset.add);if(!c)return;bt.disabled=true;await addC(c);save();render();bt.textContent='✓ Hinzugefügt'});
+ box.querySelectorAll('[data-swap]').forEach(bt=>bt.onclick=async()=>{const i=+bt.dataset.swap,u=sw[i],c=adds[i];bt.disabled=true;const k=Object.keys(col).find(k=>col[k].fo===R.id&&(AN.get(col[k].c.id)||{}).name===u.x.s.name&&col[k].b!=='cmd');if(k){col[k].q>1?col[k].q--:delete col[k]}await addC(c);save();render();bt.textContent='✓ Getauscht'})}
 // Sprache der Oberfläche: deutsche Texte werden beim Anzeigen übersetzt
 const P=`Meine Sammlung|My collection|Ma collection|Mi colección
-Weiterleitungsdienst für Deck-Links (optional)|Relay service for deck links (optional)|Service relais pour liens de deck (optionnel)|Servicio de reenvío para enlaces de mazos (opcional)
-Bitte eine Adresse mit https:// eingeben.|Please enter an address starting with https://.|Saisis une adresse commençant par https://.|Introduce una dirección que empiece por https://.
-Gespeichert. Deck-Links laden jetzt zuerst über deinen Dienst.|Saved. Deck links now load through your service first.|Enregistré. Les liens passent d’abord par ton service.|Guardado. Los enlaces se cargan primero a través de tu servicio.
-Entfernt.|Removed.|Supprimé.|Eliminado.
 ✓ In Sammlung|✓ In collection|✓ Dans la collection|✓ En la colección
 ✗ Fehlt|✗ Missing|✗ Manquante|✗ Falta
 In Sammlung|In collection|Dans la collection|En la colección
@@ -995,6 +1454,9 @@ Preise aktualisieren|Update prices|Actualiser les prix|Actualizar precios
 Kopiert|Copied|Copié|Copiado
 Sprache (gilt für 1 Exemplar)|Language (applies to 1 copy)|Langue (pour 1 exemplaire)|Idioma (para 1 ejemplar)
 Sprache|Language|Langue|Idioma
+Darstellung|Appearance|Apparence|Apariencia
+Hell|Light|Clair|Claro
+Dunkel|Dark|Sombre|Oscuro
 Sammlung|Collection|Collection|Colección
 Ordner|Folders|Dossiers|Carpetas
 Decklisten|Decklists|Listes de decks|Listas de mazos
@@ -1063,6 +1525,7 @@ Meine Decklisten|My decklists|Mes listes de decks|Mis listas de mazos
 Name des neuen Ordners|Name of the new folder|Nom du nouveau dossier|Nombre de la carpeta nueva
 Ordnername|Folder name|Nom du dossier|Nombre de carpeta
 Ordner erstellen|Create folder|Créer un dossier|Crear carpeta
+Neuer Ordner|New folder|Nouveau dossier|Carpeta nueva
 Decklist einfügen|Paste decklist|Coller une decklist|Pegar lista de mazo
 Decklist|Decklist|Decklist|Lista de mazo
 ‹ Zurück|‹ Back|‹ Retour|‹ Atrás
@@ -1172,6 +1635,16 @@ Farbrad|Color wheel|Roue chromatique|Rueda de color
 Helligkeit|Brightness|Luminosité|Brillo
 Übernehmen|Apply|Appliquer|Aplicar
 Keine Farbe|No color|Aucune couleur|Sin color
+Farbverlauf|Gradient|Dégradé|Degradado
+Bild|Image|Image|Imagen
+Bild wählen|Choose image|Choisir une image|Elegir imagen
+Karte suchen|Search card|Chercher une carte|Buscar carta
+Commander (automatisch)|Commander (automatic)|Commandant (automatique)|Comandante (automático)
+Symbol statt Bild|Icon instead of image|Icône au lieu de l’image|Icono en lugar de imagen
+Eigenes Bild hochladen|Upload your own image|Importer ta propre image|Subir imagen propia
+Eigenes Bild|Own image|Image perso|Imagen propia
+Keine passende Karte.|No matching card.|Aucune carte correspondante.|Ninguna carta coincide.
+Keine Karten in diesem Ordner.|No cards in this folder.|Aucune carte dans ce dossier.|No hay cartas en esta carpeta.
 Abbrechen|Cancel|Annuler|Cancelar
 Land / Region|Country / region|Pays / région|País / región
 Preise von Cardmarket (Europa) oder TCGplayer (übrige Länder) über Scryfall, in andere Währungen mit EZB-Kursen umgerechnet.|Prices from Cardmarket (Europe) or TCGplayer (other countries) via Scryfall, converted to other currencies with ECB rates.|Prix de Cardmarket (Europe) ou TCGplayer (autres pays) via Scryfall, convertis avec les taux de la BCE.|Precios de Cardmarket (Europa) o TCGplayer (otros países) vía Scryfall, convertidos con tipos del BCE.
@@ -1215,6 +1688,47 @@ Ordner (für 1 Exemplar)|Folder (for 1 copy)|Dossier (pour 1 exemplaire)|Carpeta
 Bitte erst Karten auswählen.|Please select cards first.|Sélectionnez d’abord des cartes.|Selecciona cartas primero.
 ohne Preis|without price|sans prix|sin precio
 Lade Preise …|Loading prices …|Chargement des prix …|Cargando precios …
+Deck-Analyse|Deck analysis|Analyse du deck|Análisis del mazo
+Stärken|Strengths|Points forts|Puntos fuertes
+Schwächen|Weaknesses|Points faibles|Puntos débiles
+Kombos|Combos|Combos|Combos
+Verbesserungsvorschläge anzeigen|Show suggestions|Afficher des suggestions|Mostrar sugerencias
+Erneut analysieren|Analyze again|Analyser à nouveau|Analizar de nuevo
++ Hinzufügen|+ Add|+ Ajouter|+ Añadir
+✓ Hinzugefügt|✓ Added|✓ Ajouté|✓ Añadido
+In deiner Sammlung|In your collection|Dans ta collection|En tu colección
+Beliebt bei diesem Commander|Popular with this commander|Populaire avec ce commandant|Popular con este comandante
+Teure Karten zum Prüfen|Expensive cards to review|Cartes chères à vérifier|Cartas caras para revisar
+Mehr Beschleunigung|More ramp|Plus d’accélération|Más aceleración
+Mehr Kartenvorteil|More card advantage|Plus d’avantage de cartes|Más ventaja de cartas
+Mehr gezielte Entfernung|More targeted removal|Plus de retrait ciblé|Más eliminación selectiva
+Schutz für den Commander|Commander protection|Protection du commandant|Protección del comandante
+Massenentfernung|Board wipes|Balayages|Barridos
+Beschleunigung|Ramp|Accélération|Aceleración
+Kartenvorteil|Card advantage|Avantage de cartes|Ventaja de cartas
+Entfernung|Removal|Retrait|Eliminación
+Gegenzauber|Counterspells|Contresorts|Contrahechizos
+Tutoren|Tutors|Tuteurs|Tutores
+Schutz|Protection|Protection|Protección
+Suche Vorschläge …|Looking for suggestions …|Recherche de suggestions …|Buscando sugerencias …
+Stärke-Profil|Power profile|Profil de puissance|Perfil de poder
+Strategie|Strategy|Stratégie|Estrategia
+Kernbereiche|Core areas|Domaines clés|Áreas clave
+Interaktion|Interaction|Interaction|Interacción
+Baustellen|To improve|À améliorer|A mejorar
+Tausch-Ideen|Swap ideas|Idées d’échange|Ideas de cambio
+Tauschen|Swap|Échanger|Cambiar
+✓ Getauscht|✓ Swapped|✓ Échangé|✓ Cambiado
+Schwächste Karten im Deck|Weakest cards in the deck|Cartes les plus faibles du deck|Cartas más débiles del mazo
+Tempo|Speed|Vitesse|Velocidad
+Konstanz|Consistency|Régularité|Consistencia
+Siegwege|Win conditions|Conditions de victoire|Formas de ganar
+Widerstand|Resilience|Résilience|Resiliencia
+Kartenstärke|Card quality|Qualité des cartes|Calidad de cartas
+Rückholung|Recursion|Récursion|Recursión
+Siegbringer|Finishers|Finisseurs|Rematadores
+Friedhofs-Gegenmittel|Graveyard hate|Anti-cimetière|Contra cementerio
+Gezielte Entfernung|Targeted removal|Retrait ciblé|Eliminación selectiva
 Konto|Account|Compte|Cuenta
 E-Mail|Email|E-mail|Correo electrónico
 Passwort (mind. 6 Zeichen)|Password (min. 6 characters)|Mot de passe (6 caractères min.)|Contraseña (mín. 6 caracteres)
@@ -1222,6 +1736,18 @@ Passwort|Password|Mot de passe|Contraseña
 Anmelden|Sign in|Se connecter|Iniciar sesión
 Registrieren|Sign up|S’inscrire|Registrarse
 Passwort vergessen?|Forgot password?|Mot de passe oublié ?|¿Olvidaste la contraseña?
+E-Mail oder Profilname|Email or profile name|E-mail ou nom de profil|Correo o nombre de perfil
+Profilname wählen|Choose a profile name|Choisis un nom de profil|Elige un nombre de perfil
+Passwort wiederholen|Repeat password|Répéter le mot de passe|Repetir contraseña
+Konto erstellen|Create account|Créer un compte|Crear cuenta
+Noch kein Konto? Registrieren|No account yet? Sign up|Pas encore de compte ? S’inscrire|¿Aún no tienes cuenta? Regístrate
+Schon ein Konto? Anmelden|Already have an account? Sign in|Déjà un compte ? Se connecter|¿Ya tienes cuenta? Inicia sesión
+Die Passwörter stimmen nicht überein.|The passwords do not match.|Les mots de passe ne correspondent pas.|Las contraseñas no coinciden.
+Profilname oder Passwort falsch.|Profile name or password incorrect.|Nom de profil ou mot de passe incorrect.|Nombre de perfil o contraseña incorrectos.
+Bitte E-Mail oder Profilnamen eingeben.|Please enter your email or profile name.|Saisis ton e-mail ou ton nom de profil.|Introduce tu correo o nombre de perfil.
+Diesen Profilnamen gibt es nicht.|This profile name does not exist.|Ce nom de profil n’existe pas.|Este nombre de perfil no existe.
+Für diesen Profilnamen ist noch keine E-Mail hinterlegt. Melde dich einmal mit deiner E-Mail an, danach klappt es auch mit dem Profilnamen.|No email is stored for this profile name yet. Sign in once with your email, then the profile name will work too.|Aucun e-mail n’est encore lié à ce nom de profil. Connecte-toi une fois avec ton e-mail, ensuite le nom de profil fonctionnera aussi.|Este nombre de perfil aún no tiene correo asociado. Inicia sesión una vez con tu correo y después funcionará también con el nombre de perfil.
+Melde dich an oder registriere dich, um ein Profil anzulegen. Es wird online gespeichert, damit du auf Handy und PC dieselbe Sammlung hast.|Sign in or sign up to create a profile. It is stored online so you have the same collection on phone and PC.|Connecte-toi ou inscris-toi pour créer un profil. Il est enregistré en ligne pour avoir la même collection sur mobile et PC.|Inicia sesión o regístrate para crear un perfil. Se guarda en línea para tener la misma colección en el móvil y el PC.
 Abmelden|Sign out|Se déconnecter|Cerrar sesión
 Angemeldet als|Signed in as|Connecté en tant que|Sesión iniciada como
 Melde dich mit deiner E-Mail an, um ein Profil anzulegen. Es wird online gespeichert, damit du auf Handy und PC dieselbe Sammlung hast.|Sign in with your email to create a profile. It is stored online so you have the same collection on phone and PC.|Connecte-toi avec ton e-mail pour créer un profil. Il est enregistré en ligne pour avoir la même collection sur mobile et PC.|Inicia sesión con tu correo para crear un perfil. Se guarda en línea para tener la misma colección en el móvil y el PC.
@@ -1265,6 +1791,8 @@ function walk(r){
   if(st.t!==cur)st.o=cur;const t=tr(st.o);st.t=t;if(t!==cur)e.setAttribute(a,t)}
 }
 $('#lg').value=ui;document.documentElement.lang=ui;
+$('#thm').value=document.documentElement.dataset.theme==='dark'?'dark':'light'; // Hell ist Standard, gilt pro Gerät
+$('#thm').onchange=e=>{const d=e.target.value==='dark';if(d)document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme;try{localStorage.setItem('mtg-theme',d?'dark':'light')}catch(x){}render()};
 $('#lg').onchange=e=>{ui=e.target.value;try{localStorage.setItem('mtg-ui',ui)}catch(x){}document.documentElement.lang=ui;render();walk(document.body)};
 function regOpts(){ // Länder in der Sprache der App, nach Regionen gruppiert
  let dn=null;try{dn=new Intl.DisplayNames([ui],{type:'region'})}catch(e){}
@@ -1291,12 +1819,24 @@ try{const im=document.createElement('img');im.id='whi';im.alt='';im.src=wheelImg
 catch(e){$('#whl').style.background='radial-gradient(circle closest-side,#fff,rgba(255,255,255,0)),conic-gradient('+Array.from({length:37},(_,i)=>`hsl(${a2h(i*10).toFixed(1)} 100% 50%) ${i*10}deg`).join(',')+')'}
 function cwDraw(){const R=$('#whl').offsetWidth/2,a=h2a(cwH)*Math.PI/180,c=hsv2hex(cwH,cwS,cwV);
  $('#wm').style.left=(R+Math.sin(a)*cwS*R)+'px';$('#wm').style.top=(R-Math.cos(a)*cwS*R)+'px';$('#wm').style.background=c;
- $('#wv').style.opacity=1-cwV;$('#wpv').style.background=c;$('#wpv').innerHTML=`<img alt="" src="${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' fill='${c}'/></svg>`)}">`;$('#wb').value=Math.round(cwV*100);
+ $('#wv').style.opacity=1-cwV;$('#wb').value=Math.round(cwV*100);
  $('#wb').style.background=`linear-gradient(to right,#000,${hsv2hex(cwH,cwS,1)})`;if(document.activeElement!==$('#whx'))$('#whx').value=c;
- document.querySelectorAll('#wsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c))}
+ document.querySelectorAll('#wsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));cwSync()}
 function cwPick(e){const b=$('#whl').getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;
- cwH=a2h((Math.atan2(x,-y)*180/Math.PI+360)%360);cwS=Math.min(1,Math.hypot(x,y)/(b.width/2));if(cwV<.15)cwV=1;cwDraw()}
-function openWheel(c,cb){cwCb=cb;hex2hsv(c);$('#cwd').showModal();requestAnimationFrame(cwDraw)}
+ cwH=a2h((Math.atan2(x,-y)*180/Math.PI+360)%360);cwS=Math.min(1,Math.hypot(x,y)/(b.width/2));if(cwV<.15)cwV=1;
+ if(!cwRaf)cwRaf=requestAnimationFrame(()=>{cwRaf=0;cwDraw()})} // höchstens einmal pro Bild zeichnen
+let cwRaf=0;
+// Farbverlauf: zwei Farben, der Farbkreis bearbeitet jeweils die ausgewählte
+let cwA=['',''],cwI=0;
+const solid=c=>svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' fill='${c}'/></svg>`);
+const setImg=(el,src)=>{let i=el.querySelector('img');if(!i){i=document.createElement('img');i.alt='';el.replaceChildren(i)}if(i.getAttribute('src')!==src)i.setAttribute('src',src)}; // vorhandenes Bild weiterverwenden statt neu aufzubauen, sonst flackert es
+function cwSync(){cwA[cwI]=hsv2hex(cwH,cwS,cwV);const g=$('#wgr').checked;$('.gsw').hidden=!g;
+ setImg($('#wc1'),solid(cwA[0]));setImg($('#wc2'),solid(cwA[1]));$('#wc1').setAttribute('aria-pressed',cwI===0);$('#wc2').setAttribute('aria-pressed',cwI===1);
+ $('#wpv').style.background=g?cbg({c:cwA[0],c2:cwA[1]}):cwA[cwI];setImg($('#wpv'),g?fillSvg(cwA[0],cwA[1]):solid(cwA[cwI]))}
+const cwSel=i=>{cwI=i;hex2hsv(cwA[i]);cwDraw()};
+$('#wc1').onclick=()=>cwSel(0);$('#wc2').onclick=()=>cwSel(1);
+$('#wgr').onchange=()=>{if(!$('#wgr').checked&&cwI)cwSel(0);else cwDraw()};
+function openWheel(c,cb,c2){cwCb=cb;cwI=0;hex2hsv(c);cwA=[hsv2hex(cwH,cwS,cwV),c2||hsv2hex((cwH+45)%360,cwS,cwV)];$('#wgr').checked=!!c2;$('#cwd').showModal();requestAnimationFrame(cwDraw)}
 $('#whl').onpointerdown=e=>{cwDrag=true;try{$('#whl').setPointerCapture(e.pointerId)}catch(x){}cwPick(e)};
 $('#whl').onpointermove=e=>{if(cwDrag)cwPick(e)};
 $('#whl').onpointerup=$('#whl').onpointercancel=()=>{cwDrag=false};
@@ -1305,7 +1845,7 @@ $('#wb').oninput=e=>{cwV=e.target.value/100;cwDraw()};
  $('#wsw').innerHTML=[...row(.35,1),...row(.8,.95),...row(.9,.6),...G].map(c=>`<button style="background:${c}" data-c="${c}" aria-label="${c}" aria-pressed="false"><img alt="" src="${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' fill='${c}'/></svg>`)}"></button>`).join('')} // helle, kräftige und dunkle Töne aller Farben plus Grautöne
 $('#whx').oninput=e=>{let v=e.target.value.trim();if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v)){hex2hsv(v.toLowerCase());cwDraw()}};
 $('#wsw').onclick=e=>{const b=e.target.closest('button');if(b){hex2hsv(b.dataset.c);cwDraw()}};
-$('#wok').onclick=()=>{$('#cwd').close();cwCb&&cwCb(hsv2hex(cwH,cwS,cwV))};
+$('#wok').onclick=()=>{cwSync();$('#cwd').close();cwCb&&cwCb(cwA[0],$('#wgr').checked?cwA[1]:'')};
 $('#wno').onclick=()=>{$('#cwd').close();cwCb&&cwCb('')};
 $('#wcl').onclick=()=>$('#cwd').close();
 $('#cwd').addEventListener('click',e=>{if(e.target===$('#cwd'))$('#cwd').close()});
@@ -1323,12 +1863,12 @@ const FB={apiKey:'AIzaSyB-wLM01ELmeA_LVS9M_WDYMyUEVv7ekaM',authDomain:'manabase-
 const V='https://www.gstatic.com/firebasejs/10.12.2/',CH=250000; // Teilstücke, damit große Sammlungen unter dem Firestore-Limit von 1 MB pro Dokument bleiben
 const box=$('#acc'),msg=$('#accm');
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
-const say=(t,err)=>{msg.textContent=t||'';msg.style.color=err?'#ff9b8f':''};
+const say=(t,err)=>{const m=$('#adl').open?$('#adm'):msg;msg.textContent=$('#adm').textContent='';msg.style.color='';m.textContent=t||'';m.style.color=err?'var(--err)':''};
 const lock=on=>{for(const s of ['#pun','#pcn','#pfa'])$(s).disabled=on;$('#plk').hidden=!on};
 let dev=ls.get('mtg-dev');if(!dev){dev=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2));ls.set('mtg-dev',dev)}
 const done=()=>{const f=window.afterSync;window.afterSync=null;if(f)f()};
 const ERR={'auth/invalid-email':'Ungültige E-Mail-Adresse.','auth/invalid-credential':'E-Mail oder Passwort falsch.','auth/wrong-password':'E-Mail oder Passwort falsch.','auth/user-not-found':'E-Mail oder Passwort falsch.','auth/missing-password':'Das Passwort muss mindestens 6 Zeichen haben.','auth/weak-password':'Das Passwort muss mindestens 6 Zeichen haben.','auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto. Bitte anmelden.','auth/too-many-requests':'Zu viele Versuche. Bitte später erneut probieren.','auth/network-request-failed':'Keine Verbindung zum Internet.'};
-Object.assign(ERR,{'name-taken':'Dieser Profilname ist schon vergeben.','name-invalid':'Profilname: 3 bis 24 Zeichen aus Buchstaben, Zahlen, Leerzeichen, _ . -','name-missing':'Bitte einen Profilnamen eingeben.','permission-denied':'Keine Berechtigung. Sind die Firestore-Regeln für Profilnamen eingetragen?'});
+Object.assign(ERR,{'name-taken':'Dieser Profilname ist schon vergeben.','name-invalid':'Profilname: 3 bis 24 Zeichen aus Buchstaben, Zahlen, Leerzeichen, _ . -','name-missing':'Bitte einen Profilnamen eingeben.','pw-mismatch':'Die Passwörter stimmen nicht überein.','name-login':'Profilname oder Passwort falsch.','name-unknown':'Diesen Profilnamen gibt es nicht.','name-noemail':'Für diesen Profilnamen ist noch keine E-Mail hinterlegt. Melde dich einmal mit deiner E-Mail an, danach klappt es auch mit dem Profilnamen.','id-missing':'Bitte E-Mail oder Profilnamen eingeben.','permission-denied':'Keine Berechtigung. Sind die Firestore-Regeln für Profilnamen eingetragen?'});
 const fail=e=>{console.warn(e);say(ERR[e&&e.code]||'Das hat nicht geklappt.',true)};
 const nkey=n=>n.trim().toLowerCase().replace(/\s+/g,' '); // ein Name zählt unabhängig von Groß- und Kleinschreibung nur einmal
 const nchk=n=>{n=n.trim();if(!n)throw{code:'name-missing'};if(!/^[\p{L}\p{N} _.\-]{3,24}$/u.test(n)||!/[\p{L}\p{N}]/u.test(n))throw{code:'name-invalid'};return n};
@@ -1345,18 +1885,18 @@ else{
  let me=null,uid=null,stop=null,tm=0,rn=0,applying=false,busy=null;
  const st=()=>+ls.get('mtg-st')||0,lt=()=>+ls.get('mtg-lt')||0,dirty=()=>lt()>st();
  const ref=()=>S.doc(db,'users',uid),nref=n=>S.doc(db,'usernames',nkey(n));
- async function claim(id,name,old){ // Profilnamen exklusiv reservieren, alten Namen freigeben
+ async function claim(id,name,old,email){ // Profilnamen exklusiv reservieren, alten Namen freigeben
   await S.runTransaction(db,async t=>{
    const r=nref(name),d=await t.get(r),o=old&&nkey(old)!==nkey(name)?nref(old):null,od=o?await t.get(o):null;
    if(d.exists()&&d.data().uid!==id)throw{code:'name-taken'};
-   t.set(r,{uid:id,name});if(od&&od.exists()&&od.data().uid===id)t.delete(o)})}
+   t.set(r,{uid:id,name,email:email||''});if(od&&od.exists()&&od.data().uid===id)t.delete(o)})}
  window.accRename=async v=>{
   if(!me||!me.emailVerified)return false;
-  try{const n=nchk(v),old=uName();if(n===old)return true;say('Prüfe Profilnamen …');await claim(me.uid,n,old);ls.set('mtg-user',n);pfDraw();window.cloudSync();say('Profilname gespeichert.');return true}
+  try{const n=nchk(v),old=uName();if(n===old)return true;say('Prüfe Profilnamen …');await claim(me.uid,n,old,me.email);ls.set('mtg-user',n);pfDraw();window.cloudSync();say('Profilname gespeichert.');return true}
   catch(x){fail(x);return false}};
  async function ensureName(){ // ältere Konten: vorhandenen Namen nachträglich reservieren
   const n=uName();if(!n){say('Bitte lege oben neben dem Profilbild einen Profilnamen fest.',true);return}
-  try{const d=await S.getDoc(nref(n));if(!d.exists())await claim(uid,n);else if(d.data().uid!==uid)say('Dein Profilname ist schon vergeben. Bitte wähle oben einen anderen.',true)}catch(e){console.warn(e)}}
+  try{const d=await S.getDoc(nref(n));if(!d.exists()||(d.data().uid===uid&&d.data().email!==me.email))await claim(uid,n,null,me.email);else if(d.data().uid!==uid)say('Dein Profilname ist schon vergeben. Bitte wähle oben einen anderen.',true)}catch(e){console.warn(e)}}
 
  window.cloudSync=()=>{if(applying)return;ls.set('mtg-lt',Date.now());if(!uid)return;clearTimeout(tm);say('Speichere …');tm=setTimeout(push,1200)};
  async function push(){ // ganze Sammlung und Profil hochladen
@@ -1396,25 +1936,42 @@ else{
   if(stop)return;uid=u.uid;
   if(ls.get('mtg-uid')!==uid){ls.set('mtg-st',0);ls.set('mtg-uid',uid);if(Object.keys(col).length||uName()||colName)ls.set('mtg-lt',Date.now())} // erste Anmeldung auf diesem Gerät: vorhandene Daten zusammenführen statt überschreiben
   say('Verbinde …');stop=S.onSnapshot(ref(),onSnap,fail)}
+ const F=(id,l,t,ac,x='')=>`<label class="srow"><span>${l}</span><input id="${id}" type="${t}" autocomplete="${ac}" ${x}></label>`;
+ let reg=false;
+ function authOpen(r){ // eigenes Fenster: Anmelden (E-Mail oder Profilname) bzw. Registrieren
+  reg=r;const d=$('#adl');
+  $('#adt').textContent=$('#ado').textContent=r?'Konto erstellen':'Anmelden';
+  $('#adw').textContent=r?'Schon ein Konto? Anmelden':'Noch kein Konto? Registrieren';$('#arp').hidden=r;
+  $('#adf').innerHTML=r?F('anm','Profilname wählen','text','nickname','maxlength="24"')+F('aem','E-Mail','email','email','inputmode="email"')+F('apw','Passwort (mind. 6 Zeichen)','password','new-password')+F('apw2','Passwort wiederholen','password','new-password')
+   :F('aid','E-Mail oder Profilname','text','username','autocapitalize="none" spellcheck="false"')+F('apw','Passwort','password','current-password');
+  $('#adm').textContent='';if(!d.open)d.showModal();$('#adf input').focus()}
+ async function who(v){ // Profilname -> E-Mail für die Anmeldung
+  if(v.includes('@'))return v;
+  const d=await S.getDoc(nref(v));
+  if(!d.exists())throw{code:'name-unknown'};
+  if(!d.data().email)throw{code:'name-noemail'}; // Konto von vor der Anmeldung per Profilname: E-Mail wird bei der nächsten Anmeldung per E-Mail nachgetragen
+  return d.data().email}
+ $('#adx').onclick=()=>$('#adl').close();
+ $('#adl').addEventListener('click',e=>{if(e.target===$('#adl'))$('#adl').close()});
+ $('#adw').onclick=()=>authOpen(!reg);
+ $('#afm').onsubmit=async e=>{e.preventDefault();const P=$('#apw').value;
+  if(!reg){const v=$('#aid').value.trim();if(!v)return fail({code:'id-missing'});say('Verbinde …');
+   try{const m=await who(v);await A.signInWithEmailAndPassword(auth,m,P);say('');$('#adl').close()}catch(x){fail(!v.includes('@')&&x&&x.code==='auth/invalid-credential'?{code:'name-login'}:x)}return}
+  let n;try{n=nchk($('#anm').value)}catch(x){$('#anm').focus();return fail(x)}
+  const E=$('#aem').value.trim();
+  if(P!==$('#apw2').value){$('#apw2').focus();return fail({code:'pw-mismatch'})}
+  say('Prüfe Profilnamen …');
+  try{if((await S.getDoc(nref(n))).exists())throw{code:'name-taken'}}catch(x){return fail(x)}
+  let c;try{c=await A.createUserWithEmailAndPassword(auth,E,P)}catch(x){return fail(x)}
+  $('#adl').close();ls.set('mtg-user',n);pfDraw();
+  try{await claim(c.user.uid,n,null,c.user.email)}catch(x){ls.set('mtg-user','');pfDraw();say('Konto erstellt, aber der Profilname wurde gerade vergeben. Bitte wähle oben einen anderen.',true)}
+  try{await A.sendEmailVerification(c.user)}catch(x){}
+  if(!msg.style.color)say('')};
+ $('#arp').onclick=async()=>{const v=$('#aid').value.trim();if(!v)return fail({code:'id-missing'});try{await A.sendPasswordResetEmail(auth,await who(v));say('E-Mail zum Zurücksetzen gesendet.')}catch(x){fail(x)}};
  function draw(){
   const ab=$('#aout');ab.hidden=!me;ab.onclick=out;$('#acc').hidden=false;$('#acch').hidden=false;
-  if(!me){lock(true);box.innerHTML=`<form id="afm" class="arow" style="display:grid;gap:10px" novalidate><p class="hint" style="margin:0">Melde dich mit deiner E-Mail an, um ein Profil anzulegen. Es wird online gespeichert, damit du auf Handy und PC dieselbe Sammlung hast.</p>
-<label class="srow" style="padding:0;border:0"><span>E-Mail</span><input id="aem" type="email" autocomplete="email" inputmode="email" required></label>
-<label class="srow" style="padding:0;border:0"><span>Passwort (mind. 6 Zeichen)</span><input id="apw" type="password" autocomplete="current-password" minlength="6" required></label>
-<label class="srow" style="padding:0;border:0"><span>Profilname (nur bei Registrierung)</span><input id="anm" maxlength="24" autocomplete="nickname"></label>
-<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="pri" id="ain">Anmelden</button><button type="button" id="aup">Registrieren</button><button type="button" class="lnk" id="arp">Passwort vergessen?</button></div></form>`;
-   const E=()=>$('#aem').value.trim(),P=()=>$('#apw').value;
-   $('#afm').onsubmit=async e=>{e.preventDefault();say('Verbinde …');try{await A.signInWithEmailAndPassword(auth,E(),P());say('')}catch(x){fail(x)}};
-   $('#aup').onclick=async()=>{ // Registrieren nur mit freiem Profilnamen
-    let n;try{n=nchk($('#anm').value)}catch(x){$('#anm').focus();return fail(x)}
-    say('Prüfe Profilnamen …');
-    try{if((await S.getDoc(nref(n))).exists())throw{code:'name-taken'}}catch(x){return fail(x)}
-    let c;try{c=await A.createUserWithEmailAndPassword(auth,E(),P())}catch(x){return fail(x)}
-    ls.set('mtg-user',n);pfDraw();
-    try{await claim(c.user.uid,n)}catch(x){ls.set('mtg-user','');pfDraw();say('Konto erstellt, aber der Profilname wurde gerade vergeben. Bitte wähle oben einen anderen.',true)}
-    try{await A.sendEmailVerification(c.user)}catch(x){}
-    if(!$('#accm').style.color)say('')};
-   $('#arp').onclick=async()=>{if(!E())return say('Bitte E-Mail eingeben.',true);try{await A.sendPasswordResetEmail(auth,E());say('E-Mail zum Zurücksetzen gesendet.')}catch(x){fail(x)}};
+  if(!me){lock(true);box.innerHTML=`<div class="arow"><p class="hint">Melde dich an oder registriere dich, um ein Profil anzulegen. Es wird online gespeichert, damit du auf Handy und PC dieselbe Sammlung hast.</p><button class="pri" id="ain">Anmelden</button><button id="aup">Registrieren</button></div>`;
+   $('#ain').onclick=()=>authOpen(false);$('#aup').onclick=()=>authOpen(true);
    return}
   if(!me.emailVerified){lock(true);box.innerHTML=`<div class="arow"><p>Bitte bestätige deine E-Mail-Adresse. Wir haben dir einen Link geschickt (auch im Spam-Ordner nachsehen).</p><button class="pri" id="avf">Ich habe bestätigt</button><button id="ars">Link erneut senden</button></div>`;
    $('#avf').onclick=check;
