@@ -434,6 +434,11 @@ dialog.ana{width:min(560px,100vw)}
 .atag{display:inline-block;font-size:11px;border-radius:6px;padding:1px 6px;margin-left:6px;border:1px solid var(--ln);color:var(--mu)}.atag.gc{color:#e8833a}.atag.own{color:#3fbf72}
 #ana .row{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:640px){dialog.ana{width:100vw}}
+.xp{margin-top:14px}.xp summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:var(--pn);border:1px solid var(--ln);border-radius:16px;font-weight:600;font-size:15px;user-select:none}
+.xp summary::-webkit-details-marker{display:none}.xp summary:hover{border-color:var(--ac)}.xp[open] summary{border-radius:16px 16px 0 0;border-bottom-color:transparent}
+.xp[open]>.sg{border-top-left-radius:0;border-top-right-radius:0;margin-top:0}
+.xpc{width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .15s;margin-top:-4px;color:var(--mu)}.xp[open] .xpc{transform:rotate(-135deg);margin-top:4px}
+@media(prefers-reduced-motion:reduce){.xpc{transition:none}}
 </style></head>
 <body>
 <header>
@@ -486,13 +491,13 @@ dialog.ana{width:min(560px,100vw)}
 <div class="sg" id="acc"></div>
 <p class="hint" id="accm" aria-live="polite"></p>
 <p class="hint" id="plk" hidden>Melde dich an, um ein Profil anzulegen.</p>
-<h3 class="sh">Sammlung</h3>
-<div class="sg"><label class="srow"><span>Name der Sammlung</span><input id="pcn" maxlength="60" placeholder="Meine Sammlung"></label></div>
+<details class="xp"><summary><span>Sammlung</span><i class="xpc"></i></summary>
+<div class="sg"><label class="srow"><span>Name der Sammlung</span><input id="pcn" maxlength="60" placeholder="Meine Sammlung"></label></div></details>
 <h3 class="sh">Allgemein</h3>
 <div class="sg"><label class="srow"><span>Darstellung</span><select id="thm"><option value="light">Hell</option><option value="dark">Dunkel</option></select></label><label class="srow"><span>Sprache</span><select id="lg" translate="no"><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select></label><label class="srow"><span>Land / Region</span><select id="rg" translate="no"></select></label></div>
 <p class="hint">Preise von Cardmarket (Europa) oder TCGplayer (übrige Länder) über Scryfall, in andere Währungen mit EZB-Kursen umgerechnet.</p>
-<h3 class="sh">Daten</h3>
-<div class="sg"><button id="pr" class="sb">Preise aktualisieren</button><button id="cp" class="sb">Als Text kopieren</button><button id="bk" class="sb">Backup speichern</button><button id="ld" class="sb">Backup laden</button></div>
+<details class="xp"><summary><span>Daten</span><i class="xpc"></i></summary>
+<div class="sg"><button id="pr" class="sb">Preise aktualisieren</button><button id="cp" class="sb">Als Text kopieren</button><button id="bk" class="sb">Backup speichern</button><button id="ld" class="sb">Backup laden</button></div></details>
 <div class="sfoot"><button id="aout" hidden>Abmelden</button></div>
 </div></dialog>
 <dialog id="adl"><form id="afm" class="sp" novalidate style="padding:18px 20px 20px"><div class="shd"><h2 id="adt">Anmelden</h2><button type="button" id="adx">Schließen</button></div><div class="sg" id="adf"></div><p class="hint" id="adm" aria-live="polite"></p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="pri" id="ado">Anmelden</button><button type="button" class="lnk" id="adw"></button><button type="button" class="lnk" id="arp">Passwort vergessen?</button></div></form></dialog>
