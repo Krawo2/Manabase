@@ -440,6 +440,17 @@ dialog.ana{width:min(560px,100vw)}
 .xpc{width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .15s;margin-top:-4px;color:var(--mu)}.xp[open] .xpc{transform:rotate(-135deg);margin-top:4px}
 @media(prefers-reduced-motion:reduce){.xpc{transition:none}}
 .xph{margin:8px 4px 0}
+.wadd{position:relative;margin:6px 0 10px}.wadd input{width:100%}.sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:25;background:var(--pn);border:1px solid var(--ln);border-radius:12px;box-shadow:var(--sh);padding:4px;display:grid}
+.sug[hidden]{display:none}.sug button{border:0;background:none;text-align:left;padding:10px 12px;border-radius:8px}.sug button:hover{background:var(--pn2)}
+.wlist{display:grid;gap:8px;margin-top:6px}.wrow{display:grid;grid-template-columns:46px 1fr auto auto;gap:10px;align-items:center;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:8px 10px}
+.wrow img,.bcard img,.nim{width:46px;aspect-ratio:488/680;border-radius:4px;object-fit:cover;display:block;background:var(--bg)}.wn{min-width:0;display:grid;gap:2px}.wn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wn small{color:var(--mu);font-size:12px}
+.wqty{display:flex;align-items:center;gap:6px}.wqty button,.wx{width:32px;height:32px;padding:0}.wx{background:none;border-color:transparent;color:var(--mu)}.dng{color:#e5533d}
+.bsum{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:10px 14px;margin:8px 0}.bcnt{font-variant-numeric:tabular-nums}.bcnt.over{color:#e5533d}
+.bchips{margin:8px 0}.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:8px}
+.bcard{display:grid;gap:6px;align-content:start;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:8px}.bcard img,.bcard .nim{width:100%;border-radius:4.75%}.bcard b{font-size:13px}.bcard small{color:var(--mu);font-size:12px}
+.bbt{display:flex;gap:6px;flex-wrap:wrap}.bbt button{flex:1;padding:6px 8px;font-size:13px}.bbt button:disabled{opacity:.5}.tmb.in{color:var(--ac)}
+#tabs{overflow-x:auto;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}
+@media(max-width:640px){.bgrid{grid-template-columns:repeat(2,1fr)}#tabs button{padding:10px 2px;font-size:14px}}
 </style></head>
 <body>
 <header>
@@ -447,7 +458,7 @@ dialog.ana{width:min(560px,100vw)}
 <div class="acts"><button class="pri" id="sc">Scannen</button><button id="open">Importieren</button></div>
 <button id="pf" class="av" aria-label="Profil und Einstellungen" title="Profil und Einstellungen">?</button><input type="file" id="file" accept=".json" hidden>
 </header>
-<nav id="tabs"><button data-t="ord">Sammlung</button><button data-t="dek">Decklisten</button></nav>
+<nav id="tabs"><button data-t="ord">Sammlung</button><button data-t="dek">Decklisten</button><button data-t="want">Wantlist</button><button data-t="bld">Deckbuilder</button></nav>
 <div id="stats" class="hero" aria-live="polite"></div>
 <div class="bar" id="bar">
 <div class="srch"><input type="search" id="q" placeholder="Suchen (Name, Typ, Text)" aria-label="Suchen"><button id="tg" aria-expanded="false">Filter</button></div><div id="opts">
@@ -587,11 +598,11 @@ const small=u=>u.replace('/normal/','/small/'),big=u=>u.replace('/normal/','/lar
 function slim(c){
  const f=(c.card_faces||[])[0]||{},im=c.image_uris||f.image_uris||{},b=(c.card_faces||[])[1];
  return{id:c.id,n:c.name,d:c.printed_name||f.printed_name||'',mc:c.mana_cost||f.mana_cost||'',cmc:c.cmc||0,co:c.colors||f.colors||[],t:c.type_line,r:c.rarity,s:c.set,sn:c.set_name,cn:c.collector_number,
- i:im.normal||'',i2:!c.image_uris&&b&&b.image_uris?b.image_uris.normal:'',p:parseFloat((c.prices||{}).eur)||0,pf:parseFloat((c.prices||{}).eur_foil)||0,pu:parseFloat((c.prices||{}).usd)||0,puf:parseFloat((c.prices||{}).usd_foil)||0,pue:parseFloat((c.prices||{}).usd_etched)||0,pe:parseFloat((c.prices||{}).eur_etched)||0,fin:c.finishes||[],lg:c.lang||'',mp:c.produced_mana||[],pm:c.promo_types||[],oi:c.oracle_id||'',o:c.printed_text||f.printed_text||c.oracle_text||f.oracle_text||''};
+ i:im.normal||'',i2:!c.image_uris&&b&&b.image_uris?b.image_uris.normal:'',p:parseFloat((c.prices||{}).eur)||0,pf:parseFloat((c.prices||{}).eur_foil)||0,pu:parseFloat((c.prices||{}).usd)||0,puf:parseFloat((c.prices||{}).usd_foil)||0,pue:parseFloat((c.prices||{}).usd_etched)||0,pe:parseFloat((c.prices||{}).eur_etched)||0,fin:c.finishes||[],lg:c.lang||'',mp:c.produced_mana||[],pm:c.promo_types||[],oi:c.oracle_id||'',ci:c.color_identity||[],o:c.printed_text||f.printed_text||c.oracle_text||f.oracle_text||''};
 }
 
 function stats(){
- const all=Object.values(col).filter(e=>e.b!=='maybe'),a=all.filter(own),d=all.filter(e=>!own(e)),sum=l=>l.reduce((t,e)=>t+price(e)*e.q,0),n=a.reduce((t,e)=>t+e.q,0),miss=all.filter(e=>!price(e)).length;
+ const all=Object.values(col).filter(e=>e.b!=='maybe'&&!isWant(e)),a=all.filter(own),d=all.filter(e=>!own(e)),sum=l=>l.reduce((t,e)=>t+price(e)*e.q,0),n=a.reduce((t,e)=>t+e.q,0),miss=all.filter(e=>!price(e)).length;
  $('#stats').innerHTML=a.length||d.length?`<span class="sv"><small>Gesamtwert ca.</small> <b>${eur(sum(all))}</b></span><span class="sd">${n} Karten, ${a.length} verschiedene${d.length?`, inkl. Decklisten: ${eur(sum(d))}`:''}${miss?`, ${miss} ohne Preis`:''}${!FX&&CUR[reg]!==(EUSRC.has(reg)?'EUR':'USD')?', Wechselkurse werden geladen …':''}</span>`:'';
 }
 function bindHead(){
@@ -646,9 +657,93 @@ function deckStats(all,zu){ // Manakurve, Kartentypen und Manabasis der Decklist
 <div class="dbox"><h4>Manakurve</h4>${curve}<p class="hint">Ohne Länder, nach Manawert</p></div>
 <div class="dbox"><h4>Kartentypen</h4>${types}</div>
 <div class="dbox"><h4>Manabasis</h4>${mana}<p class="hint">Bedarf: Farbsymbole in den Manakosten. Quelle: Karten, die diese Farbe als Mana liefern (Länder, Artefakte …).</p></div></div>`}</section>`}
+// ===== Wantlist und Deckbuilder =====
+const isWant=e=>!!(ct[e.fo]&&ct[e.fo].k==='w');
+function wantId(){if(!ct.want){ct.want={n:'Wantlist',k:'w',p:''};save()}return'want'}
+const ownCount=()=>{const m=new Map();for(const e of Object.values(col))if(own(e))m.set(e.c.n,(m.get(e.c.n)||0)+e.q);return m};
+function putS(s,q,fo,b){const k=K(s.id,'',fo,b),x=col[k];x?x.q+=q:col[k]={c:s,q,t:Date.now(),f:'',fo,b};save()}
+const thumb=s=>s.i?`<img src="${esc(small(s.i))}" alt="" loading="lazy">`:'<span class="nim"></span>';
+let wTimer=0,wMsg='';
+function renderWant(){ // Karten, die man noch haben möchte, mit Preis und Abgleich mit der Sammlung
+ const W=wantId(),has=ownCount(),L=Object.entries(col).filter(([,e])=>e.fo===W).sort((a,b)=>(a[1].c.d||a[1].c.n).localeCompare(b[1].c.d||b[1].c.n,'de'));
+ const n=L.reduce((t,[,e])=>t+e.q,0),tot=L.reduce((t,[,e])=>t+price(e)*e.q,0),got=L.filter(([,e])=>(has.get(e.c.n)||0)>=e.q).length;
+ const decks=Object.entries(ct).filter(([,x])=>x.k==='d').map(([id,x])=>`<option value="${id}">${esc(x.n)}</option>`).join('');
+ $('#main').innerHTML=`<div class="chd2"><div class="ct1"><h2 class="ctt">Wantlist</h2></div><div class="ct2"><small class="cst">${n} Karten, ca. ${eur(tot)}${got?`, ${got} davon schon in deiner Sammlung`:''}</small></div></div>
+<div class="wadd"><input id="wq" type="search" placeholder="Karte suchen und hinzufügen (Deutsch oder Englisch)" autocomplete="off" aria-label="Karte suchen"><div id="wsug" class="sug" hidden></div></div>
+<div class="row">${decks?`<select id="wdk" aria-label="Fehlende Karten aus Decklist übernehmen"><option value="">Fehlende Karten aus Decklist …</option>${decks}</select>`:''}${n?'<button id="wcp">Als Text kopieren</button><button id="wclr" class="dng">Liste leeren</button>':''}</div>
+<p class="hint" id="wmsg" aria-live="polite">${esc(wMsg)}</p>
+<div class="wlist" id="wl">${L.map(([k,e])=>{const s=e.c,h=has.get(s.n)||0,p=price(e);return`<div class="wrow" data-k="${esc(k)}">${thumb(s)}<div class="wn"><b translate="no">${esc(s.d||s.n)}</b><small>${esc(s.sn)} (${esc(s.s.toUpperCase())})${p?`, ${eur(p)}`:''}${h>=e.q?' <i class="tmb ok">✓ in Sammlung</i>':h?` <i class="tmb ok">${h} in Sammlung</i>`:''}</small></div><div class="wqty"><button data-a="-" aria-label="Eine weniger">−</button><b>${e.q}</b><button data-a="+" aria-label="Eine mehr">+</button></div><button data-a="x" class="wx" aria-label="Entfernen">✕</button></div>`}).join('')||'<div class="empty"><p>Noch nichts auf der Wantlist. Such oben eine Karte oder übernimm die fehlenden Karten einer Decklist.</p></div>'}</div>`;
+ wMsg='';
+ const add=async n=>{$('#wsug').hidden=true;$('#wmsg').textContent=tr('Suche …');const c=await findOne(n);if(!c){$('#wmsg').textContent=tr('Keine Karte gefunden.');return}
+  if(typeof fixPrices==='function')await fixPrices([c]);put(c,1,'',W,'');save();wMsg=tr('Hinzugefügt:')+' '+(c.printed_name||c.name);render();setTimeout(()=>{const q=$('#wq');if(q)q.focus()},0)};
+ $('#wq').oninput=e=>{clearTimeout(wTimer);const v=e.target.value.trim();if(v.length<2){$('#wsug').hidden=true;return}
+  wTimer=setTimeout(async()=>{try{const d=await(await fetch('https://api.scryfall.com/cards/autocomplete?q='+encodeURIComponent(v))).json(),L=(d.data||[]).slice(0,8),s=$('#wsug');if(!s)return;
+   s.innerHTML=L.map(x=>`<button type="button" data-n="${esc(x)}" translate="no">${esc(x)}</button>`).join('');s.hidden=!L.length}catch(x){}},250)};
+ $('#wq').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim())add(e.target.value.trim())};
+ $('#wsug').onclick=e=>{const b=e.target.closest('[data-n]');if(b)add(b.dataset.n)};
+ if($('#wdk'))$('#wdk').onchange=e=>{const id=e.target.value;if(!id)return; // nur was in der Sammlung und auf der Wantlist noch fehlt
+  const need=new Map(),cards=new Map();for(const e2 of Object.values(col))if(e2.fo===id&&e2.b!=='maybe'){need.set(e2.c.n,(need.get(e2.c.n)||0)+e2.q);cards.set(e2.c.n,e2.c)}
+  const inW=new Map();for(const e2 of Object.values(col))if(e2.fo===W)inW.set(e2.c.n,(inW.get(e2.c.n)||0)+e2.q);
+  let a=0;for(const[nm,q]of need){const m=q-(has.get(nm)||0)-(inW.get(nm)||0);if(m>0){putS(cards.get(nm),m,W,'');a+=m}}
+  wMsg=a?`${a} ${tr('fehlende Karten übernommen.')}`:tr('Aus dieser Decklist fehlt dir nichts.');render()};
+ if($('#wcp'))$('#wcp').onclick=async()=>{const t=L.map(([,e])=>`${e.q} ${e.c.n}`).join('\n');try{await navigator.clipboard.writeText(t);$('#wmsg').textContent=tr('Kopiert')}catch(x){prompt('Text kopieren:',t)}};
+ if($('#wclr'))$('#wclr').onclick=()=>{if(!confirm(tr('Wantlist wirklich leeren?')))return;for(const[k]of L)delete col[k];save();render()};
+ $('#wl').onclick=e=>{const b=e.target.closest('[data-a]'),r=e.target.closest('.wrow');if(!b||!r)return;const k=r.dataset.k,x=col[k];if(!x)return;
+  if(b.dataset.a==='+')x.q++;else if(b.dataset.a==='-'){if(x.q>1)x.q--;else delete col[k]}else delete col[k];save();render()};
+}
+let bQ='',bOwn=false,bCI=true,bRes=[],bNext=null,bMsg='',bQuick='';
+const BQ=[['Ramp','otag:ramp',/add \{|search your library for (?:a|up to \w+) (?:basic )?land/i],['Kartenziehen','otag:draw',/draws? (?:a|two|three|\w+) cards?/i],['Entfernung','otag:removal',/(?:destroy|exile) target/i],['Brettwipe','otag:board-wipe',/(?:destroy|exile) all/i],['Konter','otag:counterspell',/counter target/i],['Länder','t:land',null]];
+const ciOf=s=>(s.ci&&s.ci.length?s.ci:s.co)||[];
+const isBasic=s=>/Basic Land/.test(s.t||'');
+async function bSearch(more){ // Scryfall oder eigene Sammlung durchsuchen, beliebteste Commander-Karten zuerst
+ const id=bldId(),cmds=id?Object.values(col).filter(e=>e.fo===id&&e.b==='cmd'):[],ci=[...new Set(cmds.flatMap(e=>ciOf(e.c)))];
+ const qk=BQ.find(x=>x[0]===bQuick);bMsg='';
+ if(bOwn){const has=new Set(),out=[],q=bQ.toLowerCase();
+  for(const e of Object.values(col))if(own(e)&&!has.has(e.c.n)){const s=e.c,txt=(s.n+' '+(s.d||'')+' '+s.t+' '+s.o).toLowerCase();
+   if(q&&!txt.includes(q))continue;if(qk&&(qk[2]?!qk[2].test(s.o):!/\bLand\b/.test(s.t)))continue;if(bCI&&cmds.length&&!ciOf(s).every(x=>ci.includes(x)))continue;has.add(s.n);out.push({s})}
+  bRes=out;bNext=null;if(!out.length)bMsg=tr('Keine passenden Karten in deiner Sammlung.');render();return}
+ const q=[bQ,qk?qk[1]:'',cmds.length?'f:commander':'',bCI&&cmds.length?'id<='+(ci.length?ci.join('').toLowerCase():'c'):''].filter(Boolean).join(' ');
+ if(!q.trim()){bMsg=tr('Gib einen Suchbegriff ein oder wähle eine Kategorie.');render();return}
+ bMsg=tr('Suche …');render();
+ try{const r=await fetch(more&&bNext?bNext:'https://api.scryfall.com/cards/search?order=edhrec&q='+encodeURIComponent(q)),d=await r.json();
+  if(!r.ok){bRes=more?bRes:[];bNext=null;bMsg=d.details||tr('Keine Karten gefunden.')}
+  else{const add=(d.data||[]).map(c=>({s:slim(c),raw:c}));bRes=more?bRes.concat(add):add;bNext=d.has_more?d.next_page:null;bMsg=''}}
+ catch(e){bMsg=tr('Keine Verbindung zu Scryfall.')}
+ render()}
+function bldId(){let id='';try{id=localStorage.getItem('mtg-bld')||''}catch(e){}return ct[id]&&ct[id].k==='d'?id:''}
+function renderBld(){ // Deck bauen: Karten suchen und per Tipp ins Deck legen
+ const id=bldId(),D=id?Object.values(col).filter(e=>e.fo===id):[],cmds=D.filter(e=>e.b==='cmd'),ci=[...new Set(cmds.flatMap(e=>ciOf(e.c)))],cnt=D.filter(e=>e.b!=='side'&&e.b!=='maybe').reduce((t,e)=>t+e.q,0);
+ const inDeck=new Map();D.forEach(e=>{if(e.b!=='maybe')inDeck.set(e.c.n,(inDeck.get(e.c.n)||0)+e.q)});const has=ownCount();
+ const decks=Object.entries(ct).filter(([,x])=>x.k==='d').map(([k,x])=>`<option value="${k}"${k===id?' selected':''}>${esc(x.n)}</option>`).join('');
+ $('#main').innerHTML=`<div class="chd2"><div class="ct1"><h2 class="ctt">Deckbuilder</h2></div></div>
+<div class="row"><select id="bdk" aria-label="Deck"><option value="">Deck wählen …</option>${decks}<option value="__new">➕ Neues Deck …</option></select>${id?'<button id="bop">Decklist öffnen</button>':''}</div>
+${id?`<div class="bsum"><span>${cmds.length?`Commander: <b translate="no">${cmds.map(e=>esc(e.c.d||e.c.n)).join(' & ')}</b> ${ci.map(x=>mi(x)).join('')}`:tr('Noch kein Commander. Such eine legendäre Kreatur und tippe „Als Commander“.')}</span><b class="bcnt${cnt>100?' over':''}">${cnt}/100</b></div>`:'<p class="hint">Wähle ein Deck oder leg ein neues an. Die Karten landen direkt in der Decklist.</p>'}
+${id?`<form id="bfm" class="srch"><input id="bq" type="search" value="${esc(bQ)}" placeholder="Karten suchen, z. B. Name, Text oder t:elf" aria-label="Karten suchen"><button class="pri">Suchen</button></form>
+<div class="fr bchips">${BQ.map(([l])=>`<button type="button" class="chip t" data-q="${l}" aria-pressed="${bQuick===l}">${l}</button>`).join('')}</div>
+<div class="row"><label class="ck"><input type="checkbox" id="bown"${bOwn?' checked':''}> Nur aus meiner Sammlung</label>${cmds.length?`<label class="ck"><input type="checkbox" id="bci"${bCI?' checked':''}> Nur Farben des Commanders</label>`:''}</div>
+<p class="hint" aria-live="polite">${esc(bMsg)}</p>
+<div class="bgrid" id="bres">${bRes.map((r,i)=>{const s=r.s,o=has.get(s.n)||0,d=inDeck.get(s.n)||0,lg=/Legendary/.test(s.t)&&/Creature|Planeswalker/.test(s.t),p=price({c:s,f:''});
+ return`<div class="bcard">${thumb(s)}<b translate="no">${esc(s.d||s.n)}</b><small>${p?eur(p):''}${o?' <i class="tmb ok">✓ Sammlung</i>':''}${d?` <i class="tmb in">${d}× im Deck</i>`:''}</small><div class="bbt"><button class="pri" data-add="${i}"${d&&!isBasic(s)?' disabled':''}>+ Deck</button>${lg&&!cmds.some(e=>e.c.n===s.n)?`<button data-cmd="${i}">Als Commander</button>`:''}</div></div>`}).join('')}</div>
+${bNext?'<div class="row"><button id="bmore">Mehr laden</button></div>':''}`:''}`;
+ $('#bdk').onchange=e=>{let v=e.target.value;if(v==='__new'){const n=prompt(tr('Name des neuen Decks'),tr('Neues Deck'));if(!n||!n.trim()){render();return}v='d'+Date.now().toString(36);ct[v]={n:n.trim(),k:'d',p:''};save()}
+  try{localStorage.setItem('mtg-bld',v)}catch(x){}bRes=[];bNext=null;render()};
+ if(!id)return;
+ $('#bop').onclick=()=>{tab='dek';cur=id;render()};
+ $('#bfm').onsubmit=e=>{e.preventDefault();bQ=$('#bq').value.trim();bSearch()};
+ document.querySelectorAll('.bchips [data-q]').forEach(b=>b.onclick=()=>{bQuick=bQuick===b.dataset.q?'':b.dataset.q;bQ=$('#bq').value.trim();bSearch()});
+ $('#bown').onchange=e=>{bOwn=e.target.checked;bQ=$('#bq').value.trim();bSearch()};
+ if($('#bci'))$('#bci').onchange=e=>{bCI=e.target.checked;bQ=$('#bq').value.trim();bSearch()};
+ if($('#bmore'))$('#bmore').onclick=()=>bSearch(true);
+ $('#bres').onclick=async e=>{const a=e.target.closest('[data-add]'),c=e.target.closest('[data-cmd]');if(!a&&!c)return;const r=bRes[+(a||c).dataset[a?'add':'cmd']];if(!r)return;
+  if(r.raw&&typeof fixPrices==='function')await fixPrices([r.raw]);
+  const s=r.raw?slim(r.raw):r.s;putS(s,1,id,c?'cmd':'');
+  bMsg=(c?tr('Commander gesetzt:'):tr('Ins Deck gelegt:'))+' '+(s.d||s.n);render()};
+}
+
 function render(){
  stats();{const hr=document.querySelector('[data-fg="has"]');if(hr)hr.hidden=!(tab==='dek'&&cur&&ct[cur])} // Filter „In Sammlung/Fehlt“ nur in Decklisten
- document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='ord'?tab!=='dek':b.dataset.t===tab)); // Reiter Sammlung: komplette Sammlung und Ordner
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='ord'?!['dek','want','bld'].includes(tab):b.dataset.t===tab)); // Reiter Sammlung: komplette Sammlung und Ordner
+ if(tab==='want'||tab==='bld'){cur='';cmdPick=false;if(selMode){selMode=false;sel.clear();document.body.classList.remove('selm')}$('#sbar').hidden=true;$('#bar').style.display='none';return tab==='want'?renderWant():renderBld()}
  const lst=tab!=='sam'&&(!cur||!ct[cur]);if(lst)cur='';
  if(!(tab==='dek'&&cur))cmdPick=false;$('#sbar').hidden=!(selMode&&tab!=='dek'&&!lst);
  $('#bar').style.display=lst?'none':'';
@@ -1156,7 +1251,7 @@ function pfDraw(){ // Profilkarte und Avatar
  for(const a of [$('#pf'),$('#pfa')]){a.innerHTML=img?`<img src="${esc(img)}" alt="">`:esc(ini);a.style.backgroundImage='';a.classList.toggle('img',!!img)}
 
  if(document.activeElement!==$('#pun'))$('#pun').value=u;$('#pem').textContent=em;$('#pem').hidden=!em;
- const a=Object.values(col).filter(own),q=a.reduce((t,e)=>t+e.q,0),v=Object.values(col).filter(e=>e.b!=='maybe').reduce((t,e)=>t+price(e)*e.q,0),cs=Object.values(ct);
+ const a=Object.values(col).filter(own),q=a.reduce((t,e)=>t+e.q,0),v=Object.values(col).filter(e=>e.b!=='maybe'&&!isWant(e)).reduce((t,e)=>t+price(e)*e.q,0),cs=Object.values(ct);
  $('#pfs').textContent=`${q} Karten, ${cs.filter(x=>x.k==='f').length} Ordner, ${cs.filter(x=>x.k==='d').length} Decklisten, Wert ca. ${eur(v)}`}
 const hasAv=()=>{try{return!!localStorage.getItem('mtg-avatar')}catch(e){return false}};
 $('#pf').onclick=()=>{$('#pun').value=uName();$('#pcn').value=colName;pfDraw();$('#set').showModal()}; // ohne Bild: direkt Bild auswählen
@@ -1418,6 +1513,43 @@ async function suggest(R){
  box.querySelectorAll('[data-swap]').forEach(bt=>bt.onclick=async()=>{const i=+bt.dataset.swap,u=sw[i],c=adds[i];bt.disabled=true;const k=Object.keys(col).find(k=>col[k].fo===R.id&&(AN.get(col[k].c.id)||{}).name===u.x.s.name&&col[k].b!=='cmd');if(k){col[k].q>1?col[k].q--:delete col[k]}await addC(c);save();render();bt.textContent='✓ Getauscht'})}
 // Sprache der Oberfläche: deutsche Texte werden beim Anzeigen übersetzt
 const P=`Meine Sammlung|My collection|Ma collection|Mi colección
+Wantlist|Wantlist|Liste de souhaits|Lista de deseos
+Deckbuilder|Deckbuilder|Création de deck|Constructor
+Karte suchen und hinzufügen (Deutsch oder Englisch)|Search and add a card (German or English)|Chercher et ajouter une carte|Buscar y añadir una carta
+Fehlende Karten aus Decklist …|Missing cards from decklist …|Cartes manquantes d’une decklist …|Cartas que faltan de un mazo …
+Liste leeren|Clear list|Vider la liste|Vaciar lista
+Wantlist wirklich leeren?|Really clear the wantlist?|Vraiment vider la liste ?|¿Vaciar la lista?
+davon schon in deiner Sammlung|already in your collection|déjà dans ta collection|ya en tu colección
+Noch nichts auf der Wantlist. Such oben eine Karte oder übernimm die fehlenden Karten einer Decklist.|Nothing on the wantlist yet. Search a card above or add the missing cards of a decklist.|Rien encore. Cherche une carte ou ajoute les cartes manquantes d’une decklist.|Aún nada. Busca una carta o añade las que faltan de un mazo.
+fehlende Karten übernommen.|missing cards added.|cartes manquantes ajoutées.|cartas añadidas.
+Aus dieser Decklist fehlt dir nichts.|You are not missing anything from this decklist.|Il ne te manque rien pour cette decklist.|No te falta nada de este mazo.
+Keine Karte gefunden.|No card found.|Aucune carte trouvée.|No se encontró ninguna carta.
+Hinzugefügt:|Added:|Ajoutée :|Añadida:
+Suche …|Searching …|Recherche …|Buscando …
+Deck wählen …|Choose deck …|Choisir un deck …|Elegir mazo …
+➕ Neues Deck …|➕ New deck …|➕ Nouveau deck …|➕ Nuevo mazo …
+Decklist öffnen|Open decklist|Ouvrir la decklist|Abrir lista
+Name des neuen Decks|Name of the new deck|Nom du nouveau deck|Nombre del mazo nuevo
+Neues Deck|New deck|Nouveau deck|Mazo nuevo
+Wähle ein Deck oder leg ein neues an. Die Karten landen direkt in der Decklist.|Choose a deck or create one. Cards go straight into the decklist.|Choisis un deck ou crée-en un. Les cartes vont directement dans la decklist.|Elige un mazo o crea uno. Las cartas van directamente a la lista.
+Noch kein Commander. Such eine legendäre Kreatur und tippe „Als Commander“.|No commander yet. Search a legendary creature and tap “As commander”.|Pas encore de commandant. Cherche une créature légendaire et touche « Comme commandant ».|Sin comandante. Busca una criatura legendaria y toca «Como comandante».
+Karten suchen, z. B. Name, Text oder t:elf|Search cards, e.g. name, text or t:elf|Chercher des cartes, p. ex. nom, texte ou t:elf|Buscar cartas, p. ej. nombre, texto o t:elf
+Nur aus meiner Sammlung|Only from my collection|Seulement ma collection|Solo de mi colección
+Nur Farben des Commanders|Only commander colors|Seulement les couleurs du commandant|Solo colores del comandante
++ Deck|+ Deck|+ Deck|+ Mazo
+Als Commander|As commander|Comme commandant|Como comandante
+Mehr laden|Load more|Charger plus|Cargar más
+Commander gesetzt:|Commander set:|Commandant défini :|Comandante elegido:
+Ins Deck gelegt:|Added to deck:|Ajoutée au deck :|Añadida al mazo:
+Keine passenden Karten in deiner Sammlung.|No matching cards in your collection.|Aucune carte correspondante dans ta collection.|No hay cartas que coincidan en tu colección.
+Gib einen Suchbegriff ein oder wähle eine Kategorie.|Enter a search term or choose a category.|Saisis un terme ou choisis une catégorie.|Escribe un término o elige una categoría.
+Keine Karten gefunden.|No cards found.|Aucune carte trouvée.|No se encontraron cartas.
+Keine Verbindung zu Scryfall.|No connection to Scryfall.|Pas de connexion à Scryfall.|Sin conexión con Scryfall.
+Kartenziehen|Card draw|Pioche|Robo
+Entfernung|Removal|Élimination|Eliminación
+Brettwipe|Board wipe|Balayage|Barrido
+Konter|Counters|Contresorts|Contrahechizos
+im Deck|in deck|dans le deck|en el mazo
 ✓ In Sammlung|✓ In collection|✓ Dans la collection|✓ En la colección
 ✗ Fehlt|✗ Missing|✗ Manquante|✗ Falta
 In Sammlung|In collection|Dans la collection|En la colección
