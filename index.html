@@ -116,7 +116,7 @@ body.dk.list .card{grid-template-columns:44px 1fr 150px 80px}body.dk.list .card 
 .pal{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin-top:6px}.pal button{aspect-ratio:1;width:100%;height:auto;padding:0;border-radius:7px;border:1px solid #0006}
 .pal button[aria-pressed=true]{outline:3px solid #fff;outline-offset:1px}
 #wpv{width:46px;height:46px;border-radius:50%;border:2px solid #fff;flex:none}#whx{width:100%;margin-top:4px;font:15px ui-monospace,Consolas,monospace;text-transform:lowercase;background:var(--bg)}
-#wm{width:28px;height:28px;margin:-14px 0 0 -14px}.card{touch-action:manipulation}
+#wm{width:28px;height:28px;margin:-14px 0 0 -14px;left:0;top:0;background:none!important;will-change:transform}.card{touch-action:manipulation}
 .seg{display:inline-flex;border:1px solid var(--ln);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0}.seg button[aria-pressed=true]{background:var(--ac);color:#241c04;font-weight:600}
 .tcol{column-width:280px;column-gap:28px;margin-top:14px}.tsec{break-inside:avoid;margin:0 0 18px}.tsec h3{font:600 15px "Segoe UI",system-ui,sans-serif;margin:0 0 6px;padding-bottom:4px;border-bottom:1px solid var(--ln)}.tsec h3 small{color:var(--mu);font-weight:400}
 .tl.card{display:grid;grid-template-columns:24px 1fr auto auto;gap:8px;align-items:center;padding:3px 6px;border-radius:4px;font-size:14px;transition:none}.tl.card:hover{transform:none;background:var(--pn)}
@@ -1004,25 +1004,48 @@ const loadT=()=>window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const s
 const CAT='https://api.scryfall.com/catalog/card-names';let NIDX=null,NP=null;const byN=new Map();
 const nrm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const bgr=s=>{const r=new Set();for(let i=0;i<s.length-1;i++)r.add(s.substr(i,2));return r};
-function loadNames(){ // alle englischen Kartennamen, eine Woche zwischengespeichert
+function loadNames(){ // alle englischen Kartennamen, eine Woche zwischengespeichert, dazu bekannte deutsche Namen
  if(!NP)NP=(async()=>{let d=null;
   try{const c=await caches.open('mtg-v1');let r=await c.match(CAT);
    if(!r||Date.now()-(+r.headers.get('x-t')||0)>6048e5){try{const n=await fetch(CAT);if(n.ok){const b=await n.text();await c.put(CAT,new Response(b,{headers:{'x-t':String(Date.now())}}));d=JSON.parse(b)}}catch(e){}}
    if(!d&&r)d=await r.json()}catch(e){try{d=await(await fetch(CAT)).json()}catch(x){}}
   const L=[];for(const n of (d&&d.data)||[]){const k=nrm(n);L.push([n,k,bgr(k)]);if(n.includes(' // ')){const f=nrm(n.split(' // ')[0]);L.push([n,f,bgr(f)])}}
-  NIDX=L;return L})();
+  NIDX=L;
+  for(const[a,b]of deLoad())deAdd(a,b,true); // gelernte deutsche Namen
+  for(const e of Object.values(col))if(e.c.d&&e.c.d!==e.c.n)deAdd(e.c.d,e.c.n,true); // gedruckte Namen aus der eigenen Sammlung
+  return NIDX})();
  return NP}
-function localMatch(t){ // ähnlichster Kartenname ohne Internet-Abfrage
- if(!NIDX||!NIDX.length)return null;const k=nrm(t),B=bgr(k);if(B.size<2)return null;let best=null,bs=0,s2=0;
- for(const[n,kk,b]of NIDX){if(Math.abs(kk.length-k.length)>Math.max(4,k.length*.4))continue;let c=0;for(const x of B)if(b.has(x))c++;const d=2*c/(B.size+b.size);if(d>bs){if(n!==best)s2=bs;bs=d;best=n}else if(d>s2&&n!==best)s2=d}
- return bs>=.72||(bs>=.6&&bs-s2>=.15)?best:null} // sicher genug, wenn klar besser als der zweitbeste Name
+// Gedruckte (z. B. deutsche) Namen merken: ab dem zweiten Mal werden sie ohne Internet erkannt
+const deSeen=new Set();
+function deLoad(){try{return JSON.parse(localStorage.getItem('mtg-dn')||'[]')}catch(e){return[]}}
+function deAdd(pr,en,noSave){if(!pr||!en)return;const k=nrm(pr.split(' // ')[0]);if(!k||deSeen.has(k)||k===nrm(en))return;deSeen.add(k);if(NIDX)NIDX.push([en,k,bgr(k)]);
+ if(!noSave)try{const a=deLoad();a.push([pr,en]);localStorage.setItem('mtg-dn',JSON.stringify(a.slice(-4000)))}catch(e){}}
+function scoreName(k){ // Ähnlichkeit: erst Buchstabenpaare (schnell), dann Tippfehler-Abstand für die besten Kandidaten
+ const B=bgr(k);if(B.size<2)return null;const top=[];
+ for(const[n,kk,b]of NIDX){if(Math.abs(kk.length-k.length)>Math.max(4,k.length*.4))continue;let c=0;for(const x of B)if(b.has(x))c++;const d=2*c/(B.size+b.size);
+  if(d<.35)continue;if(top.length<8||d>top[7][1]){top.push([n,d,kk]);top.sort((x,y)=>y[1]-x[1]);if(top.length>8)top.pop()}}
+ let best=null,bs=0,s2=0;
+ for(const[n,d,kk]of top){const v=.4*d+.6*sim(k,kk);if(v>bs){if(best&&n!==best)s2=Math.max(s2,bs);bs=v;best=n}else if(n!==best&&v>s2)s2=v}
+ return best?{n:best,s:bs,g:bs-s2}:null}
+function matchName(t){ // probiert auch Varianten ohne Störzeichen am Anfang oder Ende
+ if(!NIDX||!NIDX.length)return null;const w=nrm(t).split(' ').filter(Boolean);if(!w.length)return null;
+ const V=new Set([w.join(' ')]);let a=0,b=w.length;while(a<b&&w[a].length<=2)a++;while(b>a&&w[b-1].length<=2)b--;V.add(w.slice(a,b).join(' '));
+ if(b-a>2){V.add(w.slice(a+1,b).join(' '));V.add(w.slice(a,b-1).join(' '))}
+ let m=null;for(const k of V){if(k.length<3)continue;const x=scoreName(k);if(x&&(!m||x.s>m.s))m=x}return m}
+function localMatch(t){const m=matchName(t);return m&&(m.s>=.8||(m.s>=.68&&m.g>=.12))?m.n:null}
 async function byName(n){if(byN.has(n))return byN.get(n);const r=await fetch('https://api.scryfall.com/cards/named?exact='+encodeURIComponent(n));if(!r.ok)return null;const c=await r.json();byN.set(n,c);return c}
 const byT=new Map();
 async function findOne(n){
  const js=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
- try{return await js('https://api.scryfall.com/cards/named?fuzzy='+encodeURIComponent(n))}catch(e){}
- for(const q of[`lang:de !"${n}"`,`lang:de "${n}"`]){try{const d=await js('https://api.scryfall.com/cards/search?unique=prints&q='+encodeURIComponent(q));if(d.data.length)return d.data[0]}catch(e){}}
- return null}
+ const learn=c=>{if(c){const pn=c.printed_name||((c.card_faces||[])[0]||{}).printed_name;if(pn)deAdd(pn,c.name)}return c};
+ try{return learn(await js('https://api.scryfall.com/cards/named?fuzzy='+encodeURIComponent(n)))}catch(e){}
+ for(const q of[`lang:de !"${n}"`,`lang:de "${n}"`]){try{const d=await js('https://api.scryfall.com/cards/search?unique=prints&q='+encodeURIComponent(q));if(d.data.length)return learn(d.data[0])}catch(e){}}
+ // Lesefehler: nach den längsten Wörtern einzeln suchen und den ähnlichsten gedruckten Namen nehmen
+ const W=n.split(/\s+/).filter(x=>x.length>=4).sort((a,b)=>b.length-a.length).slice(0,2);let best=null,bs=0;
+ for(const x of W){try{const d=await js('https://api.scryfall.com/cards/search?unique=cards&include_multilingual=true&q='+encodeURIComponent('lang:de '+x));
+  for(const c of d.data||[]){const pn=c.printed_name||((c.card_faces||[])[0]||{}).printed_name||c.name,v=sim(nrm(n),nrm(pn));if(v>bs){bs=v;best=c}}}catch(e){}
+  if(bs>=.8)break}
+ return bs>=.7?learn(best):null}
 let starSeen=false;
 function showCard(c){
  found=c;const f=(c.card_faces||[])[0]||{},im=(c.image_uris||f.image_uris||{}).small||'',pe=c.prices&&c.prices.eur;
@@ -1054,47 +1077,81 @@ function binar(cv){ // Otsu-Schwellwert: klare schwarze Schrift auf Weiß, helle
  let dark=0;for(let i=0;i<p.length;i+=4){const v=p[i]<t?0:255;p[i]=p[i+1]=p[i+2]=v;if(!v)dark++}
  if(dark>n*.5)for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=255-p[i];
  g.putImageData(d,0,0);return cv}
+function sauvola(cv){ // örtlicher Schwellwert: hilft bei Schatten, Spiegelungen und Farbverläufen im Titelbalken
+ const g=cv.getContext('2d'),W=cv.width,H=cv.height,d=g.getImageData(0,0,W,H),p=d.data,n=W*H,G=new Float32Array(n);let mean=0;
+ for(let i=0;i<n;i++){G[i]=p[i*4];mean+=G[i]}mean/=n;if(mean<110)for(let i=0;i<n;i++)G[i]=255-G[i]; // helle Schrift auf dunkel: umdrehen
+ const S=new Float64Array((W+1)*(H+1)),Q=new Float64Array((W+1)*(H+1));
+ for(let y=0;y<H;y++){let a=0,b=0;for(let x=0;x<W;x++){const v=G[y*W+x];a+=v;b+=v*v;const i=(y+1)*(W+1)+x+1;S[i]=S[i-W-1]+a;Q[i]=Q[i-W-1]+b}}
+ const r=Math.max(6,H/3|0);
+ for(let y=0;y<H;y++){const y0=Math.max(0,y-r),y1=Math.min(H,y+r+1);for(let x=0;x<W;x++){const x0=Math.max(0,x-r),x1=Math.min(W,x+r+1),c=(y1-y0)*(x1-x0),
+  a=S[y1*(W+1)+x1]-S[y0*(W+1)+x1]-S[y1*(W+1)+x0]+S[y0*(W+1)+x0],b=Q[y1*(W+1)+x1]-Q[y0*(W+1)+x1]-Q[y1*(W+1)+x0]+Q[y0*(W+1)+x0],m=a/c,sd=Math.sqrt(Math.max(0,b/c-m*m)),
+  v=G[y*W+x]<m*(1+.2*(sd/128-1))?0:255,i=(y*W+x)*4;p[i]=p[i+1]=p[i+2]=v}}
+ g.putImageData(d,0,0);return cv}
+function pad(cv){const c=document.createElement('canvas'),m=Math.round(cv.height*.25)+8;c.width=cv.width+2*m;c.height=cv.height+2*m;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(cv,m,m);return c} // weißer Rand: Texterkennung liest so sicherer
+const dup=cv=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);return c};
+const prep=(cv,v)=>pad(v===1?sauvola(dup(cv)):binar(dup(cv)));
+// Lesevarianten, die bei Misserfolg der Reihe nach probiert werden: [Verschiebung des Titelfelds, Aufbereitung]
+const VAR=[[0,0],[0,1],[-.016,0],[.018,1],[-.016,1],[.018,0]];let vI=0;
 let prevTh=null;
 function motion(cv){ // Unterschied zum letzten Bild: hoch = Karte bewegt sich noch
  const c=document.createElement('canvas');c.width=48;c.height=12;const g=c.getContext('2d');g.drawImage(cv,0,0,48,12);
  const d=g.getImageData(0,0,48,12).data,a=new Uint8Array(576);for(let i=0;i<576;i++)a[i]=d[i*4];
  let m=0;const had=!!prevTh;if(had)for(let i=0;i<576;i++)m+=Math.abs(a[i]-prevTh[i]);prevTh=a;return had?m/576:0}
-function crop(src,w,h,still){
+function crop(src,w,h,still,dy=0){
  const B=still?{x:0,y:0,w,h}:gbox(w,h),gh=B.h,gw=B.w,x0=B.x,y0=B.y;
- const sx=x0+gw*.05,sw=gw*.72,sy=y0+gh*.035,sh=gh*.085,k=Math.min(3,Math.max(1,800/sw)),cv=document.createElement('canvas'),g=cv.getContext('2d');
+ const sx=x0+gw*.05,sw=gw*.72,sy=y0+gh*(.035+dy),sh=gh*.085,k=Math.min(3,Math.max(.6,120/sh)),cv=document.createElement('canvas'),g=cv.getContext('2d');
  cv.width=sw*k;cv.height=sh*k;g.filter='grayscale(1) contrast(1.6)';g.drawImage(src,sx,sy,sw,sh,0,0,cv.width,cv.height);return cv}
 function sharp(cv){ // Varianz des Laplace-Filters: hoch = scharf
  const c=document.createElement('canvas'),w=c.width=220,h=c.height=Math.max(20,Math.round(220*cv.height/cv.width)),g=c.getContext('2d');
  g.drawImage(cv,0,0,w,h);const d=g.getImageData(0,0,w,h).data,v=[];
  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=(y*w+x)*4;v.push(4*d[i]-d[i-4]-d[i+4]-d[i-w*4]-d[i+w*4])}
  const m=v.reduce((a,b)=>a+b,0)/v.length;return v.reduce((a,b)=>a+(b-m)*(b-m),0)/v.length}
-let wP=null;
-function getWorker(){ // Texterkennung einmal laden und für einzeilige Titel einstellen
- if(!wP)wP=(async()=>{await loadT();const w=await Tesseract.createWorker('eng+deu');try{await w.setParameters({tessedit_pageseg_mode:'7',preserve_interword_spaces:'1'})}catch(e){}worker=w;return w})().catch(e=>{wP=null;throw e});
+let wP=null,wMode='',oQ=Promise.resolve(),lastConf=0;
+const OCRP={t:{tessedit_pageseg_mode:'7',preserve_interword_spaces:'1',user_defined_dpi:'300',tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüßÀÁÂÉÈÊÍÎÓÔÚÛÑàáâéèêíîóôúûñç',- "},
+ b:{tessedit_pageseg_mode:'6',preserve_interword_spaces:'1',user_defined_dpi:'300',tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/•★-. '}};
+function getWorker(){ // Texterkennung einmal laden
+ if(!wP)wP=(async()=>{await loadT();const w=await Tesseract.createWorker('eng+deu');worker=w;wMode='';return w})().catch(e=>{wP=null;throw e});
  return wP}
-async function ocr(cv,raw){
- let w;try{w=await getWorker()}catch(e){sst('Texterkennung konnte nicht geladen werden (Internet?).');return null}
- const r=(await w.recognize(binar(cv))).data.text;return raw?r.toUpperCase():r.replace(/[^A-Za-zÀ-ÿ,' \-]/g,' ').replace(/\s+/g,' ').trim()}
-async function readTitle(src,w,h,still){
- sst('Erkenne Text … (beim ersten Mal wird die Texterkennung geladen)');
- const t=await ocr(crop(src,w,h,still));if(t===null)return;
- $('#sname').value=t;t.length<3?sst('Kein Name erkannt. Karte näher und gerader halten oder den Namen eintippen.'):await search(t,[src,w,h,still]);
+async function ocrRun(cv,mode){const w=await getWorker();
+ const run=async()=>{if(wMode!==mode){try{await w.setParameters(OCRP[mode])}catch(e){}wMode=mode}const d=(await w.recognize(cv)).data;lastConf=d.confidence||0;return d.text||''};
+ const p=oQ.then(run,run);oQ=p.catch(()=>{});return p}
+const cleanT=r=>r.replace(/[^A-Za-zÀ-ÿ,' \-]/g,' ').replace(/\s+/g,' ').trim();
+async function ocr(cv,raw,v=0){
+ try{await getWorker()}catch(e){sst('Texterkennung konnte nicht geladen werden (Internet?).');return null}
+ try{const r=await ocrRun(raw?pad(binar(dup(cv))):prep(cv,v),raw?'b':'t');return raw?r.toUpperCase():cleanT(r)}catch(e){return''}}
+async function readTitle(src,w,h,still){ // Einzelbild: mehrere Lesevarianten, die beste gewinnt
+ sst('Erkenne Text … (beim ersten Mal wird die Texterkennung geladen)');await loadNames();
+ let bt='',bm=null;
+ for(const[dy,v]of VAR.slice(0,4)){const t=await ocr(crop(src,w,h,still,dy),false,v);if(t===null)return;const m=t.length>=3?matchName(t):null;
+  if(m&&(!bm||m.s>bm.s)){bm=m;bt=t}else if(!bt&&t.length>=3)bt=t;if(bm&&bm.s>=.86)break}
+ $('#sname').value=bt;
+ if(bm&&bm.s>=.66){sst('Suche „'+bm.n+'“ …');const c=await byName(bm.n);if(c){showCard(await pick(c,src,w,h,still));sst('Stimmt die Karte? Edition prüfen, dann „Hinzufügen“.');return}}
+ bt.length<3?sst('Kein Name erkannt. Karte näher und gerader halten oder den Namen eintippen.'):await search(bt,[src,w,h,still]);
 }
 function cropB(src,w,h,still){ // unten links auf der Karte: Set-Kürzel, Sammlernummer, Sprache
  const B=still?{x:0,y:0,w,h}:gbox(w,h),gh=B.h,gw=B.w,x0=B.x,y0=B.y;
- const sx=x0+gw*.03,sw=gw*.5,sy=y0+gh*.91,sh=gh*.075,k=Math.min(4,Math.max(1,900/sw)),cv=document.createElement('canvas'),g=cv.getContext('2d');
+ const sx=x0+gw*.03,sw=gw*.5,sy=y0+gh*.905,sh=gh*.08,k=Math.min(4,Math.max(1,140/sh)),cv=document.createElement('canvas'),g=cv.getContext('2d');
  cv.width=sw*k;cv.height=sh*k;g.filter='grayscale(1) contrast(1.8)';g.drawImage(src,sx,sy,sw,sh,0,0,cv.width,cv.height);return cv}
-async function pick(c,src,w,h,still){ // genaues Printing über Set und Nummer finden
+const prC=new Map();
+async function prints(c){ // alle Drucke einer Karte (zwischengespeichert)
+ const k=c.oracle_id||c.name;if(prC.has(k))return prC.get(k);let L=[],u=c.prints_search_uri;
+ try{for(let i=0;u&&i<5;i++){const d=await(await fetch(u)).json();L.push(...(d.data||[]));u=d.has_more?d.next_page:null}}catch(e){}
+ if(!L.length)L=[c];prC.set(k,L);return L}
+async function pick(c,src,w,h,still){ // genaues Printing über Set, Nummer und Sprache finden
  try{
-  const t=await ocr(cropB(src,w,h,still),true)||'',
-   star=(starSeen=/★/.test(t)),num=(t.match(/(\d{1,4})\s*\/\s*\d{1,4}/)||t.match(/\b0*(\d{1,4})\b/)||[])[1],
-   m=t.match(/\b([A-Z][A-Z0-9]{2,4})\s*[•·.*—-]?\s*(EN|DE|FR|ES|IT|PT|JA|KO|RU|ZH|PH)\b/);
-  if(num&&m){
-   const set=m[1].toLowerCase(),n=String(parseInt(num,10));
-   for(const u of [`${set}/${n}/${m[2].toLowerCase()}`,`${set}/${n}`]){
-    try{const r=await fetch('https://api.scryfall.com/cards/'+u);if(r.ok){const d=await r.json();if(d.oracle_id===c.oracle_id||d.name===c.name)return d}}catch(e){}
-   }
-  }
+  const t=await ocr(cropB(src,w,h,still),true)||'';starSeen=/★/.test(t);
+  const N=[...t.matchAll(/(?:^|[^A-Z0-9/])0*(\d{1,4})(?=\s*\/\s*\d|\s+[CURMSLTP]\b|\s*$|\s)/gm)].map(x=>String(+x[1]));
+  const m=t.match(/\b([A-Z0-9]{3,5})\s*[•·.*—-]?\s*(EN|DE|FR|ES|IT|PT|JA|KO|RU|ZH|PH)\b/),set=m?m[1].toLowerCase():'',lg=m?m[2].toLowerCase():'';
+  if(!N.length)return c;
+  const L=await prints(c),loose=x=>x.replace(/0/g,'o').replace(/1/g,'i').replace(/5/g,'s').replace(/8/g,'b');
+  let best=null,bs=-1;
+  for(const x of L){const cn=String(parseInt(x.collector_number,10));if(!N.includes(cn))continue;
+   const v=!set?0:x.set===set?3:loose(x.set)===loose(set)?2:sim(x.set,set)>=.6?1:-.5;
+   if(v>bs||(v===bs&&x.id===c.id)){bs=v;best=x}}
+  if(!best)return c;
+  if(!set&&L.filter(x=>N.includes(String(parseInt(x.collector_number,10)))).length>1&&!L.some(x=>x.id===c.id&&N.includes(String(parseInt(x.collector_number,10)))))return c; // mehrdeutig ohne Set-Kürzel
+  if(lg&&lg!=='en'){try{const r=await fetch(`https://api.scryfall.com/cards/${best.set}/${encodeURIComponent(best.collector_number)}/${lg}`);if(r.ok){const d=await r.json();if(d.oracle_id===c.oracle_id)return d}}catch(e){}}
+  return best.id===c.id?c:best;
  }catch(e){}
  return c}
 async function loadPrints(c){ // alle Editionen der Karte zur Auswahl
@@ -1133,7 +1190,7 @@ async function autoZoom(s){ // probiert Zoomstufen durch und nimmt die mit dem s
  if(Object.keys(zS).length<zL.length){zI=(zI+1)%zL.length;await setZ(zL[zI]);await wait(600);return true}
  const b=+Object.keys(zS).sort((a,c)=>zS[c]-zS[a])[0];zI=b;await setZ(zL[b]);zS={};zHold=Date.now()+8000;await wait(600);return true}
 function sim(a,b){a=a.toLowerCase();b=b.toLowerCase();const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return 1-m[b.length]/Math.max(a.length,b.length,1)}
-let blurT=0;
+let blurT=0,votes=new Map(),vT=0;
 async function autoLoop(){ // erkennt Karten fortlaufend, ohne Button
  const v=$('#vid'),id=++auto;prevTh=null;
  while(id===auto&&stream&&$('#scn').open){
@@ -1148,27 +1205,31 @@ async function autoLoop(){ // erkennt Karten fortlaufend, ohne Button
     if(await autoZoom(s))sst(`Stelle Zoom und Schärfe ein … ${zNow.toFixed(1)}x`);else sst('Stelle scharf … Karte ruhig halten, etwa eine Handbreit Abstand.')}
    else{
     blurT=0;$('.gd').classList.add('rd');
-    const t=await ocr(cv);
+    const[dy,pv]=VAR[vI%VAR.length],t=await ocr(dy?crop(v,v.videoWidth,v.videoHeight,false,dy):cv,false,pv);
     if(t&&t.length>=3){
-     let c=null;const ln=localMatch(t);
-     if(ln)c=await byName(ln);
-     else{c=byT.has(t)?byT.get(t):await findOne(t.replace(/"/g,''));byT.set(t,c);
-      const nm=c?[c.name,c.printed_name,...(c.card_faces||[]).map(f=>f.printed_name||f.name)].filter(Boolean):[];if(!(c&&nm.some(x=>sim(t,x)>=.7)))c=null}
-     if(c){ok=true;fails=0;
+     let c=null;const m=matchName(t),now=Date.now();
+     if(now-vT>4000)votes.clear();vT=now;
+     if(m&&m.s>=.58){const x=votes.get(m.n)||0;votes.set(m.n,x+1+(m.s>=.75?1:0));} // Stimmen sammeln: gute Lesungen zählen doppelt
+     const sure=m&&(m.s>=.86||(m.s>=.74&&m.g>=.12&&lastConf>=55)),vt=m&&votes.get(m.n)>=3;
+     if(sure||vt)c=await byName(m.n);
+     else if(!m||m.s<.58||/[äöüß]/i.test(t)||fails>=2){ // unbekannter (z. B. deutscher) Name: online suchen
+      c=byT.has(t)?byT.get(t):await findOne(t.replace(/"/g,''));byT.set(t,c);
+      const nm=c?[c.name,c.printed_name,...(c.card_faces||[]).map(f=>f.printed_name||f.name)].filter(Boolean):[];if(!(c&&nm.some(x=>sim(nrm(t),nrm(x))>=.72)))c=null}
+     if(c){ok=true;fails=0;votes.clear();
       if((c.oracle_id||c.name)===lastAuto)sst('Diese Karte ist schon verarbeitet. Nächste Karte vor die Kamera halten.');
       else{$('.gd').classList.add('ok');setTimeout(()=>$('.gd').classList.remove('ok'),700);$('#sname').value=t;showCard(await pick(c,v,v.videoWidth,v.videoHeight,false));if($('#aa').checked)addFound();else sst('Karte erkannt. Mit „Hinzufügen“ bestätigen.')}
-     }else{lastAuto=null;if(++fails>=3){fails=0;zS={};refocus(titlePt());await autoZoom(s)}sst(`Gelesen: „${t}“. Passt zu keiner Karte. Ruhiger halten oder unten den Namen eintippen.`)}
-    }else{lastAuto=null;sst('Karte in den Rahmen halten, sie wird automatisch erkannt.')}
+     }else{vI++;if(m&&m.s>=.58)sst(`Fast: „${m.n}“? Karte ruhig halten …`);else{lastAuto=null;if(++fails>=4){fails=0;zS={};refocus(titlePt());await autoZoom(s)}sst(`Gelesen: „${t}“. Passt zu keiner Karte. Ruhiger halten oder unten den Namen eintippen.`)}}
+    }else{vI++;lastAuto=null;sst('Karte in den Rahmen halten, sie wird automatisch erkannt.')}
     $('.gd').classList.remove('rd')
    }
   }catch(e){}
-  busy=false;await wait(ok?800:140);
+  busy=false;await wait(ok?700:60);
  }
 }
 let cams=[],torch=false;
 async function startCam(id){
  const v=$('#vid'),b=$('.vw');if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
- const q={width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}};
+ const q={width:{ideal:2560},height:{ideal:1440},frameRate:{ideal:30}};
  stream=await navigator.mediaDevices.getUserMedia({video:id?{...q,deviceId:{exact:id}}:{...q,facingMode:{ideal:'environment'}},audio:false});
  v.srcObject=stream;await v.play();const t=stream.getVideoTracks()[0];
  try{await t.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
@@ -2005,14 +2066,19 @@ function wheelImg(){ // Farbkreis als Bild: volle Leuchtkraft, der Dunkelmodus d
  g.putImageData(d,0,0);return c.toDataURL('image/png')}
 try{const im=document.createElement('img');im.id='whi';im.alt='';im.src=wheelImg();$('#whl').prepend(im);$('#whl').style.background='none'}
 catch(e){$('#whl').style.background='radial-gradient(circle closest-side,#fff,rgba(255,255,255,0)),conic-gradient('+Array.from({length:37},(_,i)=>`hsl(${a2h(i*10).toFixed(1)} 100% 50%) ${i*10}deg`).join(',')+')'}
-function cwDraw(){const R=$('#whl').offsetWidth/2,a=h2a(cwH)*Math.PI/180,c=hsv2hex(cwH,cwS,cwV);
- $('#wm').style.left=(R+Math.sin(a)*cwS*R)+'px';$('#wm').style.top=(R-Math.cos(a)*cwS*R)+'px';setImg($('#wm'),solid(c));
- $('#wv').style.opacity=1-cwV;$('#wb').value=Math.round(cwV*100);
- $('#wb').style.background=`url("${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'><defs><linearGradient id='g'><stop offset='0' stop-color='#000'/><stop offset='1' stop-color='${hsv2hex(cwH,cwS,1)}'/></linearGradient></defs><rect width='100' height='10' fill='url(#g)'/></svg>`)}") center/100% 100% no-repeat`;if(document.activeElement!==$('#whx'))$('#whx').value=c;
+function cwDraw(light){const R=cwR||($('#whl').offsetWidth/2),a=h2a(cwH)*Math.PI/180;
+ $('#wm').style.transform=`translate(${R+Math.sin(a)*cwS*R}px,${R-Math.cos(a)*cwS*R}px)`; // Ring mit durchsichtiger Mitte, die Farbe darunter ist die gewählte
+ $('#wv').style.opacity=1-cwV;if(!light)$('#wb').value=Math.round(cwV*100);
+ if(light){if(!cwT)cwT=setTimeout(()=>{cwT=0;cwHeavy()},120);return} // beim Ziehen nur das Nötigste, der Rest höchstens alle 0,12 s
+ clearTimeout(cwT);cwT=0;cwHeavy()}
+let cwT=0,cwR=0,cwSK='';
+function cwHeavy(){const c=hsv2hex(cwH,cwS,cwV),k=hsv2hex(cwH,cwS,1);
+ if(k!==cwSK){cwSK=k;$('#wb').style.background=`url("${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'><defs><linearGradient id='g'><stop offset='0' stop-color='#000'/><stop offset='1' stop-color='${k}'/></linearGradient></defs><rect width='100' height='10' fill='url(#g)'/></svg>`)}") center/100% 100% no-repeat`;}
+ if(document.activeElement!==$('#whx'))$('#whx').value=c;
  document.querySelectorAll('#wsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));cwSync()}
 function cwPick(e){const b=$('#whl').getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;
- cwH=a2h((Math.atan2(x,-y)*180/Math.PI+360)%360);cwS=Math.min(1,Math.hypot(x,y)/(b.width/2));if(cwV<.15)cwV=1;
- if(!cwRaf)cwRaf=requestAnimationFrame(()=>{cwRaf=0;cwDraw()})} // höchstens einmal pro Bild zeichnen
+ cwH=a2h((Math.atan2(x,-y)*180/Math.PI+360)%360);cwS=Math.min(1,Math.hypot(x,y)/(b.width/2)); // Helligkeit bleibt, wie sie ist
+ if(!cwRaf)cwRaf=requestAnimationFrame(()=>{cwRaf=0;cwDraw(true)})} // höchstens einmal pro Bild zeichnen
 let cwRaf=0;
 // Farbverlauf: zwei Farben, der Farbkreis bearbeitet jeweils die ausgewählte
 let cwA=['',''],cwI=0;
@@ -2025,10 +2091,10 @@ const cwSel=i=>{cwI=i;hex2hsv(cwA[i]);cwDraw()};
 $('#wc1').onclick=()=>cwSel(0);$('#wc2').onclick=()=>cwSel(1);
 $('#wgr').onchange=()=>{if(!$('#wgr').checked&&cwI)cwSel(0);else cwDraw()};
 function openWheel(c,cb,c2){cwCb=cb;cwI=0;hex2hsv(c);cwA=[hsv2hex(cwH,cwS,cwV),c2||hsv2hex((cwH+45)%360,cwS,cwV)];$('#wgr').checked=!!c2;$('#cwd').showModal();requestAnimationFrame(cwDraw)}
-$('#whl').onpointerdown=e=>{cwDrag=true;try{$('#whl').setPointerCapture(e.pointerId)}catch(x){}cwPick(e)};
+$('#whl').onpointerdown=e=>{cwDrag=true;cwR=$('#whl').offsetWidth/2;try{$('#whl').setPointerCapture(e.pointerId)}catch(x){}cwPick(e)};
 $('#whl').onpointermove=e=>{if(cwDrag)cwPick(e)};
-$('#whl').onpointerup=$('#whl').onpointercancel=()=>{cwDrag=false};
-$('#wb').oninput=e=>{cwV=e.target.value/100;cwDraw()};
+$('#whl').onpointerup=$('#whl').onpointercancel=()=>{cwDrag=false;cwR=0;cwDraw()};
+$('#wb').oninput=e=>{cwV=e.target.value/100;if(!cwRaf)cwRaf=requestAnimationFrame(()=>{cwRaf=0;cwDraw(true)})};$('#wb').onchange=()=>cwDraw();
 {const H=[0,20,35,45,52,60,95,140,185,215,260,310],row=(sat,val)=>H.map(h=>hsv2hex(h,sat,val)),G=['#ffffff','#e6e6e6','#c8c8c8','#a6a6a6','#858585','#666666','#4d4d4d','#383838','#262626','#171717','#0d0d0d','#000000'];
  $('#wsw').innerHTML=[...row(.35,1),...row(.8,.95),...row(.9,.6),...G].map(c=>`<button style="background:${c}" data-c="${c}" aria-label="${c}" aria-pressed="false"><img alt="" src="${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' fill='${c}'/></svg>`)}"></button>`).join('')} // helle, kräftige und dunkle Töne aller Farben plus Grautöne
 $('#whx').oninput=e=>{let v=e.target.value.trim();if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v)){hex2hsv(v.toLowerCase());cwDraw()}};
