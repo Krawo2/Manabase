@@ -456,6 +456,8 @@ dialog.ana{width:min(560px,100vw)}
 .bplan{display:grid;gap:6px}.bp{display:grid;grid-template-columns:110px 1fr 54px;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:12px;background:var(--pn);border:1px solid var(--ln)}.bp.on{border-color:var(--ac)}
 .bp .br{height:8px;border-radius:5px;background:var(--bg);overflow:hidden}.bp .br i{display:block;height:100%;background:var(--ac);border-radius:5px}.bp b{text-align:right;font-variant-numeric:tabular-nums}.bp b.ok{color:#2fa36b}
 .bcard.done{opacity:.6}.lnk{background:none;border:0;padding:0;color:var(--ac);text-decoration:underline;cursor:pointer}
+.wbw{margin:6px 0 4px}.bwb{display:inline-flex;align-items:center;gap:8px;padding:7px 14px}.bwb i{width:20px;height:20px;border-radius:50%;border:2px solid var(--mu);display:inline-block}
+.pal button{border:1px solid rgba(128,128,128,.55)}
 </style></head>
 <body>
 <header>
@@ -525,8 +527,8 @@ dialog.ana{width:min(560px,100vw)}
 <input type="file" id="imf" class="vh" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif"></div></dialog>
 <dialog id="cwd"><div class="dl" style="display:block"><div class="shd"><h2>Farbe wählen</h2><span id="wpv"></span></div>
 <div id="whl" aria-label="Farbrad"><div id="wv"></div><i id="wm"></i></div>
-<label class="fld">Helligkeit<input type="range" id="wb" min="10" max="100" value="100"></label>
-<div class="fld">Schnellauswahl</div><div class="pal" id="wsw"></div>
+<label class="fld">Helligkeit<input type="range" id="wb" min="0" max="100" value="100"></label>
+<div class="fld">Schnellauswahl</div><div class="row wbw"><button type="button" class="bwb" data-c="#000000"><i style="background:#000"></i>Schwarz</button><button type="button" class="bwb" data-c="#ffffff"><i style="background:#fff"></i>Weiß</button></div><div class="pal" id="wsw"></div>
 <label class="fld">Farbcode<input id="whx" maxlength="7" spellcheck="false" autocomplete="off" inputmode="text"></label>
 <div class="fld wgr"><label class="ck"><input type="checkbox" id="wgr"> Farbverlauf</label><span class="gsw" hidden><button type="button" id="wc1" aria-label="Farbe 1 bearbeiten" aria-pressed="true"></button><button type="button" id="wc2" aria-label="Farbe 2 bearbeiten" aria-pressed="false"></button></span></div>
 <div class="row"><button class="pri" id="wok">Übernehmen</button><button id="wno">Keine Farbe</button><button id="wcl">Abbrechen</button></div></div></dialog>
@@ -2030,6 +2032,7 @@ $('#wb').oninput=e=>{cwV=e.target.value/100;cwDraw()};
 {const H=[0,20,35,45,52,60,95,140,185,215,260,310],row=(sat,val)=>H.map(h=>hsv2hex(h,sat,val)),G=['#ffffff','#e6e6e6','#c8c8c8','#a6a6a6','#858585','#666666','#4d4d4d','#383838','#262626','#171717','#0d0d0d','#000000'];
  $('#wsw').innerHTML=[...row(.35,1),...row(.8,.95),...row(.9,.6),...G].map(c=>`<button style="background:${c}" data-c="${c}" aria-label="${c}" aria-pressed="false"><img alt="" src="${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' fill='${c}'/></svg>`)}"></button>`).join('')} // helle, kräftige und dunkle Töne aller Farben plus Grautöne
 $('#whx').oninput=e=>{let v=e.target.value.trim();if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v)){hex2hsv(v.toLowerCase());cwDraw()}};
+document.querySelectorAll('.bwb').forEach(b=>b.onclick=()=>{hex2hsv(b.dataset.c);cwDraw()}); // Schwarz und Weiß mit einem Tipp
 $('#wsw').onclick=e=>{const b=e.target.closest('button');if(b){hex2hsv(b.dataset.c);cwDraw()}};
 $('#wok').onclick=()=>{cwSync();$('#cwd').close();cwCb&&cwCb(cwA[0],$('#wgr').checked?cwA[1]:'')};
 $('#wno').onclick=()=>{$('#cwd').close();cwCb&&cwCb('')};
