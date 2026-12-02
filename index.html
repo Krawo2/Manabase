@@ -475,6 +475,10 @@ dialog.ana{width:min(560px,100vw)}
 .bplan{grid-template-columns:1fr 1fr;gap:8px}.bplan .bp{grid-template-columns:1fr auto;grid-template-areas:"n c" "b b";gap:6px 8px;padding:9px 12px;font-size:14px;min-height:0}
 .bplan .bp>span:first-child{grid-area:n;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bplan .bp .br{grid-area:b;height:5px}.bplan .bp>b{grid-area:c;font-size:14px}
 .bplan .bpx{grid-column:1/-1}.bplan .bp:first-child{grid-template-areas:"n c";font-weight:600}.bph{margin:-4px 0 8px}
+.srch input{min-width:0}.srch>button{flex:none}.bh{font-size:15px;margin:16px 0 8px}.bchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px}
+.bchip{min-height:0;padding:7px 13px;border-radius:999px;font-size:14px;background:transparent;border:1px solid var(--ln2);color:var(--tx)}.bchip i{font-style:normal;color:var(--mu);margin-left:2px;font-variant-numeric:tabular-nums}.bchip.ok i{color:#3fbf73}.bchip.on{font-weight:600}.bchip.on i{color:inherit}
+.bbud{font-size:13px;color:var(--mu)}.btips{margin:4px 0 6px;padding-left:18px;color:var(--mu);font-size:13px;line-height:1.45}.btips b{color:var(--tx);font-weight:600}.bhead .lnk{display:block;margin-top:4px;padding:0;min-height:0;font-size:14px}
+.bopt{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin:8px 0 4px}.bopt label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mu);min-width:0}.bopt select,.bopt input{width:100%;min-width:0;font:inherit;font-size:14px;color:var(--tx);background:var(--pn);border:1px solid var(--ln2);border-radius:10px;padding:8px 10px}.bopi{margin:4px 0 0}
 </style></head>
 <body>
 <header>
@@ -627,7 +631,7 @@ const small=u=>u.replace('/normal/','/small/'),big=u=>u.replace('/normal/','/lar
 function slim(c){
  const f=(c.card_faces||[])[0]||{},im=c.image_uris||f.image_uris||{},b=(c.card_faces||[])[1];
  return{id:c.id,n:c.name,d:c.printed_name||f.printed_name||'',mc:c.mana_cost||f.mana_cost||'',cmc:c.cmc||0,co:c.colors||f.colors||[],t:c.type_line,r:c.rarity,s:c.set,sn:c.set_name,cn:c.collector_number,
- i:im.normal||'',i2:!c.image_uris&&b&&b.image_uris?b.image_uris.normal:'',p:parseFloat((c.prices||{}).eur)||0,pf:parseFloat((c.prices||{}).eur_foil)||0,pu:parseFloat((c.prices||{}).usd)||0,puf:parseFloat((c.prices||{}).usd_foil)||0,pue:parseFloat((c.prices||{}).usd_etched)||0,pe:parseFloat((c.prices||{}).eur_etched)||0,fin:c.finishes||[],lg:c.lang||'',mp:c.produced_mana||[],pm:c.promo_types||[],oi:c.oracle_id||'',ci:c.color_identity||[],o:c.printed_text||f.printed_text||c.oracle_text||f.oracle_text||''};
+ i:im.normal||'',i2:!c.image_uris&&b&&b.image_uris?b.image_uris.normal:'',p:parseFloat((c.prices||{}).eur)||0,pf:parseFloat((c.prices||{}).eur_foil)||0,pu:parseFloat((c.prices||{}).usd)||0,puf:parseFloat((c.prices||{}).usd_foil)||0,pue:parseFloat((c.prices||{}).usd_etched)||0,pe:parseFloat((c.prices||{}).eur_etched)||0,fin:c.finishes||[],gc:c.game_changer?1:0,lg:c.lang||'',mp:c.produced_mana||[],pm:c.promo_types||[],oi:c.oracle_id||'',ci:c.color_identity||[],o:c.printed_text||f.printed_text||c.oracle_text||f.oracle_text||''};
 }
 
 function stats(){ // Wertanzeige oben passt zum Reiter: Sammlung, alle Decklisten oder Wantlist
@@ -744,28 +748,61 @@ const BC=[['ramp','Ramp',10,'otag:ramp',/add \{|erzeuge \{|search your library f
  ['lands','Länder',36,'t:land',null]];
 const ciOf=s=>(s.ci&&s.ci.length?s.ci:s.co)||[],isLandT=s=>/\bLand\b/.test(s.t||''),isBasic=s=>/Basic Land/.test(s.t||'');
 const inCat=(s,c)=>c[0]==='lands'?isLandT(s):!isLandT(s)&&c[4].test(s.o||'');
+// „Wie soll das Deck spielen?“: Stichworte (Deutsch/Englisch) werden zu Themen mit passender Kartensuche
+const THM=[
+ ['Tokens',/token|spielstein/i,'o:"create" o:token',/create[^.]*token|erzeuge[^.]*spielstein/i,'Viele Spielsteine erzeugen und mit Karten verstärken, die alle deine Kreaturen stärker machen.'],
+ ['+1/+1-Marken',/\+1|marke|counters?\b/i,'o:"+1/+1 counter"',/\+1\/\+1 counter|\+1\/\+1-marke/i,'Marken verteilen und verdoppeln, Kreaturen, die mit Marken wachsen.'],
+ ['Lebenspunkte',/leben|life/i,'o:"gain" o:"life"',/gain[^.]*life|erhältst[^.]*lebenspunkt/i,'Lebenspunkte dazugewinnen und daraus Vorteile ziehen (Karten, Marken, Schaden).'],
+ ['Friedhof',/friedhof|graveyard|reanimat|wiederbeleb|zurückhol/i,'o:graveyard',/graveyard|friedhof/i,'Karten in den Friedhof legen und starke Kreaturen zurückholen.'],
+ ['Flieger',/flieg|flying|flug|luft/i,'kw:flying',/flying|flugfähigkeit/i,'Viele Flieger, dazu Karten, die Fliegern Boni geben.'],
+ ['Artefakte',/artefakt|artifact/i,'(t:artifact or o:artifact)',/artifact|artefakt/i,'Günstige Artefakte und Karten, die für jedes Artefakt belohnen.'],
+ ['Verzauberungen',/verzauber|enchant/i,'(t:enchantment or o:enchantment)',/enchantment|verzauberung/i,'Verzauberungen spielen und Karten, die beim Ausspielen Karten ziehen lassen.'],
+ ['Zaubersprüche',/spontan|hexerei|spells?\b|instants?|sorcer|slinger|(^|\s)zauber\b|zaubersprü/i,'o:"instant or sorcery"',/instant or sorcery|spontanzauber oder hexerei/i,'Viele Spontanzauber und Hexereien und Karten, die beim Wirken belohnen.'],
+ ['Aggro',/aggr|angriff|angreif|schnell|attack|haste|eile|druck/i,'(kw:haste or kw:"double strike" or o:"attacks")',/haste|eile|double strike|doppelschlag|attacks|angreift/i,'Niedrige Manakurve, Eile und Boni beim Angreifen.'],
+ ['Kontrolle',/kontroll|control|gegenzauber|neutralis|counter ?spell/i,'o:"counter target"',/counter target|neutralisiere/i,'Gegenzauber, Entfernung und viel Kartenziehen.'],
+ ['Opfern',/opfer|sacrific|aristocrat|stirbt|dies\b/i,'(o:"sacrifice a" or o:"dies")',/sacrifice|opfere|dies|stirbt/i,'Kreaturen opfern und jedes Mal Schaden oder Vorteile bekommen.'],
+ ['Mill',/\bmill|mahl/i,'o:mill',/\bmill/i,'Gegnerische Bibliotheken in den Friedhof legen.'],
+ ['Landfall',/landfall/i,'o:landfall',/landfall/i,'Viele Länder ins Spiel bringen und dafür belohnt werden.'],
+ ['Ausrüstung/Voltron',/voltron|ausrüst|equipment|aura/i,'(t:equipment or t:aura)',/equip|ausrüst|enchant creature|verzaubere kreatur/i,'Eine Kreatur, meist den Commander, mit Ausrüstung und Auren stark machen.'],
+ ['Ramp',/ramp|beschleun|viel mana|mana ?boost/i,'otag:ramp',/add \{|erzeuge \{|search your library for[^.]*land/i,'Früh mehr Mana für große Zauber.'],
+ ['Kartenziehen',/karten ?zieh|draw|kartenvorteil/i,'otag:draw',/draws? |ziehe /i,'Immer genug Karten auf der Hand.']];
+const DE2EN={drache:'Dragon',drachen:'Dragon',elf:'Elf',elfen:'Elf',zombie:'Zombie',zombies:'Zombie',goblin:'Goblin',goblins:'Goblin',vampir:'Vampire',vampire:'Vampire',engel:'Angel',dämon:'Demon',dämonen:'Demon',krieger:'Warrior',elementar:'Elemental',elementare:'Elemental',meervolk:'Merfolk',katze:'Cat',katzen:'Cat',hund:'Dog',hunde:'Dog',dinosaurier:'Dinosaur',echse:'Lizard',echsen:'Lizard',ritter:'Knight',pirat:'Pirate',piraten:'Pirate',ratte:'Rat',ratten:'Rat',schlange:'Snake',schlangen:'Snake',spinne:'Spider',spinnen:'Spider',vogel:'Bird',vögel:'Bird',wolf:'Wolf',wölfe:'Wolf',werwolf:'Werewolf',werwölfe:'Werewolf',zauberer:'Wizard',mensch:'Human',menschen:'Human',soldat:'Soldier',soldaten:'Soldier',kleriker:'Cleric',schurke:'Rogue',schurken:'Rogue',hydra:'Hydra',hydren:'Hydra',sliver:'Sliver',eldrazi:'Eldrazi',faerie:'Faerie',feen:'Faerie',geist:'Spirit',geister:'Spirit',bestie:'Beast',bestien:'Beast',pilz:'Fungus',pilze:'Fungus',saproling:'Saproling',saprolinge:'Saproling',riese:'Giant',riesen:'Giant',zwerg:'Dwarf',zwerge:'Dwarf',schaben:'Insect',insekt:'Insect',insekten:'Insect',eichhörnchen:'Squirrel',hase:'Rabbit',hasen:'Rabbit',kaninchen:'Rabbit',frosch:'Frog',frösche:'Frog',affe:'Ape',affen:'Ape',kraken:'Kraken',oktopus:'Octopus',ninja:'Ninja',samurai:'Samurai',assassine:'Assassin',assassinen:'Assassin',golem:'Golem',golems:'Golem',konstrukt:'Construct',konstrukte:'Construct',myr:'Myr',thopter:'Thopter',horror:'Horror',schrecken:'Horror',phyrexianer:'Phyrexian',dryade:'Dryad',dryaden:'Dryad',treefolk:'Treefolk',baumvolk:'Treefolk',sphinx:'Sphinx',sphinxe:'Sphinx',fisch:'Fish',fische:'Fish',schildkröte:'Turtle',schildkröten:'Turtle',bär:'Bear',bären:'Bear',einhorn:'Unicorn',einhörner:'Unicorn',pegasus:'Pegasus',greif:'Griffin',greife:'Griffin',vedalken:'Vedalken',kobold:'Kobold',kobolde:'Kobold',minotaurus:'Minotaur',minotauren:'Minotaur',ork:'Orc',orks:'Orc',oger:'Ogre',teufel:'Devil',skelett:'Skeleton',skelette:'Skeleton',wurm:'Wurm',würmer:'Wurm',hexe:'Warlock',schamane:'Shaman',schamanen:'Shaman',druide:'Druid',druiden:'Druid',mönch:'Monk',mönche:'Monk',berserker:'Berserker',barbar:'Barbarian',barbaren:'Barbarian',dieb:'Rogue',diebe:'Rogue'};
+let CTY=null;async function loadCTY(){if(CTY)return CTY;try{const d=await(await fetch('https://api.scryfall.com/catalog/creature-types')).json();CTY=new Set(d.data||[])}catch(e){CTY=new Set()}return CTY}
+function planParse(t){ // liefert Themen, Budget und Volk aus dem Freitext
+ t=(t||'').trim();if(!t)return{th:[],max:0};const out=THM.filter(x=>x[1].test(t)).map(x=>({l:x[0],q:x[2],re:x[3],tip:x[4]}));
+ const words=t.toLowerCase().split(/[^a-zäöüß]+/).filter(Boolean),seen=new Set();
+ for(const w of words){let T=DE2EN[w];if(!T&&CTY){const c=w[0].toUpperCase()+w.slice(1),c2=c.replace(/s$/,'');T=CTY.has(c)?c:CTY.has(c2)?c2:null}
+  if(T&&!seen.has(T)){seen.add(T);const L=DE2EN[w]?w[0].toUpperCase()+w.slice(1):T;out.unshift({l:L,q:`(t:"${T}" or o:"${T}")`,re:new RegExp('\\b'+T,'i'),tip:`Viele ${L} plus Karten, die sie stärker oder günstiger machen.`})}}
+ let max=0;const m=t.match(/(?:unter|max(?:imal)?|bis|under|below)\s*(\d+(?:[.,]\d+)?)\s*(?:€|eur|euro|\$|dollar)?/i);if(m)max=parseFloat(m[1].replace(',','.'));else if(/günstig|budget|billig|cheap|preiswert/i.test(t))max=2;
+ return{th:out.slice(0,8),max}}
+function bLim(id,I){ // was ein Vorschlag erfüllen muss: Preis pro Karte, Restbudget, Bracket
+ const o=ct[id]||{},PL=planParse(o.plan),rest=o.bt?Math.max(0,+o.bt-I.val):Infinity,mx=Math.min(+o.bp||PL.max||Infinity,rest),br=+o.br||0,gcN=I.D.filter(e=>e.c.gc).length;
+ return{mx,br,ok:(s,raw)=>{const p=price({c:s,f:''});if(mx<Infinity&&p>mx)return false;
+  const gc=raw?!!raw.game_changer:!!s.gc,txt=raw?ftxt(raw):(s.o||'');
+  if(br&&br<=2&&(gc||/extra turn|zusätzlichen zug|destroy all lands|zerstöre alle länder/i.test(txt)))return false;
+  if(br===3&&gc&&gcN>=3)return false;return true}}}
 function bldId(){let id='';try{id=localStorage.getItem('mtg-bld')||''}catch(e){}return ct[id]&&ct[id].k==='d'?id:''}
 function bInfo(id){const D=Object.values(col).filter(e=>e.fo===id&&e.b!=='side'&&e.b!=='maybe'),cmds=D.filter(e=>e.b==='cmd');
  return{D,cmds,ci:[...new Set(cmds.flatMap(e=>ciOf(e.c)))],cnt:D.reduce((t,e)=>t+e.q,0),val:D.reduce((t,e)=>t+price(e)*e.q,0),noCmd:!!ct[id].noCmd}}
 async function bSearch(more){ // Vorschläge: beliebteste passende Karten zuerst (Scryfall, sortiert nach EDHREC)
- const id=bldId();if(!id)return;const I=bInfo(id),pick=!I.cmds.length&&!I.noCmd,cat=BC.find(c=>c[0]===bCat);
+ const id=bldId();if(!id)return;const I=bInfo(id),pick=!I.cmds.length&&!I.noCmd,cat=BC.find(c=>c[0]===bCat),PL=planParse(ct[id].plan),th=bCat.startsWith('t:')?PL.th[+bCat.slice(2)]:null,LM=bLim(id,I);
  if(bCat==='edh'&&!pick){ // EDHREC: meistgespielte Karten mit diesem Commander, die noch nicht im Deck sind
   if(!I.cmds.length){bRes=[];bMsg=tr('Dafür braucht das Deck einen Commander.');render();return}
   bBusy=true;bMsg=tr('Lade EDHREC …');bRes=[];render();
   try{const m=await edhTop(I.cmds.map(e=>e.c.n)),inD=new Set(I.D.map(e=>e.c.n)),hv=ownCount();
    if(!m){bMsg=tr('Keine EDHREC-Daten für diesen Commander.');bBusy=false;render();return}
    const BL=/^(Snow-Covered )?(Plains|Island|Swamp|Mountain|Forest|Wastes)$/,L=[...m.values()].filter(v=>!BL.test(v.n)&&!inD.has(v.n)&&(!bOwn||hv.has(v.n))&&(!bQ||v.n.toLowerCase().includes(bQ.toLowerCase()))).sort((a,b)=>b.inc-a.inc).slice(0,90),by=new Map((await sfNames(L.map(v=>v.n))).map(c=>[c.name,c]));
-   await fixPrices([...by.values()]);bRes=L.map(v=>by.get(v.n)&&{s:slim(by.get(v.n)),raw:by.get(v.n),inc:v.inc}).filter(Boolean);bNext=null;bMsg=bRes.length?'':tr('Keine weiteren Empfehlungen.')}
+   await fixPrices([...by.values()]);bRes=L.map(v=>by.get(v.n)&&{s:slim(by.get(v.n)),raw:by.get(v.n),inc:v.inc}).filter(Boolean).filter(r=>LM.ok(r.s,r.raw));bNext=null;bMsg=bRes.length?'':tr('Keine weiteren Empfehlungen.')}
   catch(e){bMsg=tr('EDHREC ist gerade nicht erreichbar.')}
   bBusy=false;render();return}
  if(bOwn&&!pick){const seen=new Set(),out=[],q=bQ.toLowerCase();
   for(const e of Object.values(col))if(own(e)&&!seen.has(e.c.n)){const s=e.c,txt=(s.n+' '+(s.d||'')+' '+s.t+' '+s.o).toLowerCase();
-   if(q&&!txt.includes(q))continue;if(cat&&!inCat(s,cat))continue;if(I.cmds.length&&!ciOf(s).every(x=>I.ci.includes(x)))continue;seen.add(s.n);out.push({s})}
+   if(q&&!txt.includes(q))continue;if(cat&&!inCat(s,cat))continue;if(th&&!th.re.test(s.o+' '+s.t))continue;if(!LM.ok(s))continue;if(I.cmds.length&&!ciOf(s).every(x=>I.ci.includes(x)))continue;seen.add(s.n);out.push({s})}
   bRes=out;bNext=null;bMsg=out.length?'':tr('Keine passenden Karten in deiner Sammlung.');render();return}
- const q=pick?['is:commander',bQ].filter(Boolean).join(' '):[bQ,cat?cat[3]:'','f:commander',I.cmds.length?'id<='+(I.ci.length?I.ci.join('').toLowerCase():'c'):''].filter(Boolean).join(' ');
+ const q=pick?['is:commander',bQ].filter(Boolean).join(' '):[bQ,cat?cat[3]:th?th.q:'',LM.mx<Infinity&&CUR[reg]==='EUR'?'eur<='+LM.mx.toFixed(2):'','f:commander',I.cmds.length?'id<='+(I.ci.length?I.ci.join('').toLowerCase():'c'):''].filter(Boolean).join(' ');
  bBusy=true;bMsg=tr('Suche …');if(!more)bRes=[];render();
  try{const r=await fetch(more&&bNext?bNext:'https://api.scryfall.com/cards/search?order=edhrec&q='+encodeURIComponent(q)),d=await r.json();
-  if(!r.ok){bNext=null;bMsg=tr('Keine Karten gefunden.')}else{const add=(d.data||[]).map(c=>({s:slim(c),raw:c}));bRes=more?bRes.concat(add):add;bNext=d.has_more?d.next_page:null;bMsg=''}}
+  if(!r.ok){bNext=null;bMsg=tr('Keine Karten gefunden.')}else{const add=(d.data||[]).map(c=>({s:slim(c),raw:c})).filter(x=>pick||LM.ok(x.s,x.raw));bRes=more?bRes.concat(add):add;bNext=d.has_more?d.next_page:null;bMsg=''}}
  catch(e){bMsg=tr('Keine Verbindung zu Scryfall.')}
  bBusy=false;render()}
 async function bLands(id){ // Standardländer passend zu den Farben auffüllen, bis 36 Länder im Deck sind
@@ -782,15 +819,20 @@ function renderBld(){ // geführt: Deck wählen, Commander wählen, Bauplan abar
  let h=`<div class="chd2"><div class="ct1"><h2 class="ctt">Deckbuilder</h2></div></div>
 <div class="bstep"><span class="bno">1</span><select id="bdk" aria-label="Deck"><option value="">Deck wählen …</option>${decks}<option value="__new">➕ Neues Deck …</option></select></div>`;
  if(!id){$('#main').innerHTML=h+'<p class="hint">Wähle ein Deck oder leg ein neues an. Danach führt dich der Deckbuilder Schritt für Schritt.</p><div class="row"><button id="bcan">Welche Decks kann ich mit meiner Sammlung bauen?</button></div>';bindBld(id);return}
- const I=bInfo(id),pick=!I.cmds.length&&!I.noCmd,inDeck=new Map();I.D.forEach(e=>inDeck.set(e.c.n,(inDeck.get(e.c.n)||0)+e.q));
+ const I=bInfo(id),pick=!I.cmds.length&&!I.noCmd,inDeck=new Map(),PL=planParse(ct[id].plan);I.D.forEach(e=>inDeck.set(e.c.n,(inDeck.get(e.c.n)||0)+e.q));
  if(pick)h+=`<div class="bstep"><span class="bno">2</span><b>Commander wählen</b></div><p class="hint">Such nach Name oder Farbe (z. B. „c:bg“) oder tippe auf „Suchen“ für die beliebtesten Commander. <button class="lnk" id="bnoc">Ohne Commander bauen</button></p>`;
- else{const c=I.cmds[0];h+=`<div class="bhead">${c?thumb(c.c):''}<div><b translate="no">${c?I.cmds.map(e=>esc(e.c.d||e.c.n)).join(' & '):esc(ct[id].n)}</b><span>${I.ci.map(x=>mi(x)).join('')}</span><small>${tr('noch')} ${Math.max(0,100-I.cnt)} ${tr('Karten')}, ${tr('Wert ca.')} ${eur(I.val)}</small></div><b class="bcnt${I.cnt>100?' over':''}">${I.cnt}/100</b></div>
-<div class="bstep"><span class="bno">2</span><b>Bauplan</b></div><p class="hint bph">Tippe auf einen Bereich für passende Vorschläge.</p>
-<div class="bplan"><button class="bp bpx${bCat==='edh'?' on':''}" data-cat="edh"><span>⭐ EDHREC-Empfehlungen</span><b>›</b></button>${BC.map(c=>{const n=I.D.filter(e=>inCat(e.c,c)).reduce((t,e)=>t+e.q,0),ok=n>=c[2];return`<button class="bp${bCat===c[0]?' on':''}${c[0]==='lands'?' bpx':''}" data-cat="${c[0]}"><span>${c[1]}</span><span class="br"><i style="width:${Math.min(100,n/c[2]*100)}%"></i></span><b class="${ok?'ok':''}">${n}/${c[2]}</b></button>`}).join('')}</div>
-<div class="row">${I.D.filter(e=>isLandT(e.c)).reduce((t,e)=>t+e.q,0)<36?'<button id="blnd">Länder auffüllen</button>':''}<button id="bop" class="pri">Decklist öffnen</button></div>`}
+ else{const c=I.cmds[0];h+=`<div class="bhead">${c?thumb(c.c):''}<div><b translate="no">${c?I.cmds.map(e=>esc(e.c.d||e.c.n)).join(' & '):esc(ct[id].n)}</b><span>${I.ci.map(x=>mi(x)).join('')}</span><small>${tr('noch')} ${Math.max(0,100-I.cnt)} ${tr('Karten')}, ${tr('Wert ca.')} ${eur(I.val)}</small><button class="lnk" id="bop">Decklist öffnen ›</button></div><b class="bcnt${I.cnt>100?' over':''}">${I.cnt}/100</b></div>
+<h3 class="bh">Wie soll dein Deck gebaut werden?</h3>
+<form id="bpf" class="srch"><input id="bpl" type="search" value="${esc(ct[id].plan||'')}" placeholder="z. B. Drachen und Flieger, aggressiv, günstig" aria-label="Spielweise beschreiben" enterkeyhint="go"><button class="pri">Los</button></form>
+<div class="bopt"><label>Bracket<select id="bbr"><option value="">beliebig</option>${[1,2,3,4,5].map(n=>`<option value="${n}"${String(ct[id].br||'')===String(n)?' selected':''}>${n} · ${BN[n][0]}</option>`).join('')}</select></label><label>Max. pro Karte<input id="bbp" type="number" inputmode="decimal" min="0" step="0.5" placeholder="–" value="${ct[id].bp||''}"></label><label>Gesamtbudget<input id="bbt" type="number" inputmode="decimal" min="0" step="5" placeholder="–" value="${ct[id].bt||''}"></label></div>
+${ct[id].br||ct[id].bt?`<p class="hint bopi">${ct[id].br?`${['','Themen- und Spaßdeck, keine Game Changer','Keine Game Changer, Extrazüge oder Landzerstörung','Bis 3 Game Changer','Keine Einschränkungen','Turnierniveau'][ct[id].br]} (Game Changer im Deck: ${I.D.filter(e=>e.c.gc).length}). `:''}${ct[id].bt?(I.val>+ct[id].bt?`<b class="xwarn">Budget um ${eur(I.val-ct[id].bt)} überschritten.</b>`:`Noch ${eur(+ct[id].bt-I.val)} Budget übrig.`):''}</p>`:''}
+${PL.th.length?`<div class="bchips">${PL.th.map((t,i)=>`<button class="bchip${bCat==='t:'+i?' on pri':''}" data-cat="t:${i}">${esc(t.l)}</button>`).join('')}</div>${PL.th.length?`<ul class="btips">${PL.th.slice(0,3).map(t=>`<li><b>${esc(t.l)}:</b> ${esc(t.tip)}</li>`).join('')}</ul>`:''}`:ct[id].plan?'<p class="hint">Nichts erkannt. Versuch Stichworte wie Tokens, Friedhof, Flieger, Artefakte, Lebenspunkte, Aggro, Kontrolle oder ein Volk wie Drachen, Elfen, Zombies.</p>':'<p class="hint">Beschreib in eigenen Worten, wie das Deck gewinnen soll. Du bekommst passende Themen und Kartenvorschläge.</p>'}
+<h3 class="bh">Bauplan</h3>
+<div class="bchips"><button class="bchip${bCat==='edh'?' on pri':''}" data-cat="edh">⭐ EDHREC</button>${BC.map(c=>{const n=I.D.filter(e=>inCat(e.c,c)).reduce((t,e)=>t+e.q,0),ok=n>=c[2];return`<button class="bchip${bCat===c[0]?' on pri':''}${ok?' ok':''}" data-cat="${c[0]}">${c[1]} <i>${n}/${c[2]}</i></button>`}).join('')}</div>
+${I.D.filter(e=>isLandT(e.c)).reduce((t,e)=>t+e.q,0)<36?'<button class="lnk" id="blnd">Länder automatisch auf 36 auffüllen</button>':''}`}
  h+=`<form id="bfm" class="srch"><input id="bq" type="search" value="${esc(bQ)}" placeholder="${pick?'Commander suchen …':'Weitere Karten suchen …'}" aria-label="Suchen"><button class="pri">Suchen</button></form>
 ${pick?`<div class="row"><button id="bcan">Welche Commander passen zu meiner Sammlung?</button></div>`:`<label class="ck"><input type="checkbox" id="bown"${bOwn?' checked':''}> Nur aus meiner Sammlung</label>`}
-<p class="hint" aria-live="polite">${bCat&&!pick?`${tr('Vorschläge:')} ${bCat==='edh'?'EDHREC':BC.find(c=>c[0]===bCat)[1]} `:''}${esc(bMsg)}</p>
+<p class="hint" aria-live="polite">${bCat&&!pick?`${tr('Vorschläge:')} ${bCat==='edh'?'EDHREC':bCat.startsWith('t:')?(PL.th[+bCat.slice(2)]||{l:''}).l:BC.find(c=>c[0]===bCat)[1]} `:''}${esc(bMsg)}</p>
 <div class="bgrid" id="bres">${bRes.map((r,i)=>{const s=r.s,o=has.get(s.n)||0,d=inDeck.get(s.n)||0,p=price({c:s,f:''});
  return`<div class="bcard${d&&!isBasic(s)?' done':''}">${s.i?`<img src="${esc(s.i)}" alt="" loading="lazy" decoding="async">`:'<span class="nim"></span>'}<b translate="no">${esc(s.d||s.n)}</b><small>${[r.inc?Math.round(r.inc*100)+' % der Decks':'',p?eur(p):''].filter(Boolean).join(' · ')}${o?' <i class="tmb ok">✓ Sammlung</i>':''}${d?` <i class="tmb in">${d}× im Deck</i>`:''}</small><div class="bbt">${pick?`<button class="pri" data-cmd="${i}">Als Commander</button>`:`<button class="pri" data-add="${i}"${d&&!isBasic(s)?' disabled':''}>${d&&!isBasic(s)?'✓ Im Deck':'+ Deck'}</button>`}</div></div>`}).join('')}</div>
 ${bNext?'<div class="row"><button id="bmore">Mehr laden</button></div>':''}`;
@@ -804,7 +846,14 @@ function bindBld(id){
  if($('#bop'))$('#bop').onclick=()=>{tab='dek';cur=id;render()};
  if($('#blnd'))$('#blnd').onclick=()=>bLands(id);
  document.querySelectorAll('#main [data-cat]').forEach(b=>b.onclick=()=>{bCat=bCat===b.dataset.cat?'':b.dataset.cat;bQ='';bSearch()});
+ if(ct[id].plan&&!CTY){const n0=planParse(ct[id].plan).th.length;loadCTY().then(()=>{if(tab==='bld'&&ct[id]&&planParse(ct[id].plan).th.length!==n0)render()})}//}); // Völker (Drachen …) erst nach dem Laden der Liste
  $('#bfm').onsubmit=e=>{e.preventDefault();bQ=$('#bq').value.trim();bSearch()};
+ const bset=(k,v)=>{v?ct[id][k]=v:delete ct[id][k];save();bRes=[];if(bCat)bSearch();else render()};
+ if($('#bbr'))$('#bbr').onchange=e=>bset('br',e.target.value);
+ if($('#bbp'))$('#bbp').onchange=e=>bset('bp',parseFloat(e.target.value)>0?+e.target.value:'');
+ if($('#bbt'))$('#bbt').onchange=e=>bset('bt',parseFloat(e.target.value)>0?+e.target.value:'');
+ if($('#bpf'))$('#bpf').onsubmit=async e=>{e.preventDefault();const v=$('#bpl').value.trim();ct[id].plan=v;save();if(document.activeElement)document.activeElement.blur();
+  await loadCTY();const P=planParse(v);bQ='';bCat=P.th.length?'t:0':bCat;bRes=[];if(P.th.length)bSearch();else render()};
  if($('#bown'))$('#bown').onchange=e=>{bOwn=e.target.checked;bSearch()};
  if($('#bmore'))$('#bmore').onclick=()=>bSearch(true);
  $('#bres').onclick=async e=>{const a=e.target.closest('[data-add]'),c=e.target.closest('[data-cmd]');if(!a&&!c)return;const r=bRes[+(a?a.dataset.add:c.dataset.cmd)];if(!r)return;
