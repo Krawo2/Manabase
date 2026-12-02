@@ -472,6 +472,9 @@ dialog.ana{width:min(560px,100vw)}
 .sopg{display:grid;gap:8px;margin-top:8px;color:var(--tx);font-size:14px}.sbl{max-height:40vh;overflow:auto}
 .bpd{color:var(--mu);font-size:12px}
 .xsec{background:var(--pn);border:1px solid var(--ln);border-radius:14px;margin:8px 0;padding:0 12px}.xsec>summary{cursor:pointer;font-weight:600;padding:12px 0;list-style-position:inside}.xsec[open]{padding-bottom:12px}.xsec .alst,.xsec .dbox{background:var(--bg)}
+.bplan{grid-template-columns:1fr 1fr;gap:8px}.bplan .bp{grid-template-columns:1fr auto;grid-template-areas:"n c" "b b";gap:6px 8px;padding:9px 12px;font-size:14px;min-height:0}
+.bplan .bp>span:first-child{grid-area:n;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bplan .bp .br{grid-area:b;height:5px}.bplan .bp>b{grid-area:c;font-size:14px}
+.bplan .bpx{grid-column:1/-1}.bplan .bp:first-child{grid-template-areas:"n c";font-weight:600}.bph{margin:-4px 0 8px}
 </style></head>
 <body>
 <header>
@@ -737,7 +740,7 @@ let bQ='',bOwn=false,bRes=[],bNext=null,bMsg='',bCat='',bBusy=false;
 const BC=[['ramp','Ramp',10,'otag:ramp',/add \{|erzeuge \{|search your library for (?:a|up to \w+) (?:basic )?lands?|durchsuche deine bibliothek nach .*land/i],
  ['draw','Kartenziehen',10,'otag:draw',/draws? (?:a|an additional|two|three|\w+) cards?|ziehe (?:eine|zwei|drei|\w+) (?:zusätzliche )?karten?/i],
  ['removal','Entfernung',8,'otag:removal',/(?:destroy|exile) target|zerstöre (?:eine?n? |die )?(?:\w+ )?(?:kreatur|bleibende|artefakt|verzauberung)|schicke .*ins exil/i],
- ['wipe','Brettwipe',3,'otag:board-wipe',/(?:destroy|exile) all|zerstöre alle|schicke alle/i],
+ ['wipe','Boardwipe',3,'otag:board-wipe',/(?:destroy|exile) all|zerstöre alle|schicke alle/i],
  ['lands','Länder',36,'t:land',null]];
 const ciOf=s=>(s.ci&&s.ci.length?s.ci:s.co)||[],isLandT=s=>/\bLand\b/.test(s.t||''),isBasic=s=>/Basic Land/.test(s.t||'');
 const inCat=(s,c)=>c[0]==='lands'?isLandT(s):!isLandT(s)&&c[4].test(s.o||'');
@@ -782,9 +785,9 @@ function renderBld(){ // geführt: Deck wählen, Commander wählen, Bauplan abar
  const I=bInfo(id),pick=!I.cmds.length&&!I.noCmd,inDeck=new Map();I.D.forEach(e=>inDeck.set(e.c.n,(inDeck.get(e.c.n)||0)+e.q));
  if(pick)h+=`<div class="bstep"><span class="bno">2</span><b>Commander wählen</b></div><p class="hint">Such nach Name oder Farbe (z. B. „c:bg“) oder tippe auf „Suchen“ für die beliebtesten Commander. <button class="lnk" id="bnoc">Ohne Commander bauen</button></p>`;
  else{const c=I.cmds[0];h+=`<div class="bhead">${c?thumb(c.c):''}<div><b translate="no">${c?I.cmds.map(e=>esc(e.c.d||e.c.n)).join(' & '):esc(ct[id].n)}</b><span>${I.ci.map(x=>mi(x)).join('')}</span><small>${tr('noch')} ${Math.max(0,100-I.cnt)} ${tr('Karten')}, ${tr('Wert ca.')} ${eur(I.val)}</small></div><b class="bcnt${I.cnt>100?' over':''}">${I.cnt}/100</b></div>
-<div class="bstep"><span class="bno">2</span><b>Bauplan</b><small class="hint" style="margin:0">Tippe eine Zeile für passende Vorschläge</small></div>
-<div class="bplan"><button class="bp${bCat==='edh'?' on':''}" data-cat="edh"><span>⭐ EDHREC</span><small class="bpd">Beliebteste Karten</small><b></b></button>${BC.map(c=>{const n=I.D.filter(e=>inCat(e.c,c)).reduce((t,e)=>t+e.q,0),ok=n>=c[2];return`<button class="bp${bCat===c[0]?' on':''}" data-cat="${c[0]}"><span>${c[1]}</span><span class="br"><i style="width:${Math.min(100,n/c[2]*100)}%"></i></span><b class="${ok?'ok':''}">${n}/${c[2]}</b></button>`}).join('')}</div>
-<div class="row">${I.D.filter(e=>isLandT(e.c)).reduce((t,e)=>t+e.q,0)<36?'<button id="blnd">Länder automatisch auffüllen</button>':''}<button id="bop" class="pri">Decklist öffnen</button></div>`}
+<div class="bstep"><span class="bno">2</span><b>Bauplan</b></div><p class="hint bph">Tippe auf einen Bereich für passende Vorschläge.</p>
+<div class="bplan"><button class="bp bpx${bCat==='edh'?' on':''}" data-cat="edh"><span>⭐ EDHREC-Empfehlungen</span><b>›</b></button>${BC.map(c=>{const n=I.D.filter(e=>inCat(e.c,c)).reduce((t,e)=>t+e.q,0),ok=n>=c[2];return`<button class="bp${bCat===c[0]?' on':''}${c[0]==='lands'?' bpx':''}" data-cat="${c[0]}"><span>${c[1]}</span><span class="br"><i style="width:${Math.min(100,n/c[2]*100)}%"></i></span><b class="${ok?'ok':''}">${n}/${c[2]}</b></button>`}).join('')}</div>
+<div class="row">${I.D.filter(e=>isLandT(e.c)).reduce((t,e)=>t+e.q,0)<36?'<button id="blnd">Länder auffüllen</button>':''}<button id="bop" class="pri">Decklist öffnen</button></div>`}
  h+=`<form id="bfm" class="srch"><input id="bq" type="search" value="${esc(bQ)}" placeholder="${pick?'Commander suchen …':'Weitere Karten suchen …'}" aria-label="Suchen"><button class="pri">Suchen</button></form>
 ${pick?`<div class="row"><button id="bcan">Welche Commander passen zu meiner Sammlung?</button></div>`:`<label class="ck"><input type="checkbox" id="bown"${bOwn?' checked':''}> Nur aus meiner Sammlung</label>`}
 <p class="hint" aria-live="polite">${bCat&&!pick?`${tr('Vorschläge:')} ${bCat==='edh'?'EDHREC':BC.find(c=>c[0]===bCat)[1]} `:''}${esc(bMsg)}</p>
@@ -1706,7 +1709,7 @@ Keine Karten gefunden.|No cards found.|Aucune carte trouvée.|No se encontraron 
 Keine Verbindung zu Scryfall.|No connection to Scryfall.|Pas de connexion à Scryfall.|Sin conexión con Scryfall.
 Kartenziehen|Card draw|Pioche|Robo
 Entfernung|Removal|Élimination|Eliminación
-Brettwipe|Board wipe|Balayage|Barrido
+Boardwipe|Board wipe|Balayage|Barrido
 Konter|Counters|Contresorts|Contrahechizos
 im Deck|in deck|dans le deck|en el mazo
 ✓ In Sammlung|✓ In collection|✓ Dans la collection|✓ En la colección
