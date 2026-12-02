@@ -754,7 +754,7 @@ async function bSearch(more){ // Vorschläge: beliebteste passende Karten zuerst
   bBusy=true;bMsg=tr('Lade EDHREC …');bRes=[];render();
   try{const m=await edhTop(I.cmds.map(e=>e.c.n)),inD=new Set(I.D.map(e=>e.c.n)),hv=ownCount();
    if(!m){bMsg=tr('Keine EDHREC-Daten für diesen Commander.');bBusy=false;render();return}
-   const L=[...m.values()].filter(v=>!inD.has(v.n)&&(!bOwn||hv.has(v.n))&&(!bQ||v.n.toLowerCase().includes(bQ.toLowerCase()))).sort((a,b)=>b.inc-a.inc).slice(0,90),by=new Map((await sfNames(L.map(v=>v.n))).map(c=>[c.name,c]));
+   const BL=/^(Snow-Covered )?(Plains|Island|Swamp|Mountain|Forest|Wastes)$/,L=[...m.values()].filter(v=>!BL.test(v.n)&&!inD.has(v.n)&&(!bOwn||hv.has(v.n))&&(!bQ||v.n.toLowerCase().includes(bQ.toLowerCase()))).sort((a,b)=>b.inc-a.inc).slice(0,90),by=new Map((await sfNames(L.map(v=>v.n))).map(c=>[c.name,c]));
    await fixPrices([...by.values()]);bRes=L.map(v=>by.get(v.n)&&{s:slim(by.get(v.n)),raw:by.get(v.n),inc:v.inc}).filter(Boolean);bNext=null;bMsg=bRes.length?'':tr('Keine weiteren Empfehlungen.')}
   catch(e){bMsg=tr('EDHREC ist gerade nicht erreichbar.')}
   bBusy=false;render();return}
@@ -792,7 +792,7 @@ function renderBld(){ // geführt: Deck wählen, Commander wählen, Bauplan abar
 ${pick?`<div class="row"><button id="bcan">Welche Commander passen zu meiner Sammlung?</button></div>`:`<label class="ck"><input type="checkbox" id="bown"${bOwn?' checked':''}> Nur aus meiner Sammlung</label>`}
 <p class="hint" aria-live="polite">${bCat&&!pick?`${tr('Vorschläge:')} ${bCat==='edh'?'EDHREC':BC.find(c=>c[0]===bCat)[1]} `:''}${esc(bMsg)}</p>
 <div class="bgrid" id="bres">${bRes.map((r,i)=>{const s=r.s,o=has.get(s.n)||0,d=inDeck.get(s.n)||0,p=price({c:s,f:''});
- return`<div class="bcard${d&&!isBasic(s)?' done':''}">${thumb(s)}<b translate="no">${esc(s.d||s.n)}</b><small>${r.inc?Math.round(r.inc*100)+' % der Decks · ':''}${p?eur(p):''}${o?' <i class="tmb ok">✓ Sammlung</i>':''}${d?` <i class="tmb in">${d}× im Deck</i>`:''}</small><div class="bbt">${pick?`<button class="pri" data-cmd="${i}">Als Commander</button>`:`<button class="pri" data-add="${i}"${d&&!isBasic(s)?' disabled':''}>${d&&!isBasic(s)?'✓ Im Deck':'+ Deck'}</button>`}</div></div>`}).join('')}</div>
+ return`<div class="bcard${d&&!isBasic(s)?' done':''}">${s.i?`<img src="${esc(s.i)}" alt="" loading="lazy" decoding="async">`:'<span class="nim"></span>'}<b translate="no">${esc(s.d||s.n)}</b><small>${[r.inc?Math.round(r.inc*100)+' % der Decks':'',p?eur(p):''].filter(Boolean).join(' · ')}${o?' <i class="tmb ok">✓ Sammlung</i>':''}${d?` <i class="tmb in">${d}× im Deck</i>`:''}</small><div class="bbt">${pick?`<button class="pri" data-cmd="${i}">Als Commander</button>`:`<button class="pri" data-add="${i}"${d&&!isBasic(s)?' disabled':''}>${d&&!isBasic(s)?'✓ Im Deck':'+ Deck'}</button>`}</div></div>`}).join('')}</div>
 ${bNext?'<div class="row"><button id="bmore">Mehr laden</button></div>':''}`;
  $('#main').innerHTML=h;bindBld(id)}
 function bindBld(id){
