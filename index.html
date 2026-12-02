@@ -457,7 +457,7 @@ dialog.ana{width:min(560px,100vw)}
 .bp .br{height:8px;border-radius:5px;background:var(--bg);overflow:hidden}.bp .br i{display:block;height:100%;background:var(--ac);border-radius:5px}.bp b{text-align:right;font-variant-numeric:tabular-nums}.bp b.ok{color:#2fa36b}
 .bcard.done{opacity:.6}.lnk{background:none;border:0;padding:0;color:var(--ac);text-decoration:underline;cursor:pointer}
 .wbw{margin:6px 0 4px}.bwb{display:inline-flex;align-items:center;gap:8px;padding:7px 14px}.bwb i{width:20px;height:20px;border-radius:50%;border:2px solid var(--mu);display:inline-block}
-.pal button{border:1px solid rgba(128,128,128,.55)}
+.pal button{border:1px solid rgba(128,128,128,.55)}#wm,#wv,.bwb i{overflow:hidden}#wm img,#wv img,.bwb i img{width:100%;height:100%;display:block;border-radius:inherit;pointer-events:none}#wv{background:none}
 </style></head>
 <body>
 <header>
@@ -528,7 +528,7 @@ dialog.ana{width:min(560px,100vw)}
 <dialog id="cwd"><div class="dl" style="display:block"><div class="shd"><h2>Farbe wählen</h2><span id="wpv"></span></div>
 <div id="whl" aria-label="Farbrad"><div id="wv"></div><i id="wm"></i></div>
 <label class="fld">Helligkeit<input type="range" id="wb" min="0" max="100" value="100"></label>
-<div class="fld">Schnellauswahl</div><div class="row wbw"><button type="button" class="bwb" data-c="#000000"><i style="background:#000"></i>Schwarz</button><button type="button" class="bwb" data-c="#ffffff"><i style="background:#fff"></i>Weiß</button></div><div class="pal" id="wsw"></div>
+<div class="fld">Schnellauswahl</div><div class="row wbw"><button type="button" class="bwb" data-c="#000000"><i class="bwd" data-c="#000000"></i>Schwarz</button><button type="button" class="bwb" data-c="#ffffff"><i class="bwd" data-c="#ffffff"></i>Weiß</button></div><div class="pal" id="wsw"></div>
 <label class="fld">Farbcode<input id="whx" maxlength="7" spellcheck="false" autocomplete="off" inputmode="text"></label>
 <div class="fld wgr"><label class="ck"><input type="checkbox" id="wgr"> Farbverlauf</label><span class="gsw" hidden><button type="button" id="wc1" aria-label="Farbe 1 bearbeiten" aria-pressed="true"></button><button type="button" id="wc2" aria-label="Farbe 2 bearbeiten" aria-pressed="false"></button></span></div>
 <div class="row"><button class="pri" id="wok">Übernehmen</button><button id="wno">Keine Farbe</button><button id="wcl">Abbrechen</button></div></div></dialog>
@@ -2006,9 +2006,9 @@ function wheelImg(){ // Farbkreis als Bild: volle Leuchtkraft, der Dunkelmodus d
 try{const im=document.createElement('img');im.id='whi';im.alt='';im.src=wheelImg();$('#whl').prepend(im);$('#whl').style.background='none'}
 catch(e){$('#whl').style.background='radial-gradient(circle closest-side,#fff,rgba(255,255,255,0)),conic-gradient('+Array.from({length:37},(_,i)=>`hsl(${a2h(i*10).toFixed(1)} 100% 50%) ${i*10}deg`).join(',')+')'}
 function cwDraw(){const R=$('#whl').offsetWidth/2,a=h2a(cwH)*Math.PI/180,c=hsv2hex(cwH,cwS,cwV);
- $('#wm').style.left=(R+Math.sin(a)*cwS*R)+'px';$('#wm').style.top=(R-Math.cos(a)*cwS*R)+'px';$('#wm').style.background=c;
+ $('#wm').style.left=(R+Math.sin(a)*cwS*R)+'px';$('#wm').style.top=(R-Math.cos(a)*cwS*R)+'px';setImg($('#wm'),solid(c));
  $('#wv').style.opacity=1-cwV;$('#wb').value=Math.round(cwV*100);
- $('#wb').style.background=`linear-gradient(to right,#000,${hsv2hex(cwH,cwS,1)})`;if(document.activeElement!==$('#whx'))$('#whx').value=c;
+ $('#wb').style.background=`url("${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'><defs><linearGradient id='g'><stop offset='0' stop-color='#000'/><stop offset='1' stop-color='${hsv2hex(cwH,cwS,1)}'/></linearGradient></defs><rect width='100' height='10' fill='url(#g)'/></svg>`)}") center/100% 100% no-repeat`;if(document.activeElement!==$('#whx'))$('#whx').value=c;
  document.querySelectorAll('#wsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));cwSync()}
 function cwPick(e){const b=$('#whl').getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;
  cwH=a2h((Math.atan2(x,-y)*180/Math.PI+360)%360);cwS=Math.min(1,Math.hypot(x,y)/(b.width/2));if(cwV<.15)cwV=1;
@@ -2032,6 +2032,7 @@ $('#wb').oninput=e=>{cwV=e.target.value/100;cwDraw()};
 {const H=[0,20,35,45,52,60,95,140,185,215,260,310],row=(sat,val)=>H.map(h=>hsv2hex(h,sat,val)),G=['#ffffff','#e6e6e6','#c8c8c8','#a6a6a6','#858585','#666666','#4d4d4d','#383838','#262626','#171717','#0d0d0d','#000000'];
  $('#wsw').innerHTML=[...row(.35,1),...row(.8,.95),...row(.9,.6),...G].map(c=>`<button style="background:${c}" data-c="${c}" aria-label="${c}" aria-pressed="false"><img alt="" src="${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' fill='${c}'/></svg>`)}"></button>`).join('')} // helle, kräftige und dunkle Töne aller Farben plus Grautöne
 $('#whx').oninput=e=>{let v=e.target.value.trim();if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v)){hex2hsv(v.toLowerCase());cwDraw()}};
+setImg($('#wv'),solid('#000'));document.querySelectorAll('.bwd').forEach(i=>setImg(i,solid(i.dataset.c))); // alles als Bild, damit es genauso aussieht wie der Farbkreis
 document.querySelectorAll('.bwb').forEach(b=>b.onclick=()=>{hex2hsv(b.dataset.c);cwDraw()}); // Schwarz und Weiß mit einem Tipp
 $('#wsw').onclick=e=>{const b=e.target.closest('button');if(b){hex2hsv(b.dataset.c);cwDraw()}};
 $('#wok').onclick=()=>{cwSync();$('#cwd').close();cwCb&&cwCb(cwA[0],$('#wgr').checked?cwA[1]:'')};
