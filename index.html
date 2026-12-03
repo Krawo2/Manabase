@@ -1191,9 +1191,9 @@ function sauvola(cv){ // örtlicher Schwellwert: hilft bei Schatten, Spiegelunge
  g.putImageData(d,0,0);return cv}
 function pad(cv){const c=document.createElement('canvas'),m=Math.round(cv.height*.25)+8;c.width=cv.width+2*m;c.height=cv.height+2*m;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(cv,m,m);return c} // weißer Rand: Texterkennung liest so sicherer
 const dup=cv=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);return c};
-const prep=(cv,v)=>pad(v===1?sauvola(dup(cv)):binar(dup(cv)));
+const prep=(cv,v)=>pad(v>=1?sauvola(dup(cv)):binar(dup(cv))); // v 2: Bild kommt schon als Spiegelungs-bereinigtes Graubild
 // Lesevarianten, die bei Misserfolg der Reihe nach probiert werden: [Verschiebung des Titelfelds, Aufbereitung]
-const VAR=[[0,0],[0,1],[-.016,0],[.018,1],[-.016,1],[.018,0]];let vI=0;
+const VAR=[[0,0],[0,2],[0,1],[-.016,0],[.018,2],[-.016,1],[.018,0],[-.016,2]];let vI=0;
 let prevTh=null;
 function motion(cv){ // Unterschied zum letzten Bild: hoch = Karte bewegt sich noch
  const c=document.createElement('canvas');c.width=48;c.height=12;const g=c.getContext('2d');g.drawImage(cv,0,0,48,12);
@@ -1203,6 +1203,31 @@ function crop(src,w,h,still,dy=0){
  const B=still?{x:0,y:0,w,h}:gbox(w,h),gh=B.h,gw=B.w,x0=B.x,y0=B.y;
  const sx=x0+gw*.05,sw=gw*.72,sy=y0+gh*(.035+dy),sh=gh*.085,k=Math.min(3,Math.max(.6,120/sh)),cv=document.createElement('canvas'),g=cv.getContext('2d');
  cv.width=sw*k;cv.height=sh*k;g.filter='grayscale(1) contrast(1.6)';g.drawImage(src,sx,sy,sw,sh,0,0,cv.width,cv.height);return cv}
+// --- Foils und Spiegelungen ---
+function cropC(src,w,h,still,dy=0){ // Titelzeile in Farbe (ohne Filter)
+ const B=still?{x:0,y:0,w,h}:gbox(w,h),sx=B.x+B.w*.05,sw=B.w*.72,sy=B.y+B.h*(.035+dy),sh=B.h*.085,k=Math.min(3,Math.max(.6,120/sh)),cv=document.createElement('canvas');
+ cv.width=sw*k;cv.height=sh*k;cv.getContext('2d',{willReadFrequently:true}).drawImage(src,sx,sy,sw,sh,0,0,cv.width,cv.height);return cv}
+function glare(cv){ // Anteil fast weißer, überstrahlter Pixel = Spiegelung
+ const d=cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,cv.width,cv.height).data;let n=0,t=0;
+ for(let i=0;i<d.length;i+=16){t++;if(d[i]>238&&d[i+1]>238&&d[i+2]>238)n++}return n/t}
+function grayMax(cv){ // hellster Farbkanal statt Helligkeit: Regenbogen-Schimmer von Foils wird gleichmäßig hell, schwarze Schrift bleibt dunkel
+ const g=cv.getContext('2d',{willReadFrequently:true}),D=g.getImageData(0,0,cv.width,cv.height),d=D.data,G=new Uint8ClampedArray(d.length/4);
+ for(let i=0,j=0;i<d.length;i+=4,j++)G[j]=Math.max(d[i],d[i+1],d[i+2]);return{G,w:cv.width,h:cv.height}}
+function toCanvas(G,w,h){ // Graustufen strecken (2–98 %) und als Bild ausgeben
+ const H=new Uint32Array(256);for(const v of G)H[v]++;let lo=0,hi=255,c=0;const n=G.length;
+ for(let v=0;v<256;v++){c+=H[v];if(c>n*.02){lo=v;break}}c=0;for(let v=255;v>=0;v--){c+=H[v];if(c>n*.02){hi=v;break}}
+ const sc=255/Math.max(1,hi-lo),cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d'),D=g.createImageData(w,h),d=D.data;
+ for(let j=0;j<G.length;j++){const v=Math.max(0,Math.min(255,(G[j]-lo)*sc)),i=j*4;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}g.putImageData(D,0,0);return cv}
+function fuse(L){ // Median aus mehreren Bildern: wandernde Spiegelpunkte verschwinden, die Schrift bleibt
+ if(L.length===1)return toCanvas(L[0].G,L[0].w,L[0].h);const w=L[0].w,h=L[0].h,n=w*h,M=new Uint8ClampedArray(n),a=new Array(L.length);
+ for(let j=0;j<n;j++){for(let k=0;k<L.length;k++)a[k]=L[k].G[j];a.sort((x,y)=>x-y);M[j]=a[(a.length-1)>>1]} // unterer Median: lieber dunkler als überstrahlt
+ return toCanvas(M,w,h)}
+const cropV=(src,w,h,still,dy,v)=>v===2?toCanvas(...Object.values(grayMax(cropC(src,w,h,still,dy)))):crop(src,w,h,still,dy);
+let expLow=false;
+async function antiGlare(g){ // starke Spiegelung: Licht aus, Belichtung etwas runter
+ const t=stream&&stream.getVideoTracks()[0];if(!t)return;
+ if(torch&&g>.06){torch=false;try{await t.applyConstraints({advanced:[{torch:false}]})}catch(e){}$('#tl').setAttribute('aria-pressed','false')}
+ const c=t.getCapabilities?t.getCapabilities():{};if(!expLow&&g>.04&&c.exposureCompensation){expLow=true;try{await t.applyConstraints({advanced:[{exposureCompensation:Math.max(c.exposureCompensation.min,-1)}]})}catch(e){}}}
 function sharp(cv){ // Varianz des Laplace-Filters: hoch = scharf
  const c=document.createElement('canvas'),w=c.width=220,h=c.height=Math.max(20,Math.round(220*cv.height/cv.width)),g=c.getContext('2d');
  g.drawImage(cv,0,0,w,h);const d=g.getImageData(0,0,w,h).data,v=[];
@@ -1224,7 +1249,7 @@ async function ocr(cv,raw,v=0){
 async function readTitle(src,w,h,still){ // Einzelbild: mehrere Lesevarianten, die beste gewinnt
  sst('Erkenne Text … (beim ersten Mal wird die Texterkennung geladen)');await loadNames();
  let bt='',bm=null;
- for(const[dy,v]of VAR.slice(0,4)){const t=await ocr(crop(src,w,h,still,dy),false,v);if(t===null)return;const m=t.length>=3?matchName(t):null;
+ for(const[dy,v]of VAR.slice(0,5)){const t=await ocr(cropV(src,w,h,still,dy,v),false,v);if(t===null)return;const m=t.length>=3?matchName(t):null;
   if(m&&(!bm||m.s>bm.s)){bm=m;bt=t}else if(!bt&&t.length>=3)bt=t;if(bm&&bm.s>=.86)break}
  $('#sname').value=bt;
  if(bm&&bm.s>=.66){sst('Suche „'+bm.n+'“ …');const c=await byName(bm.n);if(c){showCard(await pick(c,src,w,h,still));sst('Stimmt die Karte? Edition prüfen, dann „Hinzufügen“.');return}}
@@ -1307,7 +1332,12 @@ async function autoLoop(){ // erkennt Karten fortlaufend, ohne Button
     if(await autoZoom(s))sst(`Stelle Zoom und Schärfe ein … ${zNow.toFixed(1)}x`);else sst('Stelle scharf … Karte ruhig halten, etwa eine Handbreit Abstand.')}
    else{
     blurT=0;$('.gd').classList.add('rd');
-    const[dy,pv]=VAR[vI%VAR.length],t=await ocr(dy?crop(v,v.videoWidth,v.videoHeight,false,dy):cv,false,pv);
+    let[dy,pv]=VAR[vI%VAR.length];const W=v.videoWidth,Hh=v.videoHeight,c0=cropC(v,W,Hh,false,dy),gl=glare(c0);let src;
+    if(gl>.012){ // Spiegelung oder Foil-Glanz: 5 Bilder kurz hintereinander, Median bilden
+     sst('Spiegelung erkannt, gleiche aus … Karte ruhig halten oder leicht kippen.');antiGlare(gl);
+     const L=[grayMax(c0)];for(let i=0;i<4;i++){await wait(70);L.push(grayMax(cropC(v,W,Hh,false,dy)))}src=fuse(L);pv=2}
+    else src=pv===2?toCanvas(...Object.values(grayMax(c0))):dy?crop(v,W,Hh,false,dy):cv;
+    const t=await ocr(src,false,pv);
     if(t&&t.length>=3){
      let c=null;const m=matchName(t),now=Date.now();
      if(now-vT>4000)votes.clear();vT=now;
@@ -1335,7 +1365,7 @@ async function startCam(id){
  stream=await navigator.mediaDevices.getUserMedia({video:id?{...q,deviceId:{exact:id}}:{...q,facingMode:{ideal:'environment'}},audio:false});
  v.srcObject=stream;await v.play();const t=stream.getVideoTracks()[0];
  try{await t.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
- zInit();const c=t.getCapabilities?t.getCapabilities():{};torch=false;$('#tl').hidden=!c.torch;$('#tl').setAttribute('aria-pressed','false');
+ zInit();const c=t.getCapabilities?t.getCapabilities():{};torch=false;expLow=false;$('#tl').hidden=!c.torch;$('#tl').setAttribute('aria-pressed','false');
  try{cams=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch(e){cams=[]}$('#cs').hidden=cams.length<2;
  b.style.aspectRatio=v.videoWidth+'/'+v.videoHeight;b.style.width=`min(100%,${58*v.videoWidth/v.videoHeight}vh)`;gdPos();
  setTimeout(()=>refocus(titlePt()),400);autoLoop()}
