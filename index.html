@@ -2,13 +2,14 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">
 <script>try{if(localStorage.getItem('mtg-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){} // vor dem Zeichnen setzen, damit nichts aufblitzt</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rystic Archive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0c0d10" media="(prefers-color-scheme: dark)"><meta name="application-name" content="Rystic Archive"><meta name="apple-mobile-web-app-title" content="Rystic Archive"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#16312f;--pn:#1f423f;--ln:#34625d;--tx:#eef2ea;--mu:#9fbab3;--ac:#e3b341;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 "Segoe UI",system-ui,sans-serif}
-h1,h2{font-family:"Palatino Linotype",Palatino,Georgia,serif;margin:0}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 var(--ff)}
+h1,h2{font-family:var(--ff);margin:0}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln);padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
 header h1{font-size:26px;margin-right:6px}
 #stats{color:var(--mu);font-size:13px;flex:1;min-width:180px}
@@ -25,7 +26,7 @@ button.pri{background:var(--ac);color:#241c04;border-color:var(--ac);font-weight
 main{padding:0 20px 40px}
 section{margin-top:22px}
 h2{font-size:20px;border-bottom:1px solid var(--ln);padding-bottom:5px;margin-bottom:12px}
-h2 small{font:13px "Segoe UI",system-ui,sans-serif;color:var(--mu);margin-left:8px}
+h2 small{font:13px var(--ff);color:var(--mu);margin-left:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .card{position:relative;cursor:pointer;transition:transform .12s}
 .ci{position:relative;aspect-ratio:488/680;background:var(--pn);border-radius:5%}
@@ -40,7 +41,7 @@ h2 small{font:13px "Segoe UI",system-ui,sans-serif;color:var(--mu);margin-left:8
 .list .card .q,.list .card .ci,.list .card .cap{display:none}
 .list .card .lq{display:block}
 .lq{display:none}
-.m{display:inline-block;min-width:18px;height:18px;border-radius:9px;font:700 10px/18px "Segoe UI",sans-serif;text-align:center;margin-right:2px;font-style:normal;padding:0 3px}
+.m{display:inline-block;min-width:18px;height:18px;border-radius:9px;font:700 10px/18px var(--ff);text-align:center;margin-right:2px;font-style:normal;padding:0 3px}
 dialog{background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:0;max-width:760px;width:94vw}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 .dl{display:flex;gap:20px;padding:20px;flex-wrap:wrap}
@@ -48,7 +49,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .dl>div{flex:1;min-width:220px}
 .dl p{white-space:pre-line;color:var(--mu)}
 .row{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
-#imp textarea{width:100%;height:240px;resize:vertical;font:13px/1.4 Consolas,monospace}
+#imp textarea{width:100%;height:240px;resize:vertical;font:13px/1.4 var(--ff)}
 #imp .dl{display:block}
 #st{color:var(--mu);font-size:13px;margin-top:8px;white-space:pre-line}
 .empty{text-align:center;color:var(--mu);padding:70px 20px}
@@ -77,10 +78,10 @@ dialog{width:100vw;max-width:100vw;max-height:100dvh;border-radius:0;border:0}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 #tabs{display:flex;gap:6px;padding:10px 20px 0}#tabs button.on{background:var(--ac);color:#241c04;border-color:var(--ac);font-weight:600}
 .chips{flex-wrap:wrap}.chip.t{width:auto;border-radius:15px;padding:0 10px;font-size:12px;font-weight:600;background:var(--pn);color:var(--tx)}#fx{opacity:1}
-.pb{position:absolute;left:4px;bottom:4px;background:#000b;color:#fff;font:600 11px "Segoe UI",sans-serif;padding:1px 6px;border-radius:8px;font-style:normal}
-.fo{position:absolute;left:4px;top:4px;background:linear-gradient(90deg,#f7a,#7af,#af7);color:#111;font:700 10px "Segoe UI",sans-serif;padding:1px 6px;border-radius:8px;font-style:normal}
+.pb{position:absolute;left:4px;bottom:4px;background:#000b;color:#fff;font:600 11px var(--ff);padding:1px 6px;border-radius:8px;font-style:normal}
+.fo{position:absolute;left:4px;top:4px;background:linear-gradient(90deg,#f7a,#7af,#af7);color:#111;font:700 10px var(--ff);padding:1px 6px;border-radius:8px;font-style:normal}
 .list .card .pb,.list .card .fo,.list .card .lgb{display:none}
-.lgb{position:absolute;right:4px;bottom:4px;background:#000b;color:#fff;font:700 10px "Segoe UI",sans-serif;padding:1px 6px;border-radius:8px;font-style:normal}
+.lgb{position:absolute;right:4px;bottom:4px;background:#000b;color:#fff;font:700 10px var(--ff);padding:1px 6px;border-radius:8px;font-style:normal}
 .fi{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:12px 14px;cursor:pointer;display:grid;gap:3px}.fi:hover{border-color:var(--ac)}.fi small{color:var(--mu)}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:12px 0}
 .chd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:14px 0 4px}.chd h2{border:0;margin:0;padding:0}
@@ -90,7 +91,7 @@ dialog{width:100vw;max-width:100vw;max-height:100dvh;border-radius:0;border:0}
 .card.sel .ci,.list .card.sel{outline:3px solid var(--ac);outline-offset:-3px}
 .card.sel::after{content:"✓";position:absolute;right:6px;top:6px;background:var(--ac);color:#241c04;font-weight:700;width:22px;height:22px;border-radius:50%;text-align:center;line-height:22px}
 .list .card.sel::after,.list .card .fd{display:none}
-.fd{position:absolute;right:4px;top:4px;max-width:70%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#000b;color:#fff;font:600 10px "Segoe UI",sans-serif;padding:1px 6px;border-radius:8px;font-style:normal}
+.fd{position:absolute;right:4px;top:4px;max-width:70%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#000b;color:#fff;font:600 10px var(--ff);padding:1px 6px;border-radius:8px;font-style:normal}
 .card.sel .fd{right:34px}
 #sbar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--pn);border-top:2px solid var(--ac);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #sbar[hidden]{display:none}body.selm main{padding-bottom:170px}
@@ -115,16 +116,16 @@ body.dk.list .card{grid-template-columns:44px 1fr 150px 80px}body.dk.list .card 
 #wb::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #111}
 .pal{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin-top:6px}.pal button{aspect-ratio:1;width:100%;height:auto;padding:0;border-radius:7px;border:1px solid #0006}
 .pal button[aria-pressed=true]{outline:3px solid #fff;outline-offset:1px}
-#wpv{width:46px;height:46px;border-radius:50%;border:2px solid #fff;flex:none}#whx{width:100%;margin-top:4px;font:15px ui-monospace,Consolas,monospace;text-transform:lowercase;background:var(--bg)}
+#wpv{width:46px;height:46px;border-radius:50%;border:2px solid #fff;flex:none}#whx{width:100%;margin-top:4px;font:15px var(--ff);text-transform:lowercase;background:var(--bg)}
 #wm{width:28px;height:28px;margin:-14px 0 0 -14px;left:0;top:0;background:none!important;will-change:transform}.card{touch-action:manipulation}
 .seg{display:inline-flex;border:1px solid var(--ln);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0}.seg button[aria-pressed=true]{background:var(--ac);color:#241c04;font-weight:600}
-.tcol{column-width:280px;column-gap:28px;margin-top:14px}.tsec{break-inside:avoid;margin:0 0 18px}.tsec h3{font:600 15px "Segoe UI",system-ui,sans-serif;margin:0 0 6px;padding-bottom:4px;border-bottom:1px solid var(--ln)}.tsec h3 small{color:var(--mu);font-weight:400}
+.tcol{column-width:280px;column-gap:28px;margin-top:14px}.tsec{break-inside:avoid;margin:0 0 18px}.tsec h3{font:600 15px var(--ff);margin:0 0 6px;padding-bottom:4px;border-bottom:1px solid var(--ln)}.tsec h3 small{color:var(--mu);font-weight:400}
 .tl.card{display:grid;grid-template-columns:24px 1fr auto auto;gap:8px;align-items:center;padding:3px 6px;border-radius:4px;font-size:14px;transition:none}.tl.card:hover{transform:none;background:var(--pn)}
 .tq{color:var(--mu);text-align:right}.tn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tf{font-style:normal;font-size:11px;color:var(--ac)}.tp{color:var(--mu);font-size:12px;min-width:52px;text-align:right}.tm .ms.c{width:15px;height:15px}
 body.list .tl.card{grid-template-columns:24px 1fr auto auto}
 .fr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fl{color:var(--mu);font-size:12px;width:84px;flex:none}#chips{display:flex;flex-direction:column;gap:10px}
 #tg.act{border-color:var(--ac);color:var(--ac)}.bar #q{flex:1;min-width:200px}
-#stats{display:flex;flex-direction:column;gap:2px}#stats .sv{color:var(--mu)}#stats .sv b{font-size:22px;color:var(--tx);font-family:"Palatino Linotype",Palatino,Georgia,serif}#stats .sd{font-size:12px}
+#stats{display:flex;flex-direction:column;gap:2px}#stats .sv{color:var(--mu)}#stats .sv b{font-size:22px;color:var(--tx);font-family:var(--ff)}#stats .sd{font-size:12px}
 .shd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.shd h2{margin:0}
 .zb{display:flex;align-items:center;gap:8px;margin-top:10px}.zb input{flex:1}.zb button{min-width:40px;padding:7px 0}#za{min-width:56px}#za[aria-pressed=true]{background:var(--ac);color:#241c04;border-color:var(--ac)}#zv{min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
 .zb[hidden],#zhint[hidden]{display:none}
@@ -134,11 +135,11 @@ body.list .tl.card{grid-template-columns:24px 1fr auto auto}
 #fring.on{animation:fr .8s ease-out}@keyframes fr{0%{opacity:1;transform:scale(1.4)}60%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#fring.on{animation:none}.vw video{transition:none}}
 @media(max-width:640px){#stats .sv b{font-size:19px}.fl{width:100%}}
-.av{width:40px;height:40px;border-radius:50%;padding:0;background:var(--ac);color:#241c04;border:2px solid var(--ac);font:700 17px "Segoe UI",system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.av{width:40px;height:40px;border-radius:50%;padding:0;background:var(--ac);color:#241c04;border:2px solid var(--ac);font:700 17px var(--ff);display:inline-flex;align-items:center;justify-content:center;flex:none}
 #pf{order:5;margin-left:auto}#pf:hover{border-color:#fff}.av.big{width:56px;height:56px;font-size:24px}
 dialog.sheet{margin:0 0 0 auto;width:min(420px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-left:1px solid var(--ln);border-radius:0;background:var(--bg)}
 .sp{padding:18px 20px 40px}.pcard{display:flex;gap:14px;align-items:center;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:14px}.pcard div{display:grid;gap:3px;min-width:0}.pcard b{font-size:18px;overflow:hidden;text-overflow:ellipsis}.pcard small{color:var(--mu);font-size:13px}
-.sh{font:600 12px "Segoe UI",system-ui,sans-serif;color:var(--mu);margin:22px 0 8px;letter-spacing:.02em}
+.sh{font:600 12px var(--ff);color:var(--mu);margin:22px 0 8px;letter-spacing:.02em}
 .sg{background:var(--pn);border:1px solid var(--ln);border-radius:12px;overflow:hidden}
 .srow{display:grid;gap:6px;padding:12px 14px;border-bottom:1px solid var(--ln);font-size:14px}.srow:last-child{border-bottom:0}.srow span{color:var(--mu);font-size:12px}
 .srow input,.srow select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:8px 10px;width:100%}
@@ -175,7 +176,7 @@ header{background:rgba(15,38,36,.82);-webkit-backdrop-filter:blur(12px);backdrop
 #tabs button{border-radius:9px;padding:8px 18px;border:0!important;color:var(--mu)}#tabs button.on{color:#241c04;background:var(--ac);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .srch #q{padding-left:38px;background:var(--pn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%2395b2aa' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M13 13l4 4'/%3E%3C/svg%3E") no-repeat 12px center}
 #opts{border-radius:16px;box-shadow:var(--sh)}
-section h2{font:600 16px "Segoe UI",system-ui,sans-serif;border-bottom:0;padding:0;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+section h2{font:600 16px var(--ff);border-bottom:0;padding:0;margin:0 0 12px;display:flex;align-items:center;gap:8px}
 section h2 small{margin:0;background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:1px 9px;font-size:12px}
 .grid{gap:16px 14px}
 .ci{border-radius:4.75%;box-shadow:0 6px 16px rgba(0,0,0,.4);transition:box-shadow .2s,transform .2s}
@@ -211,7 +212,7 @@ dialog::backdrop{background:rgba(5,15,14,.55);-webkit-backdrop-filter:blur(3px);
  .dl{padding:18px 16px 28px}.grid{gap:14px 10px}
 }
 @media(prefers-reduced-motion:reduce){.ci,.fi,button{transition:none}}
-.pnm{font:600 18px "Segoe UI",system-ui,sans-serif;color:var(--tx);background:transparent;border:1px solid transparent;border-radius:8px;padding:4px 8px;margin-left:-8px;width:100%}
+.pnm{font:600 18px var(--ff);color:var(--tx);background:transparent;border:1px solid transparent;border-radius:8px;padding:4px 8px;margin-left:-8px;width:100%}
 .pnm:hover{border-color:var(--ln)}.pnm:focus{background:var(--bg);border-color:var(--ac);outline:0}.pnm::placeholder{color:var(--mu);font-weight:400}.pnm:disabled{opacity:.7}
 #pem{color:var(--mu);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}#pem[hidden]{display:none}
 .sfoot{display:flex;justify-content:flex-end;margin-top:24px}#aout[hidden],#acc[hidden],#acch[hidden]{display:none}
@@ -219,8 +220,8 @@ dialog::backdrop{background:rgba(5,15,14,.55);-webkit-backdrop-filter:blur(3px);
 .chev{width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 4px -2px 2px;transition:transform .15s;flex:none}
 section.zu>.grid{display:none}.zu>.sech .chev{transform:rotate(-45deg);margin-bottom:0}.zu{margin-bottom:6px}.tsec.zu{margin-bottom:8px}.tsec h3.sech{display:flex}
 .dst{margin-top:18px}.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-.dbox{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:14px 16px}.dbox h4{margin:0 0 10px;font:600 14px "Segoe UI",system-ui,sans-serif}
-.cvs{width:100%;height:auto;display:block}.cvn{fill:var(--tx);font:600 12px "Segoe UI",sans-serif}.cvl{fill:var(--mu);font:12px "Segoe UI",sans-serif}
+.dbox{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:14px 16px}.dbox h4{margin:0 0 10px;font:600 14px var(--ff)}
+.cvs{width:100%;height:auto;display:block}.cvn{fill:var(--tx);font:600 12px var(--ff)}.cvl{fill:var(--mu);font:12px var(--ff)}
 .srw{display:grid;grid-template-columns:96px 1fr auto;gap:8px;align-items:center;font-size:13px;margin:5px 0}.srw>span:first-child{color:var(--mu)}.srw b{font-weight:600;min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
 .br{height:10px;background:#0a1918;border-radius:6px;overflow:hidden;box-shadow:inset 0 0 0 1px #2b544e}.br img{display:block;height:100%;border-radius:6px}
 .mrw{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ln)}.mrw:last-of-type{border-bottom:0}.mi .ms{width:24px;height:24px;margin:0}.mcol{flex:1;min-width:0}.mcol .srw{grid-template-columns:80px 1fr auto;margin:2px 0}
@@ -237,7 +238,7 @@ section.zu>.grid{display:none}.zu>.sech .chev{transform:rotate(-45deg);margin-bo
 .fi.all{background:linear-gradient(135deg,#2a4f2c,#173431);border-color:var(--ac)}.fi.all b{color:var(--ac)}
 .fr[hidden]{display:none}
 .mb~.lgb{bottom:26px}
-.mb{position:absolute;right:4px;bottom:4px;font:700 11px "Segoe UI",sans-serif;font-style:normal;padding:2px 8px;border-radius:20px;white-space:nowrap;box-shadow:0 1px 4px #0008}
+.mb{position:absolute;right:4px;bottom:4px;font:700 11px var(--ff);font-style:normal;padding:2px 8px;border-radius:20px;white-space:nowrap;box-shadow:0 1px 4px #0008}
 .mb.ok{background:#1f8f4e;color:#fff}.mb.no{background:#c8402c;color:#fff}.list .card .mb{display:none}
 .tmb{font-style:normal;font-size:11px;font-weight:700;padding:1px 6px;border-radius:10px}.tmb.ok{color:#5fd28a}.tmb.no{background:#c8402c;color:#fff}
 /* ===== Modernes, ruhiges Design: neutrale Grautöne, ein Akzent, Systemschrift, wenige Rahmen ===== */
@@ -245,7 +246,8 @@ section.zu>.grid{display:none}.zu>.sech .chev{transform:rotate(-45deg);margin-bo
 :root{color-scheme:light;--bg:#f5f6f8;--pn:#ffffff;--pn2:#eff0f3;--ln:rgba(16,19,32,.09);--ln2:rgba(16,19,32,.16);--tx:#15171c;--mu:#666b7a;--ac:#6c5ce7;--ach:#5b4bd8;--acs:108,92,231;--on:#ffffff;
  --hov:#e6e7ec;--hov2:#e6e7ec;--hdr:rgba(245,246,248,.85);--glass:rgba(255,255,255,.92);--star:#d99a00;--err:#d6342c;
  --cs1:0 1px 3px rgba(16,19,32,.12),0 4px 12px rgba(16,19,32,.08);--cs2:0 12px 28px rgba(16,19,32,.18);--sh:0 10px 30px rgba(16,19,32,.14);--r:12px;
- --ff:"Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif}
+ --ff:"Inter",Roboto,system-ui,-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif}
+button,input,select,textarea,optgroup,option,summary,label,dialog{font-family:inherit}
 /* Dunkel */
 :root[data-theme=dark]{color-scheme:dark;--bg:#0c0d10;--pn:#15161a;--pn2:#1d1f24;--ln:rgba(255,255,255,.08);--ln2:rgba(255,255,255,.14);--tx:#ececef;--mu:#8e909b;--ac:#a99bff;--ach:#bbb0ff;--acs:169,155,255;--on:#15112e;
  --hov:#25272d;--hov2:#2a2c33;--hdr:rgba(12,13,16,.85);--glass:rgba(21,22,26,.92);--star:#f2c14e;--err:#ff9b8f;
@@ -691,7 +693,7 @@ function deckStats(all,zu){ // Manakurve, Kartentypen und Manabasis der Decklist
  const cv=Array(8).fill(0);nl.forEach(c=>cv[Math.min(7,Math.floor(c.cmc||0))]+=c.q);const cm=Math.max(1,...cv);
  const nq=nl.reduce((a,c)=>a+c.q,0),avg=nq?nl.reduce((a,c)=>a+(c.cmc||0)*c.q,0)/nq:0,lands=L.filter(isL).reduce((a,c)=>a+c.q,0);
  const W=300,H=110,bw=W/8,dk=document.documentElement.dataset.theme==='dark',tc=dk?'#eef3ec':'#15171c',lc=dk?'#8e909b':'#666b7a'; // Bild: Schriftfarben passend zu Hell/Dunkel
- const curve=`<img class="cvs" alt="Manakurve: ${cv.map((v,i)=>(i===7?'7+':i)+': '+v).join(', ')}" src="${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H+34}' font-family='Segoe UI,Roboto,Arial,sans-serif'>${cv.map((v,i)=>{const h=v/cm*H;return`<rect x='${i*bw+5}' y='${H-h+16}' width='${bw-10}' height='${h}' rx='4' fill='#f0bf4a'/><text x='${i*bw+bw/2}' y='${H-h+11}' text-anchor='middle' font-size='12' font-weight='600' fill='${tc}'>${v||''}</text><text x='${i*bw+bw/2}' y='${H+31}' text-anchor='middle' font-size='12' fill='${lc}'>${i===7?'7+':i}</text>`}).join('')}</svg>`)}">`;
+ const curve=`<img class="cvs" alt="Manakurve: ${cv.map((v,i)=>(i===7?'7+':i)+': '+v).join(', ')}" src="${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H+34}' font-family='Inter,Roboto,Arial,sans-serif'>${cv.map((v,i)=>{const h=v/cm*H;return`<rect x='${i*bw+5}' y='${H-h+16}' width='${bw-10}' height='${h}' rx='4' fill='#f0bf4a'/><text x='${i*bw+bw/2}' y='${H-h+11}' text-anchor='middle' font-size='12' font-weight='600' fill='${tc}'>${v||''}</text><text x='${i*bw+bw/2}' y='${H+31}' text-anchor='middle' font-size='12' fill='${lc}'>${i===7?'7+':i}</text>`}).join('')}</svg>`)}">`;
  const ty=new Map();L.forEach(c=>{const[o,l]=DG({...c,b:''});ty.set(l,{o,n:(ty.get(l)||{n:0}).n+c.q})});const tl=[...ty.entries()].sort((a,b)=>a[1].o-b[1].o),tm=Math.max(1,...tl.map(x=>x[1].n));
  const types=tl.map(([l,v])=>`<div class="srw"><span>${esc(l)}</span>${bar(v.n,tm,'#f0bf4a')}<b>${v.n}</b></div>`).join('');
  const P={},S={};L.forEach(c=>{const p=pips(c.mc);for(const k in p)P[k]=(P[k]||0)+p[k]*c.q;for(const k of prod(c))S[k]=(S[k]||0)+c.q});
@@ -741,6 +743,7 @@ function renderWant(){ // Karten, die man noch haben möchte, mit Preis und Abgl
   if(b.dataset.a==='+')x.q++;else if(b.dataset.a==='-'){if(x.q>1)x.q--;else delete col[k]}else delete col[k];save();render()};
 }
 let bQ='',bOwn=false,bRes=[],bNext=null,bMsg='',bCat='',bBusy=false;
+const bSel=()=>bCat?bCat.split('|'):[],bHas=k=>bSel().includes(k);
 const BC=[['ramp','Ramp',10,'otag:ramp',/add \{|erzeuge \{|search your library for (?:a|up to \w+) (?:basic )?lands?|durchsuche deine bibliothek nach .*land/i],
  ['draw','Kartenziehen',10,'otag:draw',/draws? (?:a|an additional|two|three|\w+) cards?|ziehe (?:eine|zwei|drei|\w+) (?:zusätzliche )?karten?/i],
  ['removal','Entfernung',8,'otag:removal',/(?:destroy|exile) target|zerstöre (?:eine?n? |die )?(?:\w+ )?(?:kreatur|bleibende|artefakt|verzauberung)|schicke .*ins exil/i],
@@ -785,21 +788,23 @@ function bldId(){let id='';try{id=localStorage.getItem('mtg-bld')||''}catch(e){}
 function bInfo(id){const D=Object.values(col).filter(e=>e.fo===id&&e.b!=='side'&&e.b!=='maybe'),cmds=D.filter(e=>e.b==='cmd');
  return{D,cmds,ci:[...new Set(cmds.flatMap(e=>ciOf(e.c)))],cnt:D.reduce((t,e)=>t+e.q,0),val:D.reduce((t,e)=>t+price(e)*e.q,0),noCmd:!!ct[id].noCmd}}
 async function bSearch(more){ // Vorschläge: beliebteste passende Karten zuerst (Scryfall, sortiert nach EDHREC)
- const id=bldId();if(!id)return;const I=bInfo(id),pick=!I.cmds.length&&!I.noCmd,cat=BC.find(c=>c[0]===bCat),PL=planParse(ct[id].plan),th=bCat.startsWith('t:')?PL.th[+bCat.slice(2)]:null,LM=bLim(id,I);
- if(bCat==='edh'&&!pick){ // EDHREC: meistgespielte Karten mit diesem Commander, die noch nicht im Deck sind
+ const id=bldId();if(!id)return;const I=bInfo(id),pick=!I.cmds.length&&!I.noCmd,PL=planParse(ct[id].plan),LM=bLim(id,I),
+  CR=bSel().filter(k=>k!=='edh').map(k=>{if(k.startsWith('t:')){const t=PL.th[+k.slice(2)];return t&&{q:t.q,ok:s=>t.re.test(s.o+' '+s.t)}}const c=BC.find(x=>x[0]===k);return c&&{q:c[3],ok:s=>inCat(s,c)}}).filter(Boolean),
+  fit=s=>CR.every(c=>c.ok(s)); // alle gewählten Kriterien müssen passen
+ if(bHas('edh')&&!pick){ // EDHREC: meistgespielte Karten mit diesem Commander, die noch nicht im Deck sind
   if(!I.cmds.length){bRes=[];bMsg=tr('Dafür braucht das Deck einen Commander.');render();return}
   bBusy=true;bMsg=tr('Lade EDHREC …');bRes=[];render();
   try{const m=await edhTop(I.cmds.map(e=>e.c.n)),inD=new Set(I.D.map(e=>e.c.n)),hv=ownCount();
    if(!m){bMsg=tr('Keine EDHREC-Daten für diesen Commander.');bBusy=false;render();return}
-   const BL=/^(Snow-Covered )?(Plains|Island|Swamp|Mountain|Forest|Wastes)$/,L=[...m.values()].filter(v=>!BL.test(v.n)&&!inD.has(v.n)&&(!bOwn||hv.has(v.n))&&(!bQ||v.n.toLowerCase().includes(bQ.toLowerCase()))).sort((a,b)=>b.inc-a.inc).slice(0,90),by=new Map((await sfNames(L.map(v=>v.n))).map(c=>[c.name,c]));
-   await fixPrices([...by.values()]);bRes=L.map(v=>by.get(v.n)&&{s:slim(by.get(v.n)),raw:by.get(v.n),inc:v.inc}).filter(Boolean).filter(r=>LM.ok(r.s,r.raw));bNext=null;bMsg=bRes.length?'':tr('Keine weiteren Empfehlungen.')}
+   const BL=/^(Snow-Covered )?(Plains|Island|Swamp|Mountain|Forest|Wastes)$/,L=[...m.values()].filter(v=>!BL.test(v.n)&&!inD.has(v.n)&&(!bOwn||hv.has(v.n))&&(!bQ||v.n.toLowerCase().includes(bQ.toLowerCase()))).sort((a,b)=>b.inc-a.inc).slice(0,CR.length?250:90),by=new Map((await sfNames(L.map(v=>v.n))).map(c=>[c.name,c]));
+   await fixPrices([...by.values()]);bRes=L.map(v=>by.get(v.n)&&{s:slim(by.get(v.n)),raw:by.get(v.n),inc:v.inc}).filter(Boolean).filter(r=>LM.ok(r.s,r.raw)&&fit(r.s));bNext=null;bMsg=bRes.length?'':tr('Keine weiteren Empfehlungen.')}
   catch(e){bMsg=tr('EDHREC ist gerade nicht erreichbar.')}
   bBusy=false;render();return}
  if(bOwn&&!pick){const seen=new Set(),out=[],q=bQ.toLowerCase();
   for(const e of Object.values(col))if(own(e)&&!seen.has(e.c.n)){const s=e.c,txt=(s.n+' '+(s.d||'')+' '+s.t+' '+s.o).toLowerCase();
-   if(q&&!txt.includes(q))continue;if(cat&&!inCat(s,cat))continue;if(th&&!th.re.test(s.o+' '+s.t))continue;if(!LM.ok(s))continue;if(I.cmds.length&&!ciOf(s).every(x=>I.ci.includes(x)))continue;seen.add(s.n);out.push({s})}
+   if(q&&!txt.includes(q))continue;if(!fit(s))continue;if(!LM.ok(s))continue;if(I.cmds.length&&!ciOf(s).every(x=>I.ci.includes(x)))continue;seen.add(s.n);out.push({s})}
   bRes=out;bNext=null;bMsg=out.length?'':tr('Keine passenden Karten in deiner Sammlung.');render();return}
- const q=pick?['is:commander',bQ].filter(Boolean).join(' '):[bQ,cat?cat[3]:th?th.q:'',LM.mx<Infinity&&CUR[reg]==='EUR'?'eur<='+LM.mx.toFixed(2):'','f:commander',I.cmds.length?'id<='+(I.ci.length?I.ci.join('').toLowerCase():'c'):''].filter(Boolean).join(' ');
+ const q=pick?['is:commander',bQ].filter(Boolean).join(' '):[bQ,...CR.map(c=>c.q),LM.mx<Infinity&&CUR[reg]==='EUR'?'eur<='+LM.mx.toFixed(2):'','f:commander',I.cmds.length?'id<='+(I.ci.length?I.ci.join('').toLowerCase():'c'):''].filter(Boolean).join(' ');
  bBusy=true;bMsg=tr('Suche …');if(!more)bRes=[];render();
  try{const r=await fetch(more&&bNext?bNext:'https://api.scryfall.com/cards/search?order=edhrec&q='+encodeURIComponent(q)),d=await r.json();
   if(!r.ok){bNext=null;bMsg=tr('Keine Karten gefunden.')}else{const add=(d.data||[]).map(c=>({s:slim(c),raw:c})).filter(x=>pick||LM.ok(x.s,x.raw));bRes=more?bRes.concat(add):add;bNext=d.has_more?d.next_page:null;bMsg=''}}
@@ -826,13 +831,13 @@ function renderBld(){ // geführt: Deck wählen, Commander wählen, Bauplan abar
 <form id="bpf" class="srch"><input id="bpl" type="search" value="${esc(ct[id].plan||'')}" placeholder="z. B. Drachen und Flieger, aggressiv, günstig" aria-label="Spielweise beschreiben" enterkeyhint="go"><button class="pri">Los</button></form>
 <div class="bopt"><label>Bracket<select id="bbr"><option value="">beliebig</option>${[1,2,3,4,5].map(n=>`<option value="${n}"${String(ct[id].br||'')===String(n)?' selected':''}>${n} · ${BN[n][0]}</option>`).join('')}</select></label><label>Max. pro Karte<input id="bbp" type="number" inputmode="decimal" min="0" step="0.5" placeholder="–" value="${ct[id].bp||''}"></label><label>Gesamtbudget<input id="bbt" type="number" inputmode="decimal" min="0" step="5" placeholder="–" value="${ct[id].bt||''}"></label></div>
 ${ct[id].br||ct[id].bt?`<p class="hint bopi">${ct[id].br?`${['','Themen- und Spaßdeck, keine Game Changer','Keine Game Changer, Extrazüge oder Landzerstörung','Bis 3 Game Changer','Keine Einschränkungen','Turnierniveau'][ct[id].br]} (Game Changer im Deck: ${I.D.filter(e=>e.c.gc).length}). `:''}${ct[id].bt?(I.val>+ct[id].bt?`<b class="xwarn">Budget um ${eur(I.val-ct[id].bt)} überschritten.</b>`:`Noch ${eur(+ct[id].bt-I.val)} Budget übrig.`):''}</p>`:''}
-${PL.th.length?`<div class="bchips">${PL.th.map((t,i)=>`<button class="bchip${bCat==='t:'+i?' on pri':''}" data-cat="t:${i}">${esc(t.l)}</button>`).join('')}</div>${PL.th.length?`<ul class="btips">${PL.th.slice(0,3).map(t=>`<li><b>${esc(t.l)}:</b> ${esc(t.tip)}</li>`).join('')}</ul>`:''}`:ct[id].plan?'<p class="hint">Nichts erkannt. Versuch Stichworte wie Tokens, Friedhof, Flieger, Artefakte, Lebenspunkte, Aggro, Kontrolle oder ein Volk wie Drachen, Elfen, Zombies.</p>':'<p class="hint">Beschreib in eigenen Worten, wie das Deck gewinnen soll. Du bekommst passende Themen und Kartenvorschläge.</p>'}
-<h3 class="bh">Bauplan</h3>
-<div class="bchips"><button class="bchip${bCat==='edh'?' on pri':''}" data-cat="edh">⭐ EDHREC</button>${BC.map(c=>{const n=I.D.filter(e=>inCat(e.c,c)).reduce((t,e)=>t+e.q,0),ok=n>=c[2];return`<button class="bchip${bCat===c[0]?' on pri':''}${ok?' ok':''}" data-cat="${c[0]}">${c[1]} <i>${n}/${c[2]}</i></button>`}).join('')}</div>
+${PL.th.length?`<div class="bchips">${PL.th.map((t,i)=>`<button class="bchip${bHas('t:'+i)?' on pri':''}" data-cat="t:${i}">${esc(t.l)}</button>`).join('')}</div>${PL.th.length?`<ul class="btips">${PL.th.slice(0,3).map(t=>`<li><b>${esc(t.l)}:</b> ${esc(t.tip)}</li>`).join('')}</ul>`:''}`:ct[id].plan?'<p class="hint">Nichts erkannt. Versuch Stichworte wie Tokens, Friedhof, Flieger, Artefakte, Lebenspunkte, Aggro, Kontrolle oder ein Volk wie Drachen, Elfen, Zombies.</p>':'<p class="hint">Beschreib in eigenen Worten, wie das Deck gewinnen soll. Du bekommst passende Themen und Kartenvorschläge.</p>'}
+<h3 class="bh">Bauplan</h3><p class="hint bph">Bis zu zwei Bereiche antippen, um zu kombinieren, z. B. Drachen + Ramp.</p>
+<div class="bchips"><button class="bchip${bHas('edh')?' on pri':''}" data-cat="edh">⭐ EDHREC</button>${BC.map(c=>{const n=I.D.filter(e=>inCat(e.c,c)).reduce((t,e)=>t+e.q,0),ok=n>=c[2];return`<button class="bchip${bHas(c[0])?' on pri':''}${ok?' ok':''}" data-cat="${c[0]}">${c[1]} <i>${n}/${c[2]}</i></button>`}).join('')}</div>
 ${I.D.filter(e=>isLandT(e.c)).reduce((t,e)=>t+e.q,0)<36?'<button class="lnk" id="blnd">Länder automatisch auf 36 auffüllen</button>':''}`}
  h+=`<form id="bfm" class="srch"><input id="bq" type="search" value="${esc(bQ)}" placeholder="${pick?'Commander suchen …':'Weitere Karten suchen …'}" aria-label="Suchen"><button class="pri">Suchen</button></form>
 ${pick?`<div class="row"><button id="bcan">Welche Commander passen zu meiner Sammlung?</button></div>`:`<label class="ck"><input type="checkbox" id="bown"${bOwn?' checked':''}> Nur aus meiner Sammlung</label>`}
-<p class="hint" aria-live="polite">${bCat&&!pick?`${tr('Vorschläge:')} ${bCat==='edh'?'EDHREC':bCat.startsWith('t:')?(PL.th[+bCat.slice(2)]||{l:''}).l:BC.find(c=>c[0]===bCat)[1]} `:''}${esc(bMsg)}</p>
+<p class="hint" aria-live="polite">${bCat&&!pick?`${tr('Vorschläge:')} ${bSel().map(k=>k==='edh'?'EDHREC':k.startsWith('t:')?(PL.th[+k.slice(2)]||{l:''}).l:(BC.find(c=>c[0]===k)||['',''])[1]).filter(Boolean).join(' + ')} `:''}${esc(bMsg)}</p>
 <div class="bgrid" id="bres">${bRes.map((r,i)=>{const s=r.s,o=has.get(s.n)||0,d=inDeck.get(s.n)||0,p=price({c:s,f:''});
  return`<div class="bcard${d&&!isBasic(s)?' done':''}">${s.i?`<img src="${esc(s.i)}" alt="" loading="lazy" decoding="async">`:'<span class="nim"></span>'}<b translate="no">${esc(s.d||s.n)}</b><small>${[r.inc?Math.round(r.inc*100)+' % der Decks':'',p?eur(p):''].filter(Boolean).join(' · ')}${o?' <i class="tmb ok">✓ Sammlung</i>':''}${d?` <i class="tmb in">${d}× im Deck</i>`:''}</small><div class="bbt">${pick?`<button class="pri" data-cmd="${i}">Als Commander</button>`:`<button class="pri" data-add="${i}"${d&&!isBasic(s)?' disabled':''}>${d&&!isBasic(s)?'✓ Im Deck':'+ Deck'}</button>`}</div></div>`}).join('')}</div>
 ${bNext?'<div class="row"><button id="bmore">Mehr laden</button></div>':''}`;
@@ -845,7 +850,7 @@ function bindBld(id){
  if($('#bnoc'))$('#bnoc').onclick=()=>{ct[id].noCmd=true;save();bRes=[];bSearch()};
  if($('#bop'))$('#bop').onclick=()=>{tab='dek';cur=id;render()};
  if($('#blnd'))$('#blnd').onclick=()=>bLands(id);
- document.querySelectorAll('#main [data-cat]').forEach(b=>b.onclick=()=>{bCat=bCat===b.dataset.cat?'':b.dataset.cat;bQ='';bSearch()});
+ document.querySelectorAll('#main [data-cat]').forEach(b=>b.onclick=()=>{const k=b.dataset.cat;let S=bSel();S=S.includes(k)?S.filter(x=>x!==k):[...S,k].slice(-2);bCat=S.join('|');bQ='';bSearch()}); // höchstens zwei gleichzeitig
  if(ct[id].plan&&!CTY){const n0=planParse(ct[id].plan).th.length;loadCTY().then(()=>{if(tab==='bld'&&ct[id]&&planParse(ct[id].plan).th.length!==n0)render()})}//}); // Völker (Drachen …) erst nach dem Laden der Liste
  $('#bfm').onsubmit=e=>{e.preventDefault();bQ=$('#bq').value.trim();bSearch()};
  const bset=(k,v)=>{v?ct[id][k]=v:delete ct[id][k];save();bRes=[];if(bCat)bSearch();else render()};
@@ -853,7 +858,7 @@ function bindBld(id){
  if($('#bbp'))$('#bbp').onchange=e=>bset('bp',parseFloat(e.target.value)>0?+e.target.value:'');
  if($('#bbt'))$('#bbt').onchange=e=>bset('bt',parseFloat(e.target.value)>0?+e.target.value:'');
  if($('#bpf'))$('#bpf').onsubmit=async e=>{e.preventDefault();const v=$('#bpl').value.trim();ct[id].plan=v;save();if(document.activeElement)document.activeElement.blur();
-  await loadCTY();const P=planParse(v);bQ='';bCat=P.th.length?'t:0':bCat;bRes=[];if(P.th.length)bSearch();else render()};
+  await loadCTY();const P=planParse(v);bQ='';bCat=P.th.length?'t:0':bSel().filter(k=>!k.startsWith('t:')).join('|');bRes=[];if(P.th.length)bSearch();else render()};
  if($('#bown'))$('#bown').onchange=e=>{bOwn=e.target.checked;bSearch()};
  if($('#bmore'))$('#bmore').onclick=()=>bSearch(true);
  $('#bres').onclick=async e=>{const a=e.target.closest('[data-add]'),c=e.target.closest('[data-cmd]');if(!a&&!c)return;const r=bRes[+(a?a.dataset.add:c.dataset.cmd)];if(!r)return;
@@ -2228,7 +2233,7 @@ function chart(V){ // Linie als Bild (Dunkelmodus-sicher)
  if(V.length<2)return'<p class="hint">Der Verlauf wächst ab jetzt jeden Tag, an dem du die App öffnest. Schon morgen siehst du die erste Linie.</p>';
  const W=600,H=170,ys=V.map(x=>x[1]),lo=Math.min(...ys),hi=Math.max(...ys),r=hi-lo||1,X=i=>10+i*(W-20)/(V.length-1),Y=v=>H-14-(v-lo)/r*(H-40),up=ys[ys.length-1]>=ys[0],c=up?'#3fbf73':'#e0533d',dk=document.documentElement.dataset.theme==='dark',tc=dk?'#c9ccd4':'#444';
  const pts=V.map((x,i)=>X(i).toFixed(1)+','+Y(x[1]).toFixed(1)).join(' ');
- return`<img class="xch" alt="Wertverlauf" src="${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H}' font-family='Roboto,Arial,sans-serif' font-size='13'><polygon points='${X(0)},${H-14} ${pts} ${X(V.length-1)},${H-14}' fill='${c}' fill-opacity='.18'/><polyline points='${pts}' fill='none' stroke='${c}' stroke-width='3' stroke-linejoin='round'/><text x='10' y='14' fill='${tc}'>${esc(eur(hi))}</text><text x='10' y='${H-1}' fill='${tc}'>${esc(V[0][0].split('-').reverse().join('.'))}</text><text x='${W-10}' y='${H-1}' fill='${tc}' text-anchor='end'>${esc(V[V.length-1][0].split('-').reverse().join('.'))}</text></svg>`)}">`}
+ return`<img class="xch" alt="Wertverlauf" src="${svgSrc(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H}' font-family='Inter,Roboto,Arial,sans-serif' font-size='13'><polygon points='${X(0)},${H-14} ${pts} ${X(V.length-1)},${H-14}' fill='${c}' fill-opacity='.18'/><polyline points='${pts}' fill='none' stroke='${c}' stroke-width='3' stroke-linejoin='round'/><text x='10' y='14' fill='${tc}'>${esc(eur(hi))}</text><text x='10' y='${H-1}' fill='${tc}'>${esc(V[0][0].split('-').reverse().join('.'))}</text><text x='${W-10}' y='${H-1}' fill='${tc}' text-anchor='end'>${esc(V[V.length-1][0].split('-').reverse().join('.'))}</text></svg>`)}">`}
 const KEEP=()=>+(localStorage.getItem('mtg-keep')||1);
 function deckNeed(){const m=new Map();for(const e of Object.values(col))if(ct[e.fo]&&ct[e.fo].k==='d'&&e.b!=='maybe'){const o=m.get(e.c.n)||{q:0,d:new Map()};o.q+=e.q;o.d.set(e.fo,(o.d.get(e.fo)||0)+e.q);m.set(e.c.n,o)}return m}
 let setsP=null;
