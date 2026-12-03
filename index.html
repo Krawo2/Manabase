@@ -484,6 +484,14 @@ dialog.ana{width:min(560px,100vw)}
 #sdb{margin:6px 0;font-size:11px}#sdb pre{white-space:pre-wrap;margin:4px 0;font-family:var(--ff);color:var(--mu)}.sdbi{display:flex;gap:6px}.sdbi img{max-width:48%;border:1px solid var(--ln2)}
 #scn>.dl{position:relative}#spop{position:absolute;left:50%;top:84px;z-index:5;display:flex;gap:10px;align-items:center;width:min(92%,360px);padding:10px;border-radius:16px;background:var(--pn);border:1px solid var(--ln2);box-shadow:0 10px 30px #0008;transform:translate(-50%,-14px) scale(.96);opacity:0;transition:transform .22s,opacity .22s;pointer-events:none}
 #spop.in{transform:translate(-50%,0) scale(1);opacity:1}#spop img{width:64px;border-radius:5px;flex:none}#spop div{display:flex;flex-direction:column;gap:2px;min-width:0}#spop b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#spop small{color:var(--mu);font-size:12px}.spp{font-size:18px;font-weight:700;color:#3fbf73}
+.gd{transition:left .25s,top .25s,width .25s,height .25s}.gd.lock::after{border-color:#3fbf73}
+.scnh{align-items:center}.scb{display:flex;gap:6px;align-items:center}.scb .icb{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font-size:17px}.scb .icb[aria-pressed="true"]{background:#f0bf4a;color:#241c04}
+#shis{margin:8px 0}.stkh{display:flex;gap:10px;align-items:center;justify-content:space-between}.stkh>div{display:flex;flex-direction:column}.stkh small{color:var(--mu);font-size:13px}
+.stkl{list-style:none;margin:8px 0;padding:0;max-height:38vh;overflow:auto;border:1px solid var(--ln);border-radius:14px}.stkl li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--ln)}.stkl li:last-child{border-bottom:0}
+.stki{flex:1;min-width:0;display:flex;gap:8px;align-items:center;background:none;border:0;padding:0;min-height:0;text-align:left;color:var(--tx)}.stki img{width:34px;height:47px;object-fit:cover;border-radius:4px;flex:none}.stki span{display:flex;flex-direction:column;min-width:0}.stki b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stki small{color:var(--mu);font-size:12px}
+.stkp{font-weight:700;font-size:14px;white-space:nowrap}.stkq{display:flex;align-items:center;gap:4px}.stkq button{width:30px;height:30px;min-height:0;padding:0;border-radius:50%}.stkq b{min-width:16px;text-align:center}
+.stkf{display:flex;gap:8px}.stkf select{flex:1;min-width:0;font:inherit;font-size:14px;color:var(--tx);background:var(--pn);border:1px solid var(--ln2);border-radius:12px;padding:8px 10px}.stkf .pri{flex:none}
+#smore{margin-top:10px}#smore>*:not(summary){margin-top:8px}
 </style></head>
 <body>
 <header>
@@ -516,18 +524,20 @@ dialog.ana{width:min(560px,100vw)}
 <div class="row"><button class="pri" id="go">Importieren</button><button id="cl">Schließen</button></div>
 <div id="st"></div></div></div></dialog>
 <dialog id="scn"><div class="dl" style="display:block">
-<div class="shd"><h2>Karten scannen</h2><button id="scl">Fertig</button></div>
+<div class="shd scnh"><h2>Scannen</h2><div class="scb"><button id="tl" hidden aria-pressed="false" class="icb" aria-label="Licht" title="Licht">⚡</button><button id="cs" hidden class="icb" aria-label="Kamera wechseln" title="Kamera wechseln">⟳</button><button id="scl">Fertig</button></div></div>
 <div class="vw"><video id="vid" playsinline muted></video><div class="gd"></div><i id="fring"></i></div>
-<div class="zb" id="zb" hidden><button id="zm" aria-label="Herauszoomen">−</button><input type="range" id="zr" min="1" max="3" step="0.05" value="1" aria-label="Zoom"><button id="zp" aria-label="Hineinzoomen">+</button><b id="zv">1.0x</b></div>
-<div class="zb2" id="zb2" hidden><button id="za" aria-pressed="true" title="Zoom automatisch anpassen">Auto</button><button class="zq" data-z="1">1x</button><button class="zq" data-z="1.5">1,5x</button><button class="zq" data-z="2">2x</button><button class="zq" data-z="3">3x</button><button id="tl" hidden aria-pressed="false">Licht</button><button id="cs" hidden>Kamera wechseln</button></div>
-<p class="hint" id="zhint" hidden>Mit zwei Fingern zoomen, auf das Bild tippen zum Scharfstellen.</p>
 <div id="spop" aria-live="polite" hidden></div><div id="sstat" class="sst"></div><div id="sdb" hidden></div>
 <div id="sres" class="row"></div>
-<div class="row"><button class="pri" id="shot">Karte lesen</button><label id="spic" class="lb" for="sfile">Foto aufnehmen</label></div>
-<details class="sx2" id="sopt"><summary id="sops">Optionen</summary><div class="sopg"><label class="ck"><input type="checkbox" id="aa"> Automatisch hinzufügen</label><label class="ck"><input type="checkbox" id="sbt"> Stapel-Modus (erst sammeln, dann übernehmen)</label><label class="ck"><input type="checkbox" id="snd" checked> Ton und Vibration</label><label class="ck"><input type="checkbox" id="sdbg"> Diagnose anzeigen (für Fehlersuche)</label></div></details>
-<div id="shis"></div>
-<details class="sx2"><summary>Name von Hand suchen</summary><div class="row"><input id="sname" placeholder="Erkannter Name" aria-label="Erkannter Name"><button id="sfind">Suchen</button></div></details>
-<details class="sx2"><summary>Technische Infos</summary><div id="diag"></div></details>
+<section id="shis" aria-label="Gescannte Karten"></section>
+<details class="sx2" id="smore"><summary>Mehr: Zoom, Foto, Name suchen, Optionen</summary>
+<div class="zb" id="zb" hidden><button id="zm" aria-label="Herauszoomen">−</button><input type="range" id="zr" min="1" max="3" step="0.05" value="1" aria-label="Zoom"><button id="zp" aria-label="Hineinzoomen">+</button><b id="zv">1.0x</b></div>
+<div class="zb2" id="zb2" hidden><button id="za" aria-pressed="true" title="Zoom automatisch an die Karte anpassen">Auto</button><button class="zq" data-z="1">1x</button><button class="zq" data-z="1.5">1,5x</button><button class="zq" data-z="2">2x</button><button class="zq" data-z="3">3x</button></div>
+<p class="hint" id="zhint" hidden>Mit zwei Fingern zoomen, auf das Bild tippen zum Scharfstellen.</p>
+<div class="row"><button id="shot">Karte lesen</button><label id="spic" class="lb" for="sfile">Foto aufnehmen</label></div>
+<div class="row"><input id="sname" placeholder="Kartenname eintippen" aria-label="Kartenname"><button id="sfind">Suchen</button></div>
+<div class="sopg"><label class="ck"><input type="checkbox" id="snd" checked> Ton und Vibration</label><label class="ck"><input type="checkbox" id="sdbg"> Diagnose anzeigen (für Fehlersuche)</label></div>
+<div id="diag" class="hint"></div>
+</details>
 <input type="file" id="sfile" class="vh" accept="image/*" capture="environment"></div></dialog>
 <dialog id="det"></dialog>
 <dialog id="ana" class="sheet ana"><div class="sp"><div class="shd"><h2>Deck-Analyse</h2><button id="anx">Schließen</button></div><div id="anb2" aria-live="polite"></div></div></dialog>
@@ -1153,16 +1163,13 @@ async function findOne(n){
 let starSeen=false;
 function showCard(c){
  found=c;const f=(c.card_faces||[])[0]||{},im=(c.image_uris||f.image_uris||{}).small||'',pe=c.prices&&c.prices.eur;
- $('#sres').innerHTML=`<img src="${im}" alt=""><div style="flex:1;min-width:150px"><b translate="no">${esc(c.printed_name||f.printed_name||c.name)}</b><br><small id="sset">${esc(c.set_name)} (${esc(c.set.toUpperCase())}) #${esc(c.collector_number)}</small><select id="spr" class="sl" aria-label="Edition wählen"><option>Editionen laden …</option></select><select id="sfo" class="sl" aria-label="Ausführung">${fOpts(c,starSeen?'foil':'')}</select></div><button class="pri" id="sadd">Hinzufügen</button><button id="sno">Weiter</button>`;
+ $('#sres').innerHTML=`<img src="${im}" alt=""><div style="flex:1;min-width:150px"><b translate="no">${esc(c.printed_name||f.printed_name||c.name)}</b><br><small id="sset">${esc(c.set_name)} (${esc(c.set.toUpperCase())}) #${esc(c.collector_number)}</small><select id="spr" class="sl" aria-label="Edition wählen"><option>Editionen laden …</option></select><select id="sfo" class="sl" aria-label="Ausführung">${fOpts(c,starSeen?'foil':'')}</select></div><button class="pri" id="sadd">Zum Stapel</button><button id="sno">Verwerfen</button>`;
  $('#sadd').onclick=addFound;loadPrints(c);
  $('#sno').onclick=()=>{lastAuto=found.oracle_id||found.name;found=null;$('#sres').innerHTML='';sst('Nächste Karte vor die Kamera halten.')};
 }
-async function addFound(){
- const c=found,f=($('#sfo')||{}).value||'',fo=(tab!=='sam'&&cur)||'';await fixPrices([c]);
- if($('#sbt').checked){SB.push({c,f,fo});cnt++;lastAuto=c.oracle_id||c.name;found=null;$('#sres').innerHTML='';$('#sname').value='';shDraw();sst(`Auf den Stapel gelegt (${SB.length}). Nächste Karte vor die Kamera halten.`);if(!stream)$('#sfile').click();return}
- put(c,1,f,fo);save();render();cnt++;SH.push({id:Date.now(),k:K(c.id,f,fo,''),s:slim(c),f});SH=SH.slice(-30);shDraw();lastAuto=c.oracle_id||c.name;found=null;$('#sres').innerHTML='';$('#sname').value='';
- sst(`✓ Hinzugefügt${f?' ('+FL[f]+')':''}, ${cnt} in dieser Sitzung. Nächste Karte vor die Kamera halten.`);if(!stream)$('#sfile').click();
-}
+async function addFound(){ // manuell gefundene Karte auf den Stapel
+ const c=found,f=($('#sfo')||{}).value||'';await fixPrices([c]).catch(()=>{});stackAdd(c,f);scanPop(c,f);beep();
+ lastAuto=c.oracle_id||c.name;found=null;$('#sres').innerHTML='';$('#sname').value='';sst('Auf dem Stapel. Nächste Karte in den Rahmen halten.');if(!stream)$('#sfile').click()}
 async function search(n,r){
  sst('Suche „'+n+'“ …');let c=await findOne(n.replace(/"/g,''));
  if(!c){$('#sres').innerHTML='';sst('Nichts gefunden. Name korrigieren und „Suchen“ tippen.');return}
@@ -1170,7 +1177,8 @@ async function search(n,r){
 }
 const CR=488/680;
 function gbase(w,h){let gh=h*.8,gw=gh*CR;if(gw>w*.9){gw=w*.9;gh=gw/CR}return[gw,gh]} // Kartenrahmen passt immer ins Bild
-function gbox(w,h){const[a,b]=gbase(w,h),gw=a/dz,gh=b/dz;return{x:(w-gw)/2,y:(h-gh)/2,w:gw,h:gh}}
+function gbox(w,h){if(cardBox&&Date.now()-cardT<1500&&$('#vid').videoWidth===w)return cardBox; // gefundene Karte hat Vorrang
+ const[a,b]=gbase(w,h),gw=a/dz,gh=b/dz;return{x:(w-gw)/2,y:(h-gh)/2,w:gw,h:gh}}
 function gdPos(){const v=$('#vid');if(!v.videoWidth)return;const w=v.videoWidth,h=v.videoHeight,[gw,gh]=gbase(w,h),g=$('.gd');
  Object.assign(g.style,{left:(w-gw)/2/w*100+'%',top:(h-gh)/2/h*100+'%',width:gw/w*100+'%',height:gh/h*100+'%',bottom:'auto',transform:'none',aspectRatio:'auto'})}
 const titlePt=()=>{const v=$('#vid');if(!v.videoWidth)return null;const B=gbox(v.videoWidth,v.videoHeight);return{x:(B.x+B.w*.4)/v.videoWidth,y:(B.y+B.h*.08)/v.videoHeight}};
@@ -1257,10 +1265,46 @@ async function codeTry(src,w,h,t){ // liest Set + Nummer; nimmt die Karte, wenn 
   return c}
  sst(`Lese Set und Nummer: ${set.toUpperCase()} #${P.num} … Karte ruhig halten.`);return null}
 // Diagnose: zeigt, was der Scanner gerade sieht und liest
-const APPV='3.12.2026-c',DBG={};
+const APPV='4.12.2026-a',DBG={};
 function dbg(k,v){DBG[k]=v;const b=$('#sdb');if(!b||!$('#sdbg')||!$('#sdbg').checked){if(b)b.hidden=true;return}b.hidden=false;
  b.innerHTML=`<div class="sdbi">${DBG.img?`<img alt="" src="${DBG.img}">`:''}${DBG.img2?`<img alt="" src="${DBG.img2}">`:''}</div><pre>${esc(Object.entries(DBG).filter(([k])=>!/^img/.test(k)).map(([k,v])=>k+': '+v).join('\n'))}</pre>`}
 const dbgImg=(k,cv)=>{if(!$('#sdbg')||!$('#sdbg').checked)return;const c=document.createElement('canvas'),w=Math.min(320,cv.width);c.width=w;c.height=Math.round(cv.height*w/cv.width);c.getContext('2d').drawImage(cv,0,0,c.width,c.height);dbg(k,c.toDataURL('image/jpeg',.7))};
+// --- Karte im Bild finden (für Auto-Zoom und Ausschnitte): lange gerade Kanten = Kartenrand ---
+let cardBox=null,cardT=0;
+function detectCard(v){
+ const W=v.videoWidth,H=v.videoHeight;if(!W)return null;
+ const sw=180,sh=Math.round(sw*H/W),c=detectCard.c||(detectCard.c=document.createElement('canvas'));c.width=sw;c.height=sh;
+ const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(v,0,0,sw,sh);const d=g.getImageData(0,0,sw,sh).data,n=sw*sh,L=new Float32Array(n);
+ for(let i=0;i<n;i++)L[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;
+ const GX=new Float32Array(n),GY=new Float32Array(n);let sum=0;
+ for(let y=1;y<sh-1;y++)for(let x=1;x<sw-1;x++){const i=y*sw+x;GY[i]=Math.abs(L[i+sw]+L[i+sw-1]+L[i+sw+1]-L[i-sw]-L[i-sw-1]-L[i-sw+1])/3;GX[i]=Math.abs(L[i+1]+L[i+1-sw]+L[i+1+sw]-L[i-1]-L[i-1-sw]-L[i-1+sw])/3;sum+=GX[i]+GY[i]}
+ const T=Math.max(14,sum/n*1.6);
+ // längste fast durchgehende Kantenlinie je Zeile/Spalte (kleine Lücken erlaubt)
+ const run=(get,len,cnt)=>{const out=new Float32Array(cnt);for(let k=0;k<cnt;k++){let best=0,cur=0,gap=0;for(let j=0;j<len;j++){if(get(k,j)>T){cur+=1+gap;gap=0;if(cur>best)best=cur}else if(cur&&gap<3)gap++;else{cur=0;gap=0}}out[k]=best}return out};
+ const R=run((y,x)=>Math.max(GY[y*sw+x],y>1?GY[(y-1)*sw+x]:0),sw,sh),C=run((x,y)=>Math.max(GX[y*sw+x],x>1?GX[y*sw+x-1]:0),sh,sw);
+ // Kandidaten: Zeilen/Spalten mit langen Kantenstücken, je die 10 stärksten
+ const cand=(A,min,lim)=>{const L=[];for(let k=2;k<A.length-2;k++)if(A[k]>=min&&A[k]>=A[k-1]&&A[k]>=A[k+1])L.push(k);L.sort((a,b)=>A[b]-A[a]);const o=[];for(const k of L){if(o.every(q=>Math.abs(q-k)>3))o.push(k);if(o.length>=lim)break}return o};
+ const RY=cand(R,sw*.15,10),CX=cand(C,sh*.12,10);if(RY.length<2||CX.length<2)return null;
+ // Kantenkarten mit 1 Pixel Toleranz und Präfixsummen, um zu prüfen, wie durchgehend eine Seite ist
+ const PH=new Float32Array(sh*(sw+1)),PV=new Float32Array(sw*(sh+1));
+ for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){const i=y*sw+x,h=Math.max(GY[i],y>0?GY[i-sw]:0,y<sh-1?GY[i+sw]:0)>T?1:0;PH[y*(sw+1)+x+1]=PH[y*(sw+1)+x]+h}
+ for(let x=0;x<sw;x++)for(let y=0;y<sh;y++){const i=y*sw+x,v=Math.max(GX[i],x>0?GX[i-1]:0,x<sw-1?GX[i+1]:0)>T?1:0;PV[x*(sh+1)+y+1]=PV[x*(sh+1)+y]+v}
+ const sH=(y,a,b)=>(PH[y*(sw+1)+b]-PH[y*(sw+1)+a])/Math.max(1,b-a),sV=(x,a,b)=>(PV[x*(sh+1)+b]-PV[x*(sh+1)+a])/Math.max(1,b-a);
+ let best=null,bs=0;
+ for(const t of RY)for(const b of RY){if(b-t<sh*.22)continue;for(const l of CX)for(const r of CX){const bw=r-l,bh=b-t;if(bw<sw*.18)continue;const ar=bw/bh;if(ar<.62||ar>.82)continue; // Seitenverhältnis einer Karte (63 × 88 mm)
+  const m=Math.min(sH(t,l,r),sH(b,l,r),sV(l,t,b),sV(r,t,b));if(m<.5)continue;const sc=m*Math.sqrt(bw*bh);if(sc>bs){bs=sc;best=[l,t,bw,bh]}}}
+ if(!best)return null;const k=W/sw;return{x:best[0]*k,y:best[1]*k,w:best[2]*k,h:best[3]*k}}
+function trackCard(v){const b=detectCard(v),now=Date.now();
+ if(b){if(cardBox&&now-cardT<1500&&Math.abs(b.x-cardBox.x)<b.w*.15&&Math.abs(b.y-cardBox.y)<b.h*.15){for(const k of['x','y','w','h'])cardBox[k]=cardBox[k]*.5+b[k]*.5}else cardBox={...b};cardT=now}
+ const ok=cardBox&&now-cardT<1500,g=$('.gd');g.classList.toggle('lock',!!ok);
+ if(ok){const W=v.videoWidth,H=v.videoHeight,m=p=>(p-.5)*dz+.5; // Rahmen auf die gefundene Karte legen
+  Object.assign(g.style,{left:m(cardBox.x/W)*100+'%',top:m(cardBox.y/H)*100+'%',width:cardBox.w/W*dz*100+'%',height:cardBox.h/H*dz*100+'%'})}else{cardBox=null;gdPos()}
+ return ok?cardBox:null}
+let zfT=0;
+async function zoomFit(){ // Auto-Zoom wie bei ManaBox: Karte soll den Rahmen gut ausfüllen
+ if(!zAuto||!cardBox||Date.now()-zfT<900)return false;const v=$('#vid'),[,gh0]=gbase(v.videoWidth,v.videoHeight),r=.92*(gh0/dz)/cardBox.h;
+ if(r>.88&&r<1.15)return false;zfT=Date.now();const mx=zc?Math.min(zc.max,(zc.min||1)*4):3,mn=zc?zc.min:1,nz=Math.min(mx,Math.max(mn,zNow*Math.min(1.8,Math.max(.6,r))));
+ if(Math.abs(nz-zNow)<.05)return false;cardBox=null;await setZ(nz);await wait(450);return true}
 let expLow=false;
 async function antiGlare(g){ // starke Spiegelung: Licht aus, Belichtung etwas runter
  const t=stream&&stream.getVideoTracks()[0];if(!t)return;
@@ -1350,7 +1394,8 @@ function zInit(){ // Zoomstufen aus den Kamerafähigkeiten des Handys
  $('#zr').min=zc?zc.min:1;$('#zr').max=zc?Math.min(zc.max,Math.max(zc.min*5,zc.min+2)):3;$('#zr').step=zc&&zc.step?Math.max(zc.step,.05):.05;zNow=zc?zc.min:1;zUi();
  $('#diag').textContent+=' | Zoom: '+(zc?zc.min+' bis '+zc.max:'digital (Kamera-Zoom vom Browser nicht unterstützt)');
 }
-async function autoZoom(s){ // probiert Zoomstufen durch und nimmt die mit dem schärfsten Titeltext
+async function autoZoom(s){return zoomFit()} // Zoom richtet sich jetzt nach der gefundenen Karte
+async function autoZoomOld(s){
  if(!zAuto||!zc||zL.length<2||Date.now()<zHold)return false;
  const v=$('#vid');s=sharp(cropW(v,v.videoWidth,v.videoHeight,false)); // Schärfe der ganzen oberen Kartenhälfte, nicht nur des kleinen Titelfelds
  zS[zI]=Math.max(zS[zI]||0,s);
@@ -1365,6 +1410,8 @@ async function autoLoop(){ // erkennt Karten fortlaufend, ohne Button
   if(busy||found||!v.videoWidth){await wait(200);continue}
   busy=true;let ok=false;
   try{
+   const kb=trackCard(v);dbg('Karte gefunden',kb?Math.round(kb.w)+'×'+Math.round(kb.h)+' px':'nein');
+   if(kb&&await zoomFit()){sst(`Zoome auf die Karte … ${zNow.toFixed(1)}x`);busy=false;continue}
    const cv=crop(v,v.videoWidth,v.videoHeight,false),cvW=cropW(v,v.videoWidth,v.videoHeight,false),mv=motion(cvW),s=sharp(cvW);dbg('Version',APPV);dbg('Video',v.videoWidth+'×'+v.videoHeight+', Zoom '+zNow.toFixed(1)+'x');dbg('Bewegung',mv.toFixed(1)+' (max 16)');dbg('Schärfe',(s|0)+' (min '+SHARP+')');
    if(mv>16){sst('Karte ruhig halten …');blurT=0}
    else if(s<SHARP){
@@ -1393,7 +1440,8 @@ async function autoLoop(){ // erkennt Karten fortlaufend, ohne Button
      if(!c)c=await codeTry(v,v.videoWidth,v.videoHeight,t);
      if(c){ok=true;fails=0;votes.clear();
       if((c.oracle_id||c.name)===lastAuto)sst('Diese Karte ist schon verarbeitet. Nächste Karte vor die Kamera halten.');
-      else{beep();$('.gd').classList.add('ok');setTimeout(()=>$('.gd').classList.remove('ok'),700);$('#sname').value=t;const pc=await pick(c,v,v.videoWidth,v.videoHeight,false);showCard(pc);await fixPrices([pc]).catch(()=>{});scanPop(pc,($('#sfo')||{}).value||'');if($('#aa').checked)addFound();else sst('Karte erkannt. Mit „Hinzufügen“ bestätigen.')}
+      else{beep();$('.gd').classList.add('ok');setTimeout(()=>$('.gd').classList.remove('ok'),700);const pc=await pick(c,v,v.videoWidth,v.videoHeight,false);await fixPrices([pc]).catch(()=>{});
+       const f=dflt(pc,starSeen?'foil':'');stackAdd(pc,f);scanPop(pc,f);lastAuto=pc.oracle_id||pc.name;sst(`✓ ${pc.printed_name||pc.name}. Nächste Karte in den Rahmen halten.`)}
      }else{vI++;if(m&&m.s>=.58)sst(`Fast: „${m.n}“? Karte ruhig halten …`);else{lastAuto=null;if(++fails>=4){fails=0;zS={};refocus(titlePt());await autoZoom(s)}sst(t.length>=3?`Gelesen: „${t}“. Passt noch zu keiner Karte. Ruhig halten oder unten den Namen eintippen.`:'Karte ganz in den Rahmen halten, sie wird automatisch erkannt.')}}
     }
     $('.gd').classList.remove('rd')
@@ -1440,12 +1488,10 @@ $('#za').onclick=()=>{zAuto=!zAuto;zS={};zHold=0;zUi();sst(zAuto?'Zoom wird auto
    f.style.left=x*100+'%';f.style.top=y*100+'%';f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
    refocus({x:.5+(x-.5)/dz,y:.5+(y-.5)/dz});sst('Stelle scharf …')}};
  vw.addEventListener('pointerup',up);vw.addEventListener('pointercancel',up)}
-$('#scl').onclick=()=>{if(SB.length&&!confirm(`Im Stapel liegen noch ${SB.length} Karten, die nicht übernommen sind. Trotzdem schließen?`))return;$('#scn').close()};
-try{$('#snd').checked=localStorage.getItem('mtg-snd')!=='0';$('#sbt').checked=localStorage.getItem('mtg-sbt')==='1'}catch(e){}
+$('#scl').onclick=()=>{const n=SB.reduce((t,x)=>t+x.q,0);if(n&&!confirm(`${n} gescannte ${n===1?'Karte ist':'Karten sind'} noch nicht hinzugefügt. Trotzdem schließen? (Sie bleiben gemerkt, bis du die App neu lädst.)`))return;$('#scn').close()};
+try{$('#snd').checked=localStorage.getItem('mtg-snd')!=='0'}catch(e){}
 $('#snd').onchange=e=>{try{localStorage.setItem('mtg-snd',e.target.checked?'1':'0')}catch(x){}};
-$('#sbt').onchange=e=>{try{localStorage.setItem('mtg-sbt',e.target.checked?'1':'0')}catch(x){}shDraw();sopL()};
-const sopL=()=>{const a=[$('#aa').checked&&'automatisch',$('#sbt').checked&&'Stapel',!$('#snd').checked&&'ohne Ton'].filter(Boolean);$('#sops').textContent='Optionen'+(a.length?' ('+a.join(', ')+')':'')};
-$('#aa').addEventListener('change',sopL);$('#snd').addEventListener('change',sopL);sopL();
+
 $('#shot').onclick=async()=>{const v=$('#vid');if(!stream||!v.videoWidth)return $('#sfile').click();if(busy)return;busy=true;await readTitle(v,v.videoWidth,v.videoHeight,false);busy=false};
 $('#sfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||busy)return;busy=true;const im=await createImageBitmap(f);await readTitle(im,im.width,im.height,true);busy=false};
 $('#sfind').onclick=()=>{const n=$('#sname').value.trim();n&&search(n)};
@@ -2383,14 +2429,29 @@ function scanPop(c,f){ // kleines Fenster wie bei ManaBox: Bild, Name, Set, Prei
  el.hidden=false;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');clearTimeout(popT);popT=setTimeout(()=>{el.classList.remove('in');setTimeout(()=>el.hidden=true,250)},2600)}
 function beep(){try{if(localStorage.getItem('mtg-snd')==='0')return}catch(e){}try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
  try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const T=actx.currentTime;[[1318.5,0,.9],[1975.5,.09,.7]].forEach(([fq,dt,dur])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=fq;g.gain.setValueAtTime(.0001,T+dt);g.gain.exponentialRampToValueAtTime(.28,T+dt+.008);g.gain.exponentialRampToValueAtTime(.0001,T+dt+dur);o.connect(g).connect(actx.destination);o.start(T+dt);o.stop(T+dt+dur+.05)})}catch(e){}}
-function shDraw(){const b=$('#shis');if(!b)return;const st=$('#sbt').checked;
- if(st){b.innerHTML=SB.length?`<div class="shd2"><b>Stapel: ${SB.length} Karten</b><button class="pri" id="sball">Alle übernehmen</button><button id="sbclr">Leeren</button></div><ul class="alst sbl">${SB.map((x,i)=>`<li>${thumb(slim(x.c))}<div><span translate="no">${esc(x.c.printed_name||x.c.name)}</span><small>${esc(x.c.set.toUpperCase())} #${esc(x.c.collector_number)}${x.f?' · '+FL[x.f]:''}</small></div><button data-sbx="${i}" aria-label="Entfernen">✕</button></li>`).reverse().join('')}</ul>`:'<p class="hint">Stapel ist leer. Erkannte Karten sammeln sich hier.</p>';
-  if($('#sball'))$('#sball').onclick=()=>{for(const x of SB)put(x.c,1,x.f,x.fo);const n=SB.length;SB=[];save();render();shDraw();sst(`✓ ${n} Karten übernommen.`)};
-  if($('#sbclr'))$('#sbclr').onclick=()=>{if(confirm('Stapel leeren?')){SB=[];shDraw()}};return}
- b.innerHTML=SH.length?`<details class="sx2"${shOpen?' open':''} id="shd"><summary>Zuletzt hinzugefügt (${SH.length}), zum Rückgängigmachen</summary><ul class="alst">${SH.slice(-8).reverse().map(x=>`<li>${thumb(x.s)}<div><span translate="no">${esc(x.s.d||x.s.n)}</span><small>${esc(x.s.s.toUpperCase())} #${esc(x.s.cn)}${x.f?' · '+FL[x.f]:''}</small></div><button data-shu="${x.id}" aria-label="Rückgängig">↶</button></li>`).join('')}</ul></details>`:'';if($('#shd'))$('#shd').ontoggle=e=>shOpen=e.target.open}
-document.addEventListener('click',e=>{const a=e.target.closest('[data-sbx]'),u=e.target.closest('[data-shu]');
- if(a){SB.splice(+a.dataset.sbx,1);shDraw()}
- if(u){const i=SH.findIndex(x=>String(x.id)===u.dataset.shu);if(i<0)return;const x=SH[i],y=col[x.k];if(y){y.q>1?y.q--:delete col[x.k];save();render()}SH.splice(i,1);cnt=Math.max(0,cnt-1);shDraw();sst('Rückgängig gemacht.')}});
+let SBdest=null;
+function stackAdd(c,f){const x=SB.find(y=>y.c.id===c.id&&y.f===f);if(x){x.q++;SB.splice(SB.indexOf(x),1);SB.push(x)}else SB.push({c,f,q:1});shDraw()}
+function shDraw(){const b=$('#shis');if(!b)return;const n=SB.reduce((t,x)=>t+x.q,0),v=SB.reduce((t,x)=>t+price({c:slim(x.c),f:x.f})*x.q,0);
+ if(SBdest===null||!(SBdest===''||ct[SBdest]))SBdest=(tab!=='sam'&&cur&&ct[cur])?cur:'';
+ const opt=[['','Sammlung (ohne Ordner)'],...Object.entries(ct).filter(([,o])=>o.k==='f').map(([id,o])=>[id,'Ordner: '+o.n]),...Object.entries(ct).filter(([,o])=>o.k==='d').map(([id,o])=>[id,'Deck: '+o.n]),...Object.entries(ct).filter(([,o])=>o.k==='w').map(([id,o])=>[id,o.n])];
+ b.innerHTML=`<div class="stkh"><div><b>${n} ${n===1?'Karte':'Karten'} gescannt</b><small>${n?'Wert ca. '+eur(v):'Halte Karten nacheinander in den Rahmen. Am Ende fügst du alle auf einmal hinzu.'}</small></div>${n?'<button id="sbclr">Verwerfen</button>':''}</div>
+${n?`<ul class="stkl">${SB.map((x,i)=>{const s=slim(x.c),p=price({c:s,f:x.f});return`<li><button class="stki" data-se="${i}" aria-label="Bearbeiten">${thumb(s)}<span><b translate="no">${esc(x.c.printed_name||s.n)}</b><small translate="no">${esc(s.s.toUpperCase())} #${esc(s.cn)}${x.f?' · '+FL[x.f]:''}</small></span></button><span class="stkp">${p?eur(p):'–'}</span><span class="stkq"><button data-sq="-" data-i="${i}" aria-label="Weniger">−</button><b>${x.q}</b><button data-sq="+" data-i="${i}" aria-label="Mehr">+</button></span></li>`}).reverse().join('')}</ul>
+<div class="stkf"><select id="sdest" aria-label="Wohin">${opt.map(([id,l])=>`<option value="${esc(id)}"${id===SBdest?' selected':''}>${esc(l)}</option>`).join('')}</select><button class="pri" id="sball">Alle hinzufügen</button></div>`:''}`;
+ if($('#sdest'))$('#sdest').onchange=e=>SBdest=e.target.value;
+ if($('#sball'))$('#sball').onclick=()=>{const fo=SBdest||'',isD=ct[fo]&&ct[fo].k==='d';for(const x of SB)put(x.c,x.q,x.f,fo,isD?'':'');save();render();const k=n;SB=[];shDraw();cnt+=k;
+  sst(`✓ ${k} ${k===1?'Karte':'Karten'} hinzugefügt${fo?' zu „'+ct[fo].n+'“':''}.`);beep()};
+ if($('#sbclr'))$('#sbclr').onclick=()=>{if(confirm(`Alle ${n} gescannten Karten verwerfen?`)){SB=[];lastAuto=null;shDraw()}}}
+$('#shis').addEventListener('click',e=>{const q=e.target.closest('[data-sq]'),ed=e.target.closest('[data-se]');
+ if(q){const x=SB[+q.dataset.i];if(!x)return;if(q.dataset.sq==='+')x.q++;else if(--x.q<=0){SB.splice(+q.dataset.i,1);lastAuto=null}shDraw();return}
+ if(ed)stEdit(+ed.dataset.se)});
+async function stEdit(i){const x=SB[i];if(!x)return;const s=slim(x.c);
+ xOpen('Gescannte Karte',`<img class="wbig" alt="" src="${esc(s.i)}"><p><b translate="no">${esc(x.c.printed_name||s.n)}</b></p>
+<label class="fld">Edition<select id="ste" class="sl"><option>Lade Editionen …</option></select></label><label class="fld">Ausführung<select id="stf" class="sl">${fOpts(x.c,x.f)}</select></label>
+<div class="row"><button class="pri" id="stok">Übernehmen</button><button id="stx" class="dng">Entfernen</button></div>`);
+ $('#stx').onclick=()=>{SB.splice(i,1);lastAuto=null;shDraw();$('#xd').close()};
+ let L=[x.c];$('#stok').onclick=async()=>{const c=L.find(p=>p.id===$('#ste').value)||x.c;await fixPrices([c]).catch(()=>{});x.c=c;x.f=dflt(c,$('#stf').value);shDraw();$('#xd').close()};
+ L=await prints(x.c);if(!$('#ste'))return;$('#ste').innerHTML=L.map(p=>`<option value="${esc(p.id)}"${p.id===x.c.id?' selected':''}>${esc(p.set_name)} (${esc(p.set.toUpperCase())}) #${esc(p.collector_number)}</option>`).join('');
+ $('#ste').onchange=()=>{const c=L.find(p=>p.id===$('#ste').value);if(c){$('#stf').innerHTML=fOpts(c,$('#stf').value);const im=(c.image_uris||((c.card_faces||[])[0]||{}).image_uris||{}).normal;if(im)$('#xdb .wbig').src=im}}}
 // --- Freunde ---
 const frL=()=>lsj('mtg-fr',[]);
 async function openFriends(){
