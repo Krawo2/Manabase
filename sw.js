@@ -1,7 +1,7 @@
 // Rystic Archive: Offline-Modus
 // App-Seite: erst Internet (damit Updates sofort ankommen), ohne Internet die gespeicherte Version.
 // Kartenbilder, Symbole und Texterkennung: aus dem Speicher, sonst laden und merken.
-const APP = 'ra-app-v2', IMG = 'ra-img-v1', LIB = 'ra-lib-v1', MAX_IMG = 3000;
+const APP = 'ra-app-v3', IMG = 'ra-img-v1', LIB = 'ra-lib-v1', MAX_IMG = 3000;
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(APP).then(c => c.addAll(['./', 'index.html', 'manifest.webmanifest', 'icon-192.png']).catch(() => {})));
@@ -41,5 +41,6 @@ self.addEventListener('fetch', e => {
   const u = new URL(req.url);
   if (u.origin === location.origin) return e.respondWith(networkFirst(req));
   if (/(^|\.)cards\.scryfall\.io$|^svgs\.scryfall\.io$/.test(u.hostname)) return e.respondWith(cacheFirst(req, IMG));
-  if (/cdn\.jsdelivr\.net$|unpkg\.com$|tessdata\.projectnaptha\.com$|fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) return e.respondWith(cacheFirst(req, LIB));
+  // Texterkennung (jsDelivr) nicht anfassen: die speichert ihre Daten selbst
+  if (/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) return e.respondWith(cacheFirst(req, LIB));
 });
