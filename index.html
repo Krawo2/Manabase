@@ -1285,7 +1285,7 @@ async function codeTry(src,w,h,t){ // liest Set + Nummer; nimmt die Karte, wenn 
   return c}
  sst(`Lese Set und Nummer: ${set.toUpperCase()} #${P.num} … Karte ruhig halten.`);return null}
 // Diagnose: zeigt, was der Scanner gerade sieht und liest
-const APPV='4.12.2026-d',DBG={};
+const APPV='4.12.2026-e',DBG={};
 function dbg(k,v){DBG[k]=v;const b=$('#sdb');if(!b||!$('#sdbg')||!$('#sdbg').checked){if(b)b.hidden=true;return}b.hidden=false;
  b.innerHTML=`<div class="sdbi">${DBG.img?`<img alt="" src="${DBG.img}">`:''}${DBG.img2?`<img alt="" src="${DBG.img2}">`:''}</div><pre>${esc(Object.entries(DBG).filter(([k])=>!/^img/.test(k)).map(([k,v])=>k+': '+v).join('\n'))}</pre>`}
 const dbgImg=(k,cv)=>{if(!$('#sdbg')||!$('#sdbg').checked)return;const c=document.createElement('canvas'),w=Math.min(320,cv.width);c.width=w;c.height=Math.round(cv.height*w/cv.width);c.getContext('2d').drawImage(cv,0,0,c.width,c.height);dbg(k,c.toDataURL('image/jpeg',.7))};
@@ -1380,21 +1380,12 @@ async function prints(c){ // alle Drucke einer Karte (zwischengespeichert)
  const k=c.oracle_id||c.name;if(prC.has(k))return prC.get(k);let L=[],u=c.prints_search_uri;
  try{for(let i=0;u&&i<5;i++){const d=await(await fetch(u)).json();L.push(...(d.data||[]));u=d.has_more?d.next_page:null}}catch(e){}
  if(!L.length)L=[c];prC.set(k,L);return L}
-async function pick(c,src,w,h,still){ // genaues Printing über Set, Nummer und Sprache finden
+async function pick(c,src,w,h,still){ // genaues Printing über Set, Nummer und Sprache finden (schnell: eine Anfrage)
  try{
-  const t=await ocr(cropB(src,w,h,still),true)||'';starSeen=/★/.test(t);
-  const N=[...t.matchAll(/(?:^|[^A-Z0-9/])0*(\d{1,4})(?=\s*\/\s*\d|\s+[CURMSLTP]\b|\s*$|\s)/gm)].map(x=>String(+x[1]));
-  const m=t.match(/\b([A-Z0-9]{3,5})\s*[•·.*—-]?\s*(EN|DE|FR|ES|IT|PT|JA|KO|RU|ZH|PH)\b/),set=m?m[1].toLowerCase():'',lg=m?m[2].toLowerCase():'';
-  if(!N.length)return c;
-  const L=await prints(c),loose=x=>x.replace(/0/g,'o').replace(/1/g,'i').replace(/5/g,'s').replace(/8/g,'b');
-  let best=null,bs=-1;
-  for(const x of L){const cn=String(parseInt(x.collector_number,10));if(!N.includes(cn))continue;
-   const v=!set?0:x.set===set?3:loose(x.set)===loose(set)?2:sim(x.set,set)>=.6?1:-.5;
-   if(v>bs||(v===bs&&x.id===c.id)){bs=v;best=x}}
-  if(!best)return c;
-  if(!set&&L.filter(x=>N.includes(String(parseInt(x.collector_number,10)))).length>1&&!L.some(x=>x.id===c.id&&N.includes(String(parseInt(x.collector_number,10)))))return c; // mehrdeutig ohne Set-Kürzel
-  if(lg&&lg!=='en'){try{const r=await fetch(`https://api.scryfall.com/cards/${best.set}/${encodeURIComponent(best.collector_number)}/${lg}`);if(r.ok){const d=await r.json();if(d.oracle_id===c.oracle_id)return d}}catch(e){}}
-  return best.id===c.id?c:best;
+  const t=await ocr(cropB(src,w,h,still),true)||'';starSeen=/★/.test(t);const P=parseCode(t);if(!P.num||!P.set)return c;
+  const set=await setFix(P.set);if(!set)return c;if(set===c.set&&String(parseInt(c.collector_number,10))===P.num&&(!P.lg||P.lg==='en'||c.lang===P.lg))return c;
+  for(const u of[P.lg&&P.lg!=='en'?`https://api.scryfall.com/cards/${set}/${P.num}/${P.lg}`:'',`https://api.scryfall.com/cards/${set}/${P.num}`].filter(Boolean)){
+   try{const r=await fetch(u);if(r.ok){const d=await r.json();if(d.oracle_id===c.oracle_id)return d}}catch(e){}}
  }catch(e){}
  return c}
 async function loadPrints(c){ // alle Editionen der Karte zur Auswahl
@@ -1445,10 +1436,10 @@ async function autoLoop(){ // erkennt Karten fortlaufend, ohne Button
   try{
    const kb=trackCard(v);dbg('Karte gefunden',kb?Math.round(kb.w)+'×'+Math.round(kb.h)+' px':'nein');
    if(kb&&await zoomFit()){sst('Zoome auf die Karte …');busy=false;continue}
-   if(!kb&&(++noCard%4)){sst('Karte ins Bild halten');busy=false;await wait(220);continue} // ohne gefundene Karte nur ab und zu lesen: spart Akku und Rechenzeit
+   if(!kb&&(++noCard%2)){sst('Karte ins Bild halten');busy=false;await wait(120);continue} // ohne gefundene Karte nur ab und zu lesen: spart Akku und Rechenzeit
    const cv=crop(v,v.videoWidth,v.videoHeight,false),mv=motion(cv),s=sharp(cv);dbg('Version',APPV);dbg('Video',v.videoWidth+'×'+v.videoHeight+', Zoom '+zNow.toFixed(1)+'x');dbg('Bewegung',mv.toFixed(1)+' (max 16)');dbg('Schärfe',(s|0)+' (min '+SHARP+')');
-   if(mv>16){sst('Karte ruhig halten …');blurT=0}
-   else if(s<SHARP&&!(blurT&&Date.now()-blurT>900&&(++blurN%2))){
+   if(mv>24){sst('Karte ruhig halten …');blurT=0}
+   else if(s<SHARP&&!(blurT&&Date.now()-blurT>500)){
     if(!blurT)blurT=Date.now();
     if(Date.now()-blurT>1200){blurT=Date.now();refocus(titlePt())} // länger unscharf: gezielt auf den Kartennamen scharfstellen
     if(await autoZoom(s))sst(`Stelle Zoom und Schärfe ein … ${zNow.toFixed(1)}x`);else sst('Stelle scharf … Karte ruhig halten, etwa eine Handbreit Abstand.')}
@@ -1467,7 +1458,7 @@ async function autoLoop(){ // erkennt Karten fortlaufend, ohne Button
      if(m&&m.s>=.58){const x=votes.get(m.n)||0;votes.set(m.n,x+1+(m.s>=.75?1:0));} // Stimmen sammeln: gute Lesungen zählen doppelt
      const sure=m&&(m.s>=.86||(m.s>=.74&&m.g>=.12&&lastConf>=55)),vt=m&&m.s>=.7&&votes.get(m.n)>=3;
      if(sure)c=await byName(m.n);
-     else if(t.length>=4&&(!m||m.s<.8)&&(byT.has(t)||Date.now()-netT>1200)&&(netT=Date.now())){ // unbekannter (z. B. deutscher) Name: online suchen
+     else if(t.length>=4&&(!m||m.s<.8)&&(byT.has(t)||Date.now()-netT>700)&&(netT=Date.now())){ // unbekannter (z. B. deutscher) Name: online suchen
       c=byT.has(t)?byT.get(t):await findOne(t.replace(/"/g,''));byT.set(t,c);dbg('Online',c?c.name:'nichts gefunden');
       const nm=c?[c.name,c.printed_name,...(c.card_faces||[]).map(f=>f.printed_name||f.name)].filter(Boolean):[];if(!(c&&nm.some(x=>sim(nrm(t),nrm(x))>=.72)))c=null}
      if(!c&&vt)c=await byName(m.n); // mehrfach gleich gelesen, online nichts Besseres gefunden
@@ -1475,14 +1466,15 @@ async function autoLoop(){ // erkennt Karten fortlaufend, ohne Button
      if(!c&&cardBox&&(++txI%2===0))c=await textTry(v,v.videoWidth,v.videoHeight,t);
      if(c){ok=true;fails=0;votes.clear();
       if((c.oracle_id||c.name)===lastAuto)sst('Diese Karte ist schon verarbeitet. Nächste Karte vor die Kamera halten.');
+      else if(id!==auto||!$('#scn').open){} // Scanner inzwischen geschlossen
       else{beep();$('.gd').classList.add('ok');setTimeout(()=>$('.gd').classList.remove('ok'),700);const pc=await pick(c,v,v.videoWidth,v.videoHeight,false);await fixPrices([pc]).catch(()=>{});
-       const f=dflt(pc,sFin||(starSeen?'foil':''));stackAdd(pc,f);scanPop(pc,f);lastAuto=pc.oracle_id||pc.name;sst(`✓ ${pc.printed_name||pc.name}. Nächste Karte in den Rahmen halten.`)}
+       if(id!==auto||!$('#scn').open)throw 0;const f=dflt(pc,sFin||(starSeen?'foil':''));stackAdd(pc,f);scanPop(pc,f);lastAuto=pc.oracle_id||pc.name;sst(`✓ ${pc.printed_name||pc.name}. Nächste Karte in den Rahmen halten.`)}
      }else{vI++;if(m&&m.s>=.58)sst(`Fast: „${m.n}“? Karte ruhig halten …`);else{lastAuto=null;if(++fails>=4){fails=0;zS={};refocus(titlePt());await autoZoom(s)}sst(t.length>=3?`Gelesen: „${t}“. Passt noch zu keiner Karte. Ruhig halten oder unten den Namen eintippen.`:'Karte ganz in den Rahmen halten, sie wird automatisch erkannt.')}}
     }
     $('.gd').classList.remove('rd')
    }
   }catch(e){console.error(e);dbg('Fehler',String(e&&e.stack||e).slice(0,300))}
-  busy=false;await wait(ok?700:180);
+  busy=false;await wait(ok?600:60);
  }
 }
 let cams=[],torch=false;
@@ -1512,7 +1504,7 @@ $('#sc').onclick=async()=>{
   sst('Karte in den Rahmen halten, der Name liegt im gestrichelten Feld. Sie wird automatisch erkannt.')}
  catch(e){$('#diag').textContent+=' | Fehler: '+(e&&e.name);b.style.display='none';sst('Live-Kamera nicht erlaubt, die Handy-Kamera wird per Foto genutzt. Falls sie sich nicht öffnet: „Foto aufnehmen“ tippen.');$('#sfile').click()}
 };
-$('#scn').addEventListener('close',()=>{stream&&stream.getTracks().forEach(t=>t.stop());stream=null;dz=1;$('#vid').style.transform='';$('#zb').hidden=true;$('#zb2').hidden=true;$('#zhint').hidden=true});
+$('#scn').addEventListener('close',()=>{auto++;busy=false;clearTimeout(popT);$('#spop').hidden=true;stream&&stream.getTracks().forEach(t=>t.stop());stream=null;dz=1;$('#vid').style.transform='';$('#zb').hidden=true;$('#zb2').hidden=true;$('#zhint').hidden=true});
 $('#zr').oninput=e=>manualZ(+e.target.value);
 $('#zm').onclick=()=>manualZ(zNow-(zc?(zc.max-zc.min)/20||.25:.25));
 $('#zp').onclick=()=>manualZ(zNow+(zc?(zc.max-zc.min)/20||.25:.25));
@@ -1526,7 +1518,7 @@ $('#zp').onclick=()=>manualZ(zNow+(zc?(zc.max-zc.min)/20||.25:.25));
    f.style.left=x*100+'%';f.style.top=y*100+'%';f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
    refocus({x:.5+(x-.5)/dz,y:.5+(y-.5)/dz});sst('Stelle scharf …')}};
  vw.addEventListener('pointerup',up);vw.addEventListener('pointercancel',up)}
-$('#scl').onclick=()=>{const n=SB.reduce((t,x)=>t+x.q,0);if(n&&!confirm(`${n} gescannte ${n===1?'Karte ist':'Karten sind'} noch nicht hinzugefügt. Trotzdem schließen? (Sie bleiben gemerkt, bis du die App neu lädst.)`))return;$('#scn').close()};
+$('#scl').onclick=()=>$('#scn').close(); // gescannte Karten bleiben gespeichert
 try{$('#snd').checked=localStorage.getItem('mtg-snd')!=='0'}catch(e){}
 $('#snd').onchange=e=>{try{localStorage.setItem('mtg-snd',e.target.checked?'1':'0')}catch(x){}};
 
@@ -2460,12 +2452,16 @@ function wantCard(k){const x=col[k];if(!x)return;const s=x.c,p=price(x);
  $('#walok').onclick=()=>{const n=parseFloat($('#wal').value.replace(',','.'));if(n>0)x.al=n;else delete x.al;save();render();wantBadge();$('#xd').close()}}
 // --- Scanner: Ton, Stapel und Verlauf ---
 let actx=null,SB=[],SH=[],shOpen=false;
+const SBX=['legalities','related_uris','purchase_uris','all_parts','multiverse_ids','artist_ids','tcgplayer_id','cardmarket_id','mtgo_id','arena_id','uri','scryfall_uri','rulings_uri','set_search_uri','set_uri','scryfall_set_uri','preview','flavor_text','games','keywords','highres_image','image_status','illustration_id','card_back_id','border_color','frame','security_stamp'];
+function sbSave(){try{localStorage.setItem('mtg-sb',JSON.stringify(SB.map(x=>{const c={...x.c};for(const k of SBX)delete c[k];return{...x,c}})))}catch(e){}} // gescannte Karten bleiben, bis du sie hinzufügst oder verwirfst
+try{SB=JSON.parse(localStorage.getItem('mtg-sb')||'[]')||[]}catch(e){SB=[]}
 let popT=0;
 function scanPop(c,f){ // kleines Fenster wie bei ManaBox: Bild, Name, Set, Preis
  const s=slim(c),p=price({c:s,f:f||''}),el=$('#spop');if(!el)return;
  el.innerHTML=`<img alt="" src="${esc(s.i)}"><div><b translate="no">${esc(c.printed_name||s.n)}</b><small translate="no">${esc(s.sn)} · ${esc(s.s.toUpperCase())} #${esc(s.cn)}${f?' · '+FL[f]:''}</small><span class="spp">${p?eur(p):'–'}</span></div>`;
  el.hidden=false;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');clearTimeout(popT);popT=setTimeout(()=>{el.classList.remove('in');setTimeout(()=>el.hidden=true,250)},2600)}
-function beep(){try{if(localStorage.getItem('mtg-snd')==='0')return}catch(e){}try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+function beep(){if(!$('#scn').open)return; // Scanner zu: still
+try{if(localStorage.getItem('mtg-snd')==='0')return}catch(e){}try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
  try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const T=actx.currentTime;[[1318.5,0,.9],[1975.5,.09,.7]].forEach(([fq,dt,dur])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=fq;g.gain.setValueAtTime(.0001,T+dt);g.gain.exponentialRampToValueAtTime(.28,T+dt+.008);g.gain.exponentialRampToValueAtTime(.0001,T+dt+dur);o.connect(g).connect(actx.destination);o.start(T+dt);o.stop(T+dt+dur+.05)})}catch(e){}}
 let SBdest=null,sFin='',sLang='en',sQty=1;const SLANGS=['en','de','fr','it','es','pt','ja'];
 $('#sfin').onclick=()=>{sFin=sFin?'':'foil';$('#sfin').textContent=sFin?'Foil':'Normal';$('#sfin').classList.toggle('on',!!sFin)};
@@ -2475,7 +2471,7 @@ const sheet=(id,on)=>{for(const x of['#sstkp','#soptp'])$(x).hidden=x===id?!on:t
 $('#sstk').onclick=()=>sheet('#sstkp',$('#sstkp').hidden);$('#sstkx').onclick=()=>sheet('#sstkp',false);
 $('#sopt').onclick=()=>sheet('#soptp',$('#soptp').hidden);$('#soptx').onclick=()=>sheet('#soptp',false);
 function stackAdd(c,f){const x=SB.find(y=>y.c.id===c.id&&y.f===f&&y.lg===sLang);if(x){x.q+=sQty;SB.splice(SB.indexOf(x),1);SB.push(x)}else SB.push({c,f,q:sQty,lg:sLang});shDraw()}
-function shDraw(){const b=$('#shis');if(!b)return;const n=SB.reduce((t,x)=>t+x.q,0),v=SB.reduce((t,x)=>t+price({c:slim(x.c),f:x.f})*x.q,0),bd=$('#sbadge');if(bd){bd.textContent=n;bd.hidden=!n}
+function shDraw(){sbSave();const b=$('#shis');if(!b)return;const n=SB.reduce((t,x)=>t+x.q,0),v=SB.reduce((t,x)=>t+price({c:slim(x.c),f:x.f})*x.q,0),bd=$('#sbadge');if(bd){bd.textContent=n;bd.hidden=!n}
  if(SBdest===null||!(SBdest===''||ct[SBdest]))SBdest=(tab!=='sam'&&cur&&ct[cur])?cur:'';
  const opt=[['','Sammlung (ohne Ordner)'],...Object.entries(ct).filter(([,o])=>o.k==='f').map(([id,o])=>[id,'Ordner: '+o.n]),...Object.entries(ct).filter(([,o])=>o.k==='d').map(([id,o])=>[id,'Deck: '+o.n]),...Object.entries(ct).filter(([,o])=>o.k==='w').map(([id,o])=>[id,o.n])];
  b.innerHTML=`<div class="stkh"><div><b>${n} ${n===1?'Karte':'Karten'} gescannt</b><small>${n?'Wert ca. '+eur(v):'Halte Karten nacheinander in den Rahmen. Am Ende fügst du alle auf einmal hinzu.'}</small></div>${n?'<button id="sbclr">Verwerfen</button>':''}</div>
