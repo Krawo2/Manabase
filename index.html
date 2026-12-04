@@ -514,7 +514,7 @@ dialog.ana{width:min(560px,100vw)}
 .ltc{position:relative;overflow:hidden;border-radius:16px;min-width:0;min-height:0}.ltc.lost{filter:grayscale(1) brightness(.5)}.ltc.first{box-shadow:inset 0 0 0 4px #f5a623}
 .lti{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--rot));display:flex}
 .ltbg{position:absolute;inset:0;background-size:cover;background-position:center}
-.ltbg.fit{background:var(--im) center/contain no-repeat;overflow:hidden}.ltbg.fit:before{content:'';position:absolute;inset:-30px;background:var(--im) center/cover;filter:blur(22px) brightness(.55);z-index:-1}.ltbg.fit{isolation:isolate}
+.ltbg.fit{overflow:hidden}.ltbg.fit:before,.ltbg.fit:after{content:'';position:absolute;background-image:var(--im);background-position:center;background-repeat:no-repeat}.ltbg.fit:before{inset:-30px;background-size:cover;filter:blur(22px) brightness(.55)}.ltbg.fit:after{inset:0;background-size:contain}
 .lti{overflow:hidden}.ltpg{position:absolute;inset:0;transition:transform .28s cubic-bezier(.2,.8,.2,1);touch-action:none}
 .ltpage{position:absolute;top:0;bottom:0;width:100%;display:flex}.ltpage.lf{left:0}.ltpage.pg1{left:100%}.ltpage.pg2{left:200%}
 .ltpage.inf{flex-direction:column;background:#000b;padding:10px 12px 22px;box-sizing:border-box;gap:8px}
