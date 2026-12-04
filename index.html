@@ -1232,11 +1232,11 @@ function motion(cv){ // Unterschied zum letzten Bild: hoch = Karte bewegt sich n
  let m=0;const had=!!prevTh;if(had)for(let i=0;i<576;i++)m+=Math.abs(a[i]-prevTh[i]);prevTh=a;return had?m/576:0}
 function crop(src,w,h,still,dy=0){
  const B=still?{x:0,y:0,w,h}:gbox(w,h),gh=B.h,gw=B.w,x0=B.x,y0=B.y;
- const sx=x0+gw*.05,sw=gw*.72,sy=y0+gh*(.035+dy),sh=gh*.085,k=Math.min(3,Math.max(.6,120/sh)),cv=document.createElement('canvas'),g=cv.getContext('2d');
+ const sx=x0+gw*.05,sw=gw*.72,sy=y0+gh*(.035+dy),sh=gh*.085,k=Math.min(3,Math.max(.5,90/sh)),cv=document.createElement('canvas'),g=cv.getContext('2d');
  cv.width=sw*k;cv.height=sh*k;g.filter='grayscale(1) contrast(1.6)';g.drawImage(src,sx,sy,sw,sh,0,0,cv.width,cv.height);return cv}
 // --- Foils und Spiegelungen ---
 function cropC(src,w,h,still,dy=0){ // Titelzeile in Farbe (ohne Filter)
- const B=still?{x:0,y:0,w,h}:gbox(w,h),sx=B.x+B.w*.05,sw=B.w*.72,sy=B.y+B.h*(.035+dy),sh=B.h*.085,k=Math.min(3,Math.max(.6,120/sh)),cv=document.createElement('canvas');
+ const B=still?{x:0,y:0,w,h}:gbox(w,h),sx=B.x+B.w*.05,sw=B.w*.72,sy=B.y+B.h*(.035+dy),sh=B.h*.085,k=Math.min(3,Math.max(.5,90/sh)),cv=document.createElement('canvas');
  cv.width=sw*k;cv.height=sh*k;cv.getContext('2d',{willReadFrequently:true}).drawImage(src,sx,sy,sw,sh,0,0,cv.width,cv.height);return cv}
 function glare(cv){ // Anteil fast weißer, überstrahlter Pixel = Spiegelung
  const d=cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,cv.width,cv.height).data;let n=0,t=0;
@@ -1285,7 +1285,7 @@ async function codeTry(src,w,h,t){ // liest Set + Nummer; nimmt die Karte, wenn 
   return c}
  sst(`Lese Set und Nummer: ${set.toUpperCase()} #${P.num} … Karte ruhig halten.`);return null}
 // Diagnose: zeigt, was der Scanner gerade sieht und liest
-const APPV='4.12.2026-f',DBG={};
+const APPV='4.12.2026-g',DBG={};
 function dbg(k,v){DBG[k]=v;const b=$('#sdb');if(!b||!$('#sdbg')||!$('#sdbg').checked){if(b)b.hidden=true;return}b.hidden=false;
  b.innerHTML=`<div class="sdbi">${DBG.img?`<img alt="" src="${DBG.img}">`:''}${DBG.img2?`<img alt="" src="${DBG.img2}">`:''}</div><pre>${esc(Object.entries(DBG).filter(([k])=>!/^img/.test(k)).map(([k,v])=>k+': '+v).join('\n'))}</pre>`}
 const dbgImg=(k,cv)=>{if(!$('#sdbg')||!$('#sdbg').checked)return;const c=document.createElement('canvas'),w=Math.min(320,cv.width);c.width=w;c.height=Math.round(cv.height*w/cv.width);c.getContext('2d').drawImage(cv,0,0,c.width,c.height);dbg(k,c.toDataURL('image/jpeg',.7))};
@@ -1352,7 +1352,7 @@ let wP=null,wMode='',oQ=Promise.resolve(),lastConf=0;
 const OCRP={w:{tessedit_pageseg_mode:'6',preserve_interword_spaces:'1',user_defined_dpi:'300',tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüßÀÁÂÉÈÊÍÎÓÔÚÛÑàáâéèêíîóôúûñç',- "},t:{tessedit_pageseg_mode:'7',preserve_interword_spaces:'1',user_defined_dpi:'300',tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüßÀÁÂÉÈÊÍÎÓÔÚÛÑàáâéèêíîóôúûñç',- "},
  b:{tessedit_pageseg_mode:'6',preserve_interword_spaces:'1',user_defined_dpi:'300',tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/•★-. '}};
 function getWorker(){ // Texterkennung einmal laden
- if(!wP)wP=(async()=>{await loadT();const w=await Tesseract.createWorker('deu');worker=w;wMode='';return w})().catch(e=>{wP=null;throw e});
+ if(!wP)wP=(async()=>{await loadT();const w=await Tesseract.createWorker('deu',1,{langPath:'https://tessdata.projectnaptha.com/4.0.0_fast'}).catch(()=>Tesseract.createWorker('deu'));worker=w;wMode='';return w})().catch(e=>{wP=null;throw e});
  return wP}
 async function ocrRun(cv,mode){const w=await getWorker();
  const run=async()=>{if(wMode!==mode){try{await w.setParameters(OCRP[mode])}catch(e){}wMode=mode}const d=(await w.recognize(cv)).data;lastConf=d.confidence||0;return d.text||''};
