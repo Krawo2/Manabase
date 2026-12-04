@@ -1285,7 +1285,7 @@ async function codeTry(src,w,h,t){ // liest Set + Nummer; nimmt die Karte, wenn 
   return c}
  sst(`Lese Set und Nummer: ${set.toUpperCase()} #${P.num} … Karte ruhig halten.`);return null}
 // Diagnose: zeigt, was der Scanner gerade sieht und liest
-const APPV='4.12.2026-e',DBG={};
+const APPV='4.12.2026-f',DBG={};
 function dbg(k,v){DBG[k]=v;const b=$('#sdb');if(!b||!$('#sdbg')||!$('#sdbg').checked){if(b)b.hidden=true;return}b.hidden=false;
  b.innerHTML=`<div class="sdbi">${DBG.img?`<img alt="" src="${DBG.img}">`:''}${DBG.img2?`<img alt="" src="${DBG.img2}">`:''}</div><pre>${esc(Object.entries(DBG).filter(([k])=>!/^img/.test(k)).map(([k,v])=>k+': '+v).join('\n'))}</pre>`}
 const dbgImg=(k,cv)=>{if(!$('#sdbg')||!$('#sdbg').checked)return;const c=document.createElement('canvas'),w=Math.min(320,cv.width);c.width=w;c.height=Math.round(cv.height*w/cv.width);c.getContext('2d').drawImage(cv,0,0,c.width,c.height);dbg(k,c.toDataURL('image/jpeg',.7))};
@@ -1352,7 +1352,7 @@ let wP=null,wMode='',oQ=Promise.resolve(),lastConf=0;
 const OCRP={w:{tessedit_pageseg_mode:'6',preserve_interword_spaces:'1',user_defined_dpi:'300',tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüßÀÁÂÉÈÊÍÎÓÔÚÛÑàáâéèêíîóôúûñç',- "},t:{tessedit_pageseg_mode:'7',preserve_interword_spaces:'1',user_defined_dpi:'300',tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüßÀÁÂÉÈÊÍÎÓÔÚÛÑàáâéèêíîóôúûñç',- "},
  b:{tessedit_pageseg_mode:'6',preserve_interword_spaces:'1',user_defined_dpi:'300',tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/•★-. '}};
 function getWorker(){ // Texterkennung einmal laden
- if(!wP)wP=(async()=>{await loadT();const w=await Tesseract.createWorker('eng+deu');worker=w;wMode='';return w})().catch(e=>{wP=null;throw e});
+ if(!wP)wP=(async()=>{await loadT();const w=await Tesseract.createWorker('deu');worker=w;wMode='';return w})().catch(e=>{wP=null;throw e});
  return wP}
 async function ocrRun(cv,mode){const w=await getWorker();
  const run=async()=>{if(wMode!==mode){try{await w.setParameters(OCRP[mode])}catch(e){}wMode=mode}const d=(await w.recognize(cv)).data;lastConf=d.confidence||0;return d.text||''};
@@ -1371,8 +1371,8 @@ async function readTitle(src,w,h,still){ // Einzelbild: mehrere Lesevarianten, d
  if(bm&&bm.s>=.66){sst('Suche „'+bm.n+'“ …');const c=await byName(bm.n);if(c){showCard(await pick(c,src,w,h,still));sst('Stimmt die Karte? Edition prüfen, dann „Hinzufügen“.');return}}
  bt.length<3?sst('Kein Name erkannt. Karte näher und gerader halten oder den Namen eintippen.'):await search(bt,[src,w,h,still]);
 }
-function cropB(src,w,h,still){ // unten links auf der Karte: Set-Kürzel, Sammlernummer, Sprache
- const B=still?{x:0,y:0,w,h}:gbox(w,h),gh=B.h,gw=B.w,x0=B.x,y0=B.y;
+function cropB(src,w,h,still,bx){ // unten links auf der Karte: Set-Kürzel, Sammlernummer, Sprache
+ const B=bx||(still?{x:0,y:0,w,h}:gbox(w,h)),gh=B.h,gw=B.w,x0=B.x,y0=B.y;
  const sx=x0+gw*.03,sw=gw*.5,sy=y0+gh*.905,sh=gh*.08,k=Math.min(4,Math.max(1,140/sh)),cv=document.createElement('canvas'),g=cv.getContext('2d');
  cv.width=sw*k;cv.height=sh*k;g.filter='grayscale(1) contrast(1.8)';g.drawImage(src,sx,sy,sw,sh,0,0,cv.width,cv.height);return cv}
 const prC=new Map();
@@ -1380,9 +1380,9 @@ async function prints(c){ // alle Drucke einer Karte (zwischengespeichert)
  const k=c.oracle_id||c.name;if(prC.has(k))return prC.get(k);let L=[],u=c.prints_search_uri;
  try{for(let i=0;u&&i<5;i++){const d=await(await fetch(u)).json();L.push(...(d.data||[]));u=d.has_more?d.next_page:null}}catch(e){}
  if(!L.length)L=[c];prC.set(k,L);return L}
-async function pick(c,src,w,h,still){ // genaues Printing über Set, Nummer und Sprache finden (schnell: eine Anfrage)
+async function pick(c,src,w,h,still,bx){ // genaues Printing über Set, Nummer und Sprache finden (schnell: eine Anfrage)
  try{
-  const t=await ocr(cropB(src,w,h,still),true)||'';starSeen=/★/.test(t);const P=parseCode(t);if(!P.num||!P.set)return c;
+  const t=await ocr(cropB(src,w,h,still,bx),true)||'';starSeen=/★/.test(t);const P=parseCode(t);if(!P.num||!P.set)return c;
   const set=await setFix(P.set);if(!set)return c;if(set===c.set&&String(parseInt(c.collector_number,10))===P.num&&(!P.lg||P.lg==='en'||c.lang===P.lg))return c;
   for(const u of[P.lg&&P.lg!=='en'?`https://api.scryfall.com/cards/${set}/${P.num}/${P.lg}`:'',`https://api.scryfall.com/cards/${set}/${P.num}`].filter(Boolean)){
    try{const r=await fetch(u);if(r.ok){const d=await r.json();if(d.oracle_id===c.oracle_id)return d}}catch(e){}}
@@ -1427,7 +1427,7 @@ async function autoZoomOld(s){
  const mx=Math.max(...Object.values(zS)),b=zL.findIndex((z,i)=>(zS[i]||0)>=mx*.75); // kleinste Zoomstufe, die fast so scharf ist wie die beste: Karte bleibt ganz im Bild
  zI=b<0?0:b;await setZ(zL[zI]);zS={};zHold=Date.now()+8000;await wait(600);return true}
 function sim(a,b){a=a.toLowerCase();b=b.toLowerCase();const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return 1-m[b.length]/Math.max(a.length,b.length,1)}
-let blurT=0,blurN=0,votes=new Map(),vT=0,netT=0,noCard=0,txI=0;
+let cdI=0,blurT=0,blurN=0,votes=new Map(),vT=0,netT=0,noCard=0,txI=0;
 async function autoLoop(){ // erkennt Karten fortlaufend, ohne Button
  const v=$('#vid'),id=++auto;prevTh=null;
  while(id===auto&&stream&&$('#scn').open){
@@ -1446,7 +1446,7 @@ async function autoLoop(){ // erkennt Karten fortlaufend, ohne Button
    else{
     if(s>=SHARP)blurT=0;$('.gd').classList.add('rd');
     let[dy,pv]=VAR[vI%VAR.length];const W=v.videoWidth,Hh=v.videoHeight,c0=cropC(v,W,Hh,false,dy),gl=glare(c0);let src;
-    const wide=vI%3===2;
+    const wide=cardBox?vI%5===4:vI%2===0;
     if(!wide&&gl>.012){ // Spiegelung oder Foil-Glanz: 5 Bilder kurz hintereinander, Median bilden
      sst('Spiegelung erkannt, gleiche aus … Karte ruhig halten oder leicht kippen.');antiGlare(gl);
      const L=[grayMax(c0)];for(let i=0;i<4;i++){await wait(70);L.push(grayMax(cropC(v,W,Hh,false,dy)))}src=fuse(L);pv=2}
@@ -1456,19 +1456,21 @@ async function autoLoop(){ // erkennt Karten fortlaufend, ohne Button
      let c=null;const m=t.length>=3?mW||matchName(t):null,now=Date.now();if(t.length>=3)sst(`Lese: „${t.length>28?t.slice(0,28)+'…':t}“`);dbg('Name',t?`„${t}“ → ${m?m.n+' ('+m.s.toFixed(2)+')':'kein Treffer'}${NIDX?'':' (Namensliste fehlt)'}`:'–');
      if(now-vT>4000)votes.clear();vT=now;
      if(m&&m.s>=.58){const x=votes.get(m.n)||0;votes.set(m.n,x+1+(m.s>=.75?1:0));} // Stimmen sammeln: gute Lesungen zählen doppelt
-     const sure=m&&(m.s>=.86||(m.s>=.74&&m.g>=.12&&lastConf>=55)),vt=m&&m.s>=.7&&votes.get(m.n)>=3;
+     const sure=m&&(m.s>=.82||(m.s>=.7&&m.g>=.1)),vt=m&&m.s>=.66&&votes.get(m.n)>=2;
      if(sure)c=await byName(m.n);
      else if(t.length>=4&&(!m||m.s<.8)&&(byT.has(t)||Date.now()-netT>700)&&(netT=Date.now())){ // unbekannter (z. B. deutscher) Name: online suchen
       c=byT.has(t)?byT.get(t):await findOne(t.replace(/"/g,''));byT.set(t,c);dbg('Online',c?c.name:'nichts gefunden');
       const nm=c?[c.name,c.printed_name,...(c.card_faces||[]).map(f=>f.printed_name||f.name)].filter(Boolean):[];if(!(c&&nm.some(x=>sim(nrm(t),nrm(x))>=.72)))c=null}
      if(!c&&vt)c=await byName(m.n); // mehrfach gleich gelesen, online nichts Besseres gefunden
-     if(!c)c=await codeTry(v,v.videoWidth,v.videoHeight,t);
-     if(!c&&cardBox&&(++txI%2===0))c=await textTry(v,v.videoWidth,v.videoHeight,t);
+     if(!c&&(++cdI%3===0))c=await codeTry(v,v.videoWidth,v.videoHeight,t);
+     else if(!c&&cardBox&&(++txI%3===0))c=await textTry(v,v.videoWidth,v.videoHeight,t);
      if(c){ok=true;fails=0;votes.clear();
       if((c.oracle_id||c.name)===lastAuto)sst('Diese Karte ist schon verarbeitet. Nächste Karte vor die Kamera halten.');
       else if(id!==auto||!$('#scn').open){} // Scanner inzwischen geschlossen
-      else{beep();$('.gd').classList.add('ok');setTimeout(()=>$('.gd').classList.remove('ok'),700);const pc=await pick(c,v,v.videoWidth,v.videoHeight,false);await fixPrices([pc]).catch(()=>{});
-       if(id!==auto||!$('#scn').open)throw 0;const f=dflt(pc,sFin||(starSeen?'foil':''));stackAdd(pc,f);scanPop(pc,f);lastAuto=pc.oracle_id||pc.name;sst(`✓ ${pc.printed_name||pc.name}`)}
+      else{beep();$('.gd').classList.add('ok');setTimeout(()=>$('.gd').classList.remove('ok'),700);
+       const W=v.videoWidth,Hh=v.videoHeight,bx={...gbox(W,Hh)},snap=document.createElement('canvas');snap.width=W;snap.height=Hh;snap.getContext('2d').drawImage(v,0,0); // Standbild für die Edition
+       const f=dflt(c,sFin),it=stackAdd(c,f);scanPop(c,f);lastAuto=c.oracle_id||c.name;sst(`✓ ${c.printed_name||c.name}`);
+       (async()=>{const pc=await pick(c,snap,W,Hh,false,bx);await fixPrices([pc]).catch(()=>{});if(!SB.includes(it))return;if(pc.id!==c.id){it.c=pc;it.f=dflt(pc,sFin||(starSeen?'foil':it.f))}else if(starSeen&&!sFin)it.f=dflt(c,'foil');shDraw()})();}
      }else{vI++;if(m&&m.s>=.58)sst(`Fast: „${m.n}“? Karte ruhig halten …`);else{lastAuto=null;if(++fails>=4){fails=0;zS={};refocus(titlePt());await autoZoom(s)}sst(t.length>=3?`Gelesen: „${t}“. Passt noch zu keiner Karte. Ruhig halten oder unten den Namen eintippen.`:'Karte ins Bild halten')}}
     }
     $('.gd').classList.remove('rd')
@@ -2470,7 +2472,7 @@ $('#sqty').onclick=()=>{sQty=sQty%4+1;$('#sqty').textContent='+'+sQty;$('#sqty')
 const sheet=(id,on)=>{for(const x of['#sstkp','#soptp'])$(x).hidden=x===id?!on:true};
 $('#sstk').onclick=()=>sheet('#sstkp',$('#sstkp').hidden);$('#sstkx').onclick=()=>sheet('#sstkp',false);
 $('#sopt').onclick=()=>sheet('#soptp',$('#soptp').hidden);$('#soptx').onclick=()=>sheet('#soptp',false);
-function stackAdd(c,f){const x=SB.find(y=>y.c.id===c.id&&y.f===f&&y.lg===sLang);if(x){x.q+=sQty;SB.splice(SB.indexOf(x),1);SB.push(x)}else SB.push({c,f,q:sQty,lg:sLang});shDraw()}
+function stackAdd(c,f){let x=SB.find(y=>y.c.id===c.id&&y.f===f&&y.lg===sLang);if(x){x.q+=sQty;SB.splice(SB.indexOf(x),1);SB.push(x)}else{x={c,f,q:sQty,lg:sLang};SB.push(x)}shDraw();return x}
 function shDraw(){sbSave();const b=$('#shis');if(!b)return;const n=SB.reduce((t,x)=>t+x.q,0),v=SB.reduce((t,x)=>t+price({c:slim(x.c),f:x.f})*x.q,0),bd=$('#sbadge');if(bd){bd.textContent=n;bd.hidden=!n}
  if(SBdest===null||!(SBdest===''||ct[SBdest]))SBdest=(tab!=='sam'&&cur&&ct[cur])?cur:'';
  const opt=[['','Sammlung (ohne Ordner)'],...Object.entries(ct).filter(([,o])=>o.k==='f').map(([id,o])=>[id,'Ordner: '+o.n]),...Object.entries(ct).filter(([,o])=>o.k==='d').map(([id,o])=>[id,'Deck: '+o.n]),...Object.entries(ct).filter(([,o])=>o.k==='w').map(([id,o])=>[id,o.n])];
