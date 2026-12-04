@@ -513,9 +513,22 @@ dialog.ana{width:min(560px,100vw)}
 #ltg{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;box-sizing:border-box}
 .ltc{position:relative;overflow:hidden;border-radius:16px;min-width:0;min-height:0}.ltc.lost{filter:grayscale(1) brightness(.5)}.ltc.first{box-shadow:inset 0 0 0 4px #f5a623}
 .lti{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--rot));display:flex}
-.ltbg,.ltsh{position:absolute;inset:0;background-size:cover;background-position:center}.ltsh{opacity:.45}
+.ltbg{position:absolute;inset:0;background-size:cover;background-position:center}
+.lti{overflow:hidden}.ltpg{position:absolute;inset:0;transition:transform .28s cubic-bezier(.2,.8,.2,1);touch-action:none}
+.ltpage{position:absolute;top:0;bottom:0;width:100%;display:flex}.ltpage.lf{left:0}.ltpage.pg1{left:100%}.ltpage.pg2{left:200%}
+.ltpage.inf{flex-direction:column;background:#000b;padding:10px 12px 22px;box-sizing:border-box;gap:8px}
+.ltpt{font-size:14px;font-weight:700;text-align:center;opacity:.9;padding-right:40px;padding-left:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lttiles{flex:1;display:grid;gap:8px;min-height:0}
+.ltt{position:relative;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;background-size:cover;background-position:center;min-height:0}
+.ltt:before{content:'';position:absolute;inset:0;background:linear-gradient(#0005,#0002 40%,#0005)}
+.ltt.hot{box-shadow:inset 0 0 0 3px #ff4d4d}
+#lt .ltt button{position:relative;flex:1;background:transparent;border:0;border-radius:0;box-shadow:none;color:#fffa;font-size:22px;font-weight:300;min-height:0;padding:0;z-index:1;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#lt .ltt button:active{background:#ffffff1c}#lt .ltt button[data-v="1"]{text-align:center;padding-bottom:0}
+.lttv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:2;text-shadow:0 2px 8px #000c}
+.lttv small{font-size:12px;font-weight:600;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lttv b{font-size:min(9vmin,40px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.ltdots{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);display:flex;gap:6px;z-index:3;pointer-events:none}.ltdots i{width:7px;height:7px;border-radius:50%;background:#fff6;box-shadow:0 0 3px #0008}.ltdots i.on{background:#fff}
 .ltm,.ltp{position:relative;flex:1;background:transparent;border:0;color:#fff8;font-size:34px;font-weight:300;min-height:0;padding:0 12%;z-index:1;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none}.ltm{text-align:left}.ltp{text-align:right}#lt .ltm,#lt .ltp,#lt .ltm:hover,#lt .ltp:hover{background:transparent;border-radius:0;box-shadow:none}#lt .ltm:active,#lt .ltp:active{background:#ffffff14}
-.ltv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:2;text-shadow:0 2px 10px #0008}
+.ltv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:2;text-shadow:0 2px 12px #000b,0 0 3px #0009}
 .ltv small{font-size:15px;font-weight:600;opacity:.9}.ltv b{font-size:min(22vmin,110px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
 .ltd{position:absolute;top:18%;font-style:normal;font-size:22px;font-weight:700;opacity:0;transition:opacity .2s}.ltd.on{opacity:1}
 .ltx{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:4px}.ltx em{font-style:normal;font-size:13px;font-weight:700;background:#0006;border-radius:999px;padding:2px 8px;border-left:4px solid var(--c,transparent)}
@@ -2570,7 +2583,7 @@ ${G?`<button class="pri ltgo" id="ltcont">Spiel fortsetzen <small>${G.n} Spieler
 <p class="hint">Spieler</p><div class="bchips" id="ltn">${[2,3,4,5,6].map(n=>`<button class="bchip${(G?G.n:4)===n?' on pri':''}" data-n="${n}">${n}</button>`).join('')}</div>
 <p class="hint">Startleben</p><div class="bchips" id="ltl">${[20,30,40].map(n=>`<button class="bchip${(G?G.life:40)===n?' on pri':''}" data-l="${n}">${n}${n===40?' (Commander)':n===20?' (Standard)':''}</button>`).join('')}</div>
 <button class="pri ltgo" id="ltstart">Spiel starten</button>
-<p class="hint">Tipp: Links tippen = −1, rechts = +1, gedrückt halten = −10/+10. Über das Menü in der Mitte: Würfel, Münze, Startspieler, neues Spiel. Pro Spieler (⋯): Name, Farbe, Kartenbild, Commander-Schaden, Gift, Energie. Namen und Bilder werden gemerkt.</p></div>`;
+<p class="hint">Tipp: Links tippen = −1, rechts = +1, gedrückt halten = −10/+10. Zur Seite wischen: Commander-Schaden und Zähler (Gift, Energie, Erfahrung, Steuer) direkt am Platz. Über das Menü in der Mitte: Würfel, Münze, Startspieler, neues Spiel. Pro Spieler (⋯): Name, Farbe, Kartenbild, Commander-Schaden, Gift, Energie. Namen und Bilder werden gemerkt.</p></div>`;
  let n=G?G.n:4,l=G?G.life:40;
  $('#ltn').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;n=+b.dataset.n;$('#ltn').querySelectorAll('button').forEach(x=>x.classList.remove('on','pri'));b.classList.add('pri','on')};
  $('#ltl').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;l=+b.dataset.l;$('#ltl').querySelectorAll('button').forEach(x=>{x.classList.remove('on','pri')});b.classList.add('pri','on')};
@@ -2583,14 +2596,33 @@ async function ltOpen(){const d=$('#lt');d.showModal();ltDraw();try{if(d.request
 function ltClose(){try{ltLock&&ltLock.release()}catch(e){}ltLock=null;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}$('#lt').close();render()}
 function ltDraw(){const n=G.n,S=ltSeats(n),rows=n===2?2:Math.ceil(n/2)+(n%2?0:0);
  $('#ltg').style.gridTemplateRows=n===2?'1fr 1fr':`repeat(${n%2?Math.floor(n/2)+1:n/2},1fr)`;
- $('#ltg').innerHTML=G.p.map((p,i)=>{const[r,span]=S[i],lost=p.life<=0||p.poison>=10||p.cd.some(x=>x>=21);
-  return`<div class="ltc${lost?' lost':''}${G.first===i?' first':''}" style="${span?'grid-column:'+span:''}" data-i="${i}"><div class="lti" data-r="${r}" style="--rot:${r}deg">
-  <div class="ltbg" style="${bgi(p.img||solid(p.col))}"></div>${p.img?`<div class="ltsh" style="${bgi(solid(p.col))}"></div>`:''}
-  <button class="ltm" data-d="-1" aria-label="Leben minus">−</button><button class="ltp" data-d="1" aria-label="Leben plus">+</button>
-  <div class="ltv"><small translate="no">${esc(p.name)}</small><b>${p.life}</b><i class="ltd" id="ltd${i}"></i>
-   <span class="ltx">${p.poison?`<em>☠ ${p.poison}</em>`:''}${p.energy?`<em>⚡ ${p.energy}</em>`:''}${p.exp?`<em>★ ${p.exp}</em>`:''}${p.tax?`<em>Steuer ${p.tax}</em>`:''}${p.cd.map((x,j)=>x?`<em style="--c:${G.p[j].col}">⚔ ${x}</em>`:'').join('')}</span></div>
-  <button class="ltmore" data-o="${i}" aria-label="Mehr für ${esc(p.name)}">⋯</button></div></div>`}).join('');
+ $('#ltg').innerHTML=G.p.map((p,i)=>ltCard(p,i,S[i])).join('');
  requestAnimationFrame(ltFit)}
+const ltPage={}; // welche Seite pro Spieler offen ist: 0 Leben, 1 Commander-Schaden, 2 Zähler
+const ltBgOf=q=>bgi(q.img||solid(q.col));
+function ltTile(k,label,v,style,hot){return`<div class="ltt${hot?' hot':''}" style="${style}"><button data-c="${k}" data-v="1" aria-label="${esc(label)} plus">+</button><button data-c="${k}" data-v="-1" aria-label="${esc(label)} minus">−</button><div class="lttv"><small translate="no">${esc(label)}</small><b>${v}</b></div></div>`}
+function ltCols(c){return c<=3?c:Math.ceil(c/2)}
+function ltCard(p,i,seat){const[r,span]=seat||ltSeats(G.n)[i],lost=p.life<=0||p.poison>=10||p.cd.some(x=>x>=21),pg=ltPage[i]||0;
+ const opp=G.p.map((q,j)=>j===i?'':ltTile('cd'+j,q.name,p.cd[j],ltBgOf(q),p.cd[j]>=21)).filter(Boolean);
+ const dark='background:#ffffff14';
+ const ctr=[ltTile('poison','☠ Gift',p.poison,dark,p.poison>=10),ltTile('energy','⚡ Energie',p.energy,dark),ltTile('exp','★ Erfahrung',p.exp,dark),ltTile('tax','Commander-Steuer',p.tax,dark)];
+ return`<div class="ltc${lost?' lost':''}${G.first===i?' first':''}" style="${span?'grid-column:'+span:''}" data-i="${i}"><div class="lti" data-r="${r}" style="--rot:${r}deg">
+  <div class="ltbg" style="${ltBgOf(p)}"></div>
+  <div class="ltpg" style="transform:translateX(${-pg*100}%)">
+  <div class="ltpage lf"><button class="ltm" data-d="-1" aria-label="Leben minus">−</button><button class="ltp" data-d="1" aria-label="Leben plus">+</button>
+  <div class="ltv"><small translate="no">${esc(p.name)}</small><b>${p.life}</b><i class="ltd" id="ltd${i}"></i>
+   <span class="ltx">${p.poison?`<em>☠ ${p.poison}</em>`:''}${p.energy?`<em>⚡ ${p.energy}</em>`:''}${p.exp?`<em>★ ${p.exp}</em>`:''}${p.tax?`<em>Steuer ${p.tax}</em>`:''}${p.cd.map((x,j)=>x?`<em style="--c:${G.p[j].col}">⚔ ${x}</em>`:'').join('')}</span></div></div>
+  <div class="ltpage pg1 inf"><div class="ltpt">⚔ Commander-Schaden an ${esc(p.name)}</div><div class="lttiles" style="grid-template-columns:repeat(${ltCols(opp.length)},1fr)">${opp.join('')}</div></div>
+  <div class="ltpage pg2 inf"><div class="ltpt">Zähler · ${esc(p.name)}</div><div class="lttiles" style="grid-template-columns:repeat(2,1fr)">${ctr.join('')}</div></div>
+  </div>
+  <div class="ltdots">${[0,1,2].map(k=>`<i class="${k===pg?'on':''}"></i>`).join('')}</div>
+  <button class="ltmore" data-o="${i}" aria-label="Mehr für ${esc(p.name)}">⋯</button></div></div>`}
+function ltRef(i){const c=document.querySelector(`#ltg .ltc[data-i="${i}"]`);if(!c)return;c.outerHTML=ltCard(G.p[i],i);ltFit()}
+function ltGo(i,pg){ltPage[i]=pg;const c=document.querySelector(`#ltg .ltc[data-i="${i}"]`);if(!c)return;const g=c.querySelector('.ltpg');g.style.transition='';g.style.transform=`translateX(${-pg*100}%)`;c.querySelectorAll('.ltdots i').forEach((x,k)=>x.classList.toggle('on',k===pg))}
+function ltCtr(i,k,v){const p=G.p[i];
+ if(k.startsWith('cd')){const j=+k.slice(2);if(p.cd[j]+v<0)return;p.cd[j]+=v;ltSave();ltRef(i);ltChange(i,-v)} // Commander-Schaden zieht auch Leben ab
+ else{if(p[k]+v<0)return;p[k]+=v;ltSave();ltRef(i)}
+ try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
 function ltFit(){document.querySelectorAll('#ltg .ltc').forEach(c=>{const i=c.firstElementChild,r=+i.dataset.r,w=c.clientWidth,h=c.clientHeight,sw=r%180!==0;i.style.width=(sw?h:w)+'px';i.style.height=(sw?w:h)+'px'})}
 addEventListener('resize',()=>{if($('#lt')&&$('#lt').open)ltFit()});
 const ltDelta={};
@@ -2598,10 +2630,18 @@ function ltChange(i,d){const p=G.p[i];p.life+=d;ltSave();const c=document.queryS
  c.classList.toggle('lost',p.life<=0||p.poison>=10||p.cd.some(x=>x>=21));
  const k=ltDelta[i]||{v:0,t:0};k.v+=d;clearTimeout(k.t);const el=$('#ltd'+i);el.textContent=(k.v>0?'+':'')+k.v;el.classList.add('on');k.t=setTimeout(()=>{el.classList.remove('on');k.v=0},1600);ltDelta[i]=k;try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
 // Tippen und gedrückt halten
-let ltHold=null;
-$('#ltg').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-d]');if(!b)return;e.preventDefault();const i=+b.closest('.ltc').dataset.i,d=+b.dataset.d;let big=false;
- ltHold={b,t:setTimeout(function rep(){big=true;ltChange(i,d*10);ltHold.t=setTimeout(rep,600)},500)};
- const up=()=>{clearTimeout(ltHold&&ltHold.t);if(!big)ltChange(i,d);ltHold=null;removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+$('#ltg').addEventListener('pointerdown',e=>{const c=e.target.closest('.ltc');if(!c||e.target.closest('.ltmore'))return;e.preventDefault();
+ const i=+c.dataset.i,lti=c.firstElementChild,r=+lti.dataset.r*Math.PI/180,g=lti.querySelector('.ltpg'),W=lti.offsetWidth||1,pg=ltPage[i]||0;
+ const b=e.target.closest('[data-d],[data-c]'),st={x:e.clientX,y:e.clientY,drag:false,big:false,t:0,lx:0};
+ if(b&&b.dataset.d)st.t=setTimeout(function rep(){st.big=true;ltChange(i,+b.dataset.d*10);st.t=setTimeout(rep,600)},500);
+ const mv=ev=>{const dx=ev.clientX-st.x,dy=ev.clientY-st.y,lx=dx*Math.cos(r)+dy*Math.sin(r),ly=-dx*Math.sin(r)+dy*Math.cos(r);
+  if(!st.drag&&!st.big&&Math.abs(lx)>16&&Math.abs(lx)>Math.abs(ly)*1.2){st.drag=true;clearTimeout(st.t);g.style.transition='none'}
+  if(st.drag){let o=lx;if((pg===0&&o>0)||(pg===2&&o<0))o/=3;st.lx=lx;g.style.transform=`translateX(calc(${-pg*100}% + ${o}px))`}};
+ const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);clearTimeout(st.t);
+  if(st.drag){ltGo(i,Math.max(0,Math.min(2,pg+(st.lx<-W*.18?1:st.lx>W*.18?-1:0))));return}
+  if(ev.type==='pointercancel'||!b)return;
+  if(b.dataset.d){if(!st.big)ltChange(i,+b.dataset.d)}else ltCtr(i,b.dataset.c,+b.dataset.v)};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
 $('#ltg').addEventListener('click',e=>{const o=e.target.closest('[data-o]');if(o)ltPlayer(+o.dataset.o)});
 $('#ltmenu').onclick=()=>{const m=$('#ltmm');m.hidden=!m.hidden};
 $('#ltmm').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;$('#ltmm').hidden=true;
