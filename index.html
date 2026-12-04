@@ -492,6 +492,21 @@ dialog.ana{width:min(560px,100vw)}
 .stkp{font-weight:700;font-size:14px;white-space:nowrap}.stkq{display:flex;align-items:center;gap:4px}.stkq button{width:30px;height:30px;min-height:0;padding:0;border-radius:50%}.stkq b{min-width:16px;text-align:center}
 .stkf{display:flex;gap:8px}.stkf select{flex:1;min-width:0;font:inherit;font-size:14px;color:var(--tx);background:var(--pn);border:1px solid var(--ln2);border-radius:12px;padding:8px 10px}.stkf .pri{flex:none}
 #smore{margin-top:10px}#smore>*:not(summary){margin-top:8px}
+#scn.scfs{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#000;overflow:hidden}
+#scn .dl>div{min-width:0;flex:none}#scn.scfs>.dl{position:absolute;inset:0;padding:0;margin:0;max-width:none;width:auto;background:#000;display:block;border-radius:0;overflow:hidden}
+#scn .vw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:0;margin:0;aspect-ratio:auto}
+#scn .gd{display:none}#scn .gd.lock{display:block;border:3px solid #f5a623;border-radius:5%;box-shadow:none}#scn .gd.lock::after,#scn .gd.lock::before{display:none}#scn .gd.lock.ok{border-color:#3fbf73}
+#scn .sx{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:12px;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:#000a;color:#fff;border:0;font-size:20px;z-index:6}
+#scn .sst{position:absolute;top:calc(env(safe-area-inset-top) + 16px);left:66px;right:80px;margin:0;text-align:center;background:#000a;color:#fff;border-radius:999px;padding:7px 12px;font-size:13px;z-index:6;border:0;min-height:0}#scn .sst:empty{display:none}
+.srail{width:62px;box-sizing:border-box;align-items:center;left:auto;position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 12px);display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:999px;background:#000a;z-index:6}
+.srb{width:50px;height:50px;border-radius:50%;background:transparent;border:0;color:#fff;position:relative;min-height:0;padding:0;display:flex;align-items:center;justify-content:center}.srb svg{width:27px;height:27px}.srb[aria-pressed="true"]{color:#f5a623}.srb[hidden]{display:none}
+#sbadge{position:absolute;right:-2px;bottom:0;background:#f5a623;color:#111;font-style:normal;font-weight:700;font-size:12px;border-radius:999px;min-width:20px;height:20px;line-height:20px;text-align:center;padding:0 5px}
+.sbar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 20px);display:flex;gap:2px;background:#000a;border-radius:999px;padding:5px;z-index:6;white-space:nowrap}
+.sbar button{background:transparent;border:0;color:#fff;font-weight:600;font-size:16px;padding:10px 18px;border-radius:999px;min-height:0}.sbar button.on{color:#f5a623}
+#scn .ssh{position:absolute;left:0;right:0;bottom:0;max-height:80dvh;overflow:auto;background:var(--bg);color:var(--tx);border-radius:20px 20px 0 0;padding:14px 16px calc(env(safe-area-inset-bottom) + 16px);z-index:8;box-shadow:0 -10px 30px #0009}
+.sshh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.sshh b{font-size:17px}#scn .ssh>*+*{margin-top:8px}
+#scn #spop{top:calc(env(safe-area-inset-top) + 70px)}#scn .stkl{max-height:50dvh}
+#scn #sdb{position:absolute;left:8px;top:calc(env(safe-area-inset-top) + 64px);width:56%;max-height:55dvh;overflow:auto;background:#000c;color:#ddd;z-index:6;border-radius:10px;padding:6px;margin:0}#scn #sdb pre{color:#ddd}
 </style></head>
 <body>
 <header>
@@ -523,21 +538,24 @@ dialog.ana{width:min(560px,100vw)}
 <div class="row"><label class="lb" for="cfile">CSV- oder Textdatei wählen</label><input type="file" id="cfile" class="vh" accept=".csv,.txt,text/csv,text/plain"></div>
 <div class="row"><button class="pri" id="go">Importieren</button><button id="cl">Schließen</button></div>
 <div id="st"></div></div></div></dialog>
-<dialog id="scn"><div class="dl" style="display:block">
-<div class="shd scnh"><h2>Scannen</h2><div class="scb"><button id="tl" hidden aria-pressed="false" class="icb" aria-label="Licht" title="Licht">⚡</button><button id="cs" hidden class="icb" aria-label="Kamera wechseln" title="Kamera wechseln">⟳</button><button id="scl">Fertig</button></div></div>
+<dialog id="scn" class="scfs"><div class="dl">
 <div class="vw"><video id="vid" playsinline muted></video><div class="gd"></div><i id="fring"></i></div>
-<div id="spop" aria-live="polite" hidden></div><div id="sstat" class="sst"></div><div id="sdb" hidden></div>
-<div id="sres" class="row"></div>
-<section id="shis" aria-label="Gescannte Karten"></section>
-<details class="sx2" id="smore"><summary>Mehr: Zoom, Foto, Name suchen, Optionen</summary>
+<button id="scl" class="sx" aria-label="Scanner schließen">✕</button>
+<div id="sstat" class="sst"></div><div id="sdb" hidden></div>
+<div id="spop" aria-live="polite" hidden></div>
+<div class="srail"><button id="sstk" class="srb" aria-label="Gescannte Karten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h4l1.5 3h5L16 13h4v6H4z M12 4v8 M8.5 8.5 12 12l3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><i id="sbadge" hidden>0</i></button><button id="tl" class="srb" hidden aria-pressed="false" aria-label="Licht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 8-12h-6z" fill="currentColor"/></svg></button><button id="sopt" class="srb" aria-label="Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.6 4.9.0-2.8-2.3-.6a6.8 6.8 0 0 0-.7-1.6l1.2-2-2-2-2 1.2c-.5-.3-1-.5-1.6-.7L12.6 2.6h-2.8l-.6 2.3c-.6.2-1.1.4-1.6.7l-2-1.2-2 2 1.2 2c-.3.5-.5 1-.7 1.6l-2.3.6v2.8l2.3.6c.2.6.4 1.1.7 1.6l-1.2 2 2 2 2-1.2c.5.3 1 .5 1.6.7l.6 2.3h2.8l.6-2.3c.6-.2 1.1-.4 1.6-.7l2 1.2 2-2-1.2-2c.3-.5.5-1 .7-1.6z" fill="currentColor"/></svg></button></div>
+<div class="sbar"><button id="sfin" aria-label="Ausführung">Normal</button><button id="slang" aria-label="Sprache">EN</button><button id="sqty" aria-label="Anzahl pro Scan">+1</button></div>
+<div id="sstkp" class="ssh" hidden><div class="sshh"><b>Gescannte Karten</b><button id="sstkx">Schließen</button></div><section id="shis" aria-label="Gescannte Karten"></section></div>
+<div id="soptp" class="ssh" hidden><div class="sshh"><b>Einstellungen</b><button id="soptx">Schließen</button></div>
 <div class="zb" id="zb" hidden><button id="zm" aria-label="Herauszoomen">−</button><input type="range" id="zr" min="1" max="3" step="0.05" value="1" aria-label="Zoom"><button id="zp" aria-label="Hineinzoomen">+</button><b id="zv">1.0x</b></div>
 <div class="zb2" id="zb2" hidden><button id="za" aria-pressed="true" title="Zoom automatisch an die Karte anpassen">Auto</button><button class="zq" data-z="1">1x</button><button class="zq" data-z="1.5">1,5x</button><button class="zq" data-z="2">2x</button><button class="zq" data-z="3">3x</button></div>
 <p class="hint" id="zhint" hidden>Mit zwei Fingern zoomen, auf das Bild tippen zum Scharfstellen.</p>
-<div class="row"><button id="shot">Karte lesen</button><label id="spic" class="lb" for="sfile">Foto aufnehmen</label></div>
+<div class="row"><button id="cs" hidden>Kamera wechseln</button><button id="shot">Karte lesen</button><label id="spic" class="lb" for="sfile">Foto aufnehmen</label></div>
 <div class="row"><input id="sname" placeholder="Kartenname eintippen" aria-label="Kartenname"><button id="sfind">Suchen</button></div>
+<div id="sres" class="row"></div>
 <div class="sopg"><label class="ck"><input type="checkbox" id="snd" checked> Ton und Vibration</label><label class="ck"><input type="checkbox" id="sdbg"> Diagnose anzeigen (für Fehlersuche)</label></div>
 <div id="diag" class="hint"></div>
-</details>
+</div>
 <input type="file" id="sfile" class="vh" accept="image/*" capture="environment"></div></dialog>
 <dialog id="det"></dialog>
 <dialog id="ana" class="sheet ana"><div class="sp"><div class="shd"><h2>Deck-Analyse</h2><button id="anx">Schließen</button></div><div id="anb2" aria-live="polite"></div></div></dialog>
@@ -1236,7 +1254,7 @@ function fuse(L){ // Median aus mehreren Bildern: wandernde Spiegelpunkte versch
 const cropV=(src,w,h,still,dy,v)=>v===2?toCanvas(...Object.values(grayMax(cropC(src,w,h,still,dy)))):crop(src,w,h,still,dy);
 // Großer Suchbereich: findet den Namen auch, wenn die Karte nicht genau im Rahmen liegt (zu nah, verschoben, schräg)
 function cropW(src,w,h,still){const B=still?{x:0,y:0,w,h}:gbox(w,h),x0=Math.max(0,B.x-B.w*.04),x1=Math.min(w,B.x+B.w*1.04),y0=Math.max(0,B.y-B.h*(still?0:.12)),y1=Math.min(h,B.y+B.h*.6),
- sw=x1-x0,sh=y1-y0,k=Math.min(2,1100/sw),cv=document.createElement('canvas'),g=cv.getContext('2d');cv.width=sw*k;cv.height=sh*k;g.filter='grayscale(1) contrast(1.5)';g.drawImage(src,x0,y0,sw,sh,0,0,cv.width,cv.height);return cv}
+ sw=x1-x0,sh=y1-y0,k=Math.min(1.5,800/sw),cv=document.createElement('canvas'),g=cv.getContext('2d');cv.width=sw*k;cv.height=sh*k;g.filter='grayscale(1) contrast(1.5)';g.drawImage(src,x0,y0,sw,sh,0,0,cv.width,cv.height);return cv}
 async function ocrWide(src,w,h,still){ // jede gelesene Zeile prüfen, die mit dem besten Kartennamen gewinnt
  let txt='';try{await getWorker();const cw=cropW(src,w,h,still),pp=pad(binar(cw));dbgImg('img',pp);const t0=Date.now();txt=await ocrRun(pp,'w');dbg('Bereich gelesen',JSON.stringify(txt.trim().split('\n').slice(0,3))+' ('+(Date.now()-t0)+' ms)')}catch(e){dbg('Texterkennung',String(e&&e.message||e))}
  let best={t:'',m:null};for(const l of txt.split('\n').map(cleanT).filter(x=>x.length>=3)){const m=matchName(l);if(m&&(!best.m||m.s>best.m.s))best={t:l,m}}
@@ -1265,7 +1283,7 @@ async function codeTry(src,w,h,t){ // liest Set + Nummer; nimmt die Karte, wenn 
   return c}
  sst(`Lese Set und Nummer: ${set.toUpperCase()} #${P.num} … Karte ruhig halten.`);return null}
 // Diagnose: zeigt, was der Scanner gerade sieht und liest
-const APPV='4.12.2026-a',DBG={};
+const APPV='4.12.2026-b',DBG={};
 function dbg(k,v){DBG[k]=v;const b=$('#sdb');if(!b||!$('#sdbg')||!$('#sdbg').checked){if(b)b.hidden=true;return}b.hidden=false;
  b.innerHTML=`<div class="sdbi">${DBG.img?`<img alt="" src="${DBG.img}">`:''}${DBG.img2?`<img alt="" src="${DBG.img2}">`:''}</div><pre>${esc(Object.entries(DBG).filter(([k])=>!/^img/.test(k)).map(([k,v])=>k+': '+v).join('\n'))}</pre>`}
 const dbgImg=(k,cv)=>{if(!$('#sdbg')||!$('#sdbg').checked)return;const c=document.createElement('canvas'),w=Math.min(320,cv.width);c.width=w;c.height=Math.round(cv.height*w/cv.width);c.getContext('2d').drawImage(cv,0,0,c.width,c.height);dbg(k,c.toDataURL('image/jpeg',.7))};
@@ -1298,7 +1316,7 @@ function trackCard(v){const b=detectCard(v),now=Date.now();
  if(b){if(cardBox&&now-cardT<1500&&Math.abs(b.x-cardBox.x)<b.w*.15&&Math.abs(b.y-cardBox.y)<b.h*.15){for(const k of['x','y','w','h'])cardBox[k]=cardBox[k]*.5+b[k]*.5}else cardBox={...b};cardT=now}
  const ok=cardBox&&now-cardT<1500,g=$('.gd');g.classList.toggle('lock',!!ok);
  if(ok){const W=v.videoWidth,H=v.videoHeight,m=p=>(p-.5)*dz+.5; // Rahmen auf die gefundene Karte legen
-  Object.assign(g.style,{left:m(cardBox.x/W)*100+'%',top:m(cardBox.y/H)*100+'%',width:cardBox.w/W*dz*100+'%',height:cardBox.h/H*dz*100+'%'})}else{cardBox=null;gdPos()}
+  Object.assign(g.style,{left:m(cardBox.x/W)*100+'%',top:m(cardBox.y/H)*100+'%',width:cardBox.w/W*dz*100+'%',height:cardBox.h/H*dz*100+'%',bottom:'auto',transform:'none',aspectRatio:'auto'})}else cardBox=null;
  return ok?cardBox:null}
 let zfT=0;
 async function zoomFit(){ // Auto-Zoom wie bei ManaBox: Karte soll den Rahmen gut ausfüllen
@@ -1403,7 +1421,7 @@ async function autoZoomOld(s){
  const mx=Math.max(...Object.values(zS)),b=zL.findIndex((z,i)=>(zS[i]||0)>=mx*.75); // kleinste Zoomstufe, die fast so scharf ist wie die beste: Karte bleibt ganz im Bild
  zI=b<0?0:b;await setZ(zL[zI]);zS={};zHold=Date.now()+8000;await wait(600);return true}
 function sim(a,b){a=a.toLowerCase();b=b.toLowerCase();const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return 1-m[b.length]/Math.max(a.length,b.length,1)}
-let blurT=0,votes=new Map(),vT=0,netT=0;
+let blurT=0,votes=new Map(),vT=0,netT=0,noCard=0;
 async function autoLoop(){ // erkennt Karten fortlaufend, ohne Button
  const v=$('#vid'),id=++auto;prevTh=null;
  while(id===auto&&stream&&$('#scn').open){
@@ -1411,8 +1429,9 @@ async function autoLoop(){ // erkennt Karten fortlaufend, ohne Button
   busy=true;let ok=false;
   try{
    const kb=trackCard(v);dbg('Karte gefunden',kb?Math.round(kb.w)+'×'+Math.round(kb.h)+' px':'nein');
-   if(kb&&await zoomFit()){sst(`Zoome auf die Karte … ${zNow.toFixed(1)}x`);busy=false;continue}
-   const cv=crop(v,v.videoWidth,v.videoHeight,false),cvW=cropW(v,v.videoWidth,v.videoHeight,false),mv=motion(cvW),s=sharp(cvW);dbg('Version',APPV);dbg('Video',v.videoWidth+'×'+v.videoHeight+', Zoom '+zNow.toFixed(1)+'x');dbg('Bewegung',mv.toFixed(1)+' (max 16)');dbg('Schärfe',(s|0)+' (min '+SHARP+')');
+   if(kb&&await zoomFit()){sst('Zoome auf die Karte …');busy=false;continue}
+   if(!kb&&(++noCard%4)){sst('Karte ins Bild halten');busy=false;await wait(220);continue} // ohne gefundene Karte nur ab und zu lesen: spart Akku und Rechenzeit
+   const cv=crop(v,v.videoWidth,v.videoHeight,false),mv=motion(cv),s=sharp(cv);dbg('Version',APPV);dbg('Video',v.videoWidth+'×'+v.videoHeight+', Zoom '+zNow.toFixed(1)+'x');dbg('Bewegung',mv.toFixed(1)+' (max 16)');dbg('Schärfe',(s|0)+' (min '+SHARP+')');
    if(mv>16){sst('Karte ruhig halten …');blurT=0}
    else if(s<SHARP){
     if(!blurT)blurT=Date.now();
@@ -1421,7 +1440,7 @@ async function autoLoop(){ // erkennt Karten fortlaufend, ohne Button
    else{
     blurT=0;$('.gd').classList.add('rd');
     let[dy,pv]=VAR[vI%VAR.length];const W=v.videoWidth,Hh=v.videoHeight,c0=cropC(v,W,Hh,false,dy),gl=glare(c0);let src;
-    const wide=vI%2===0;
+    const wide=vI%3===2;
     if(!wide&&gl>.012){ // Spiegelung oder Foil-Glanz: 5 Bilder kurz hintereinander, Median bilden
      sst('Spiegelung erkannt, gleiche aus … Karte ruhig halten oder leicht kippen.');antiGlare(gl);
      const L=[grayMax(c0)];for(let i=0;i<4;i++){await wait(70);L.push(grayMax(cropC(v,W,Hh,false,dy)))}src=fuse(L);pv=2}
@@ -1441,25 +1460,28 @@ async function autoLoop(){ // erkennt Karten fortlaufend, ohne Button
      if(c){ok=true;fails=0;votes.clear();
       if((c.oracle_id||c.name)===lastAuto)sst('Diese Karte ist schon verarbeitet. Nächste Karte vor die Kamera halten.');
       else{beep();$('.gd').classList.add('ok');setTimeout(()=>$('.gd').classList.remove('ok'),700);const pc=await pick(c,v,v.videoWidth,v.videoHeight,false);await fixPrices([pc]).catch(()=>{});
-       const f=dflt(pc,starSeen?'foil':'');stackAdd(pc,f);scanPop(pc,f);lastAuto=pc.oracle_id||pc.name;sst(`✓ ${pc.printed_name||pc.name}. Nächste Karte in den Rahmen halten.`)}
+       const f=dflt(pc,sFin||(starSeen?'foil':''));stackAdd(pc,f);scanPop(pc,f);lastAuto=pc.oracle_id||pc.name;sst(`✓ ${pc.printed_name||pc.name}. Nächste Karte in den Rahmen halten.`)}
      }else{vI++;if(m&&m.s>=.58)sst(`Fast: „${m.n}“? Karte ruhig halten …`);else{lastAuto=null;if(++fails>=4){fails=0;zS={};refocus(titlePt());await autoZoom(s)}sst(t.length>=3?`Gelesen: „${t}“. Passt noch zu keiner Karte. Ruhig halten oder unten den Namen eintippen.`:'Karte ganz in den Rahmen halten, sie wird automatisch erkannt.')}}
     }
     $('.gd').classList.remove('rd')
    }
   }catch(e){console.error(e);dbg('Fehler',String(e&&e.stack||e).slice(0,300))}
-  busy=false;await wait(ok?700:60);
+  busy=false;await wait(ok?700:180);
  }
 }
 let cams=[],torch=false;
+function vwFit(){const v=$('#vid'),b=$('.vw');if(!v.videoWidth)return;const ar=v.videoWidth/v.videoHeight,W=innerWidth,H=innerHeight; // Kamerabild füllt den ganzen Bildschirm
+ if(W/H>ar){b.style.width=W+'px';b.style.height=W/ar+'px'}else{b.style.height=H+'px';b.style.width=H*ar+'px'}}
+addEventListener('resize',()=>{if($('#scn').open)vwFit()});
 async function startCam(id){
  const v=$('#vid'),b=$('.vw');if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
- const q={width:{ideal:2560},height:{ideal:1440},frameRate:{ideal:30}};
+ const q={width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}};
  stream=await navigator.mediaDevices.getUserMedia({video:id?{...q,deviceId:{exact:id}}:{...q,facingMode:{ideal:'environment'}},audio:false});
  v.srcObject=stream;await v.play();const t=stream.getVideoTracks()[0];
  try{await t.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
  zInit();const c=t.getCapabilities?t.getCapabilities():{};torch=false;expLow=false;$('#tl').hidden=!c.torch;$('#tl').setAttribute('aria-pressed','false');
  try{cams=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch(e){cams=[]}$('#cs').hidden=cams.length<2;
- b.style.aspectRatio=v.videoWidth+'/'+v.videoHeight;b.style.width=`min(100%,${58*v.videoWidth/v.videoHeight}vh)`;gdPos();
+ vwFit();
  setTimeout(()=>refocus(titlePt()),400);autoLoop()}
 $('#tl').onclick=async()=>{torch=!torch;try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch}]})}catch(e){torch=false}$('#tl').setAttribute('aria-pressed',torch)};
 $('#cs').onclick=async()=>{const cur=stream&&stream.getVideoTracks()[0].getSettings().deviceId,i=cams.findIndex(d=>d.deviceId===cur),n=cams[(i+1)%cams.length];
@@ -1467,7 +1489,7 @@ $('#cs').onclick=async()=>{const cur=stream&&stream.getVideoTracks()[0].getSetti
 $('#zb2').addEventListener('click',e=>{const q=e.target.closest('.zq');if(q){const z=+q.dataset.z;manualZ(zc?Math.max(zc.min,z*(zc.min||1)):z)}});
 window.addEventListener('resize',gdPos);
 $('#sc').onclick=async()=>{
- $('#scn').showModal();$('#sres').innerHTML='';shDraw();const v=$('#vid'),b=$('.vw');b.style.display='';$('#diag').textContent='Diagnose: '+location.protocol+' | sicherer Kontext: '+(window.isSecureContext?'ja':'nein')+' | Kamera-API: '+(navigator.mediaDevices?'ja':'nein')+' | '+navigator.userAgent.slice(0,100);
+ $('#scn').showModal();$('#sres').innerHTML='';sheet('',false);shDraw();const v=$('#vid'),b=$('.vw');b.style.display='';$('#diag').textContent='Diagnose: '+location.protocol+' | sicherer Kontext: '+(window.isSecureContext?'ja':'nein')+' | Kamera-API: '+(navigator.mediaDevices?'ja':'nein')+' | '+navigator.userAgent.slice(0,100);
  if(!window.isSecureContext||!navigator.mediaDevices){b.style.display='none';sst('Handy-Kamera wird geöffnet. Foto der Karte aufnehmen, die Karte sollte das Bild ausfüllen. Der Rest läuft automatisch.');$('#sfile').click();return}
  getWorker().catch(()=>{});loadNames(); // Texterkennung und Namen schon vorladen
  try{await startCam();
@@ -2429,16 +2451,23 @@ function scanPop(c,f){ // kleines Fenster wie bei ManaBox: Bild, Name, Set, Prei
  el.hidden=false;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');clearTimeout(popT);popT=setTimeout(()=>{el.classList.remove('in');setTimeout(()=>el.hidden=true,250)},2600)}
 function beep(){try{if(localStorage.getItem('mtg-snd')==='0')return}catch(e){}try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
  try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const T=actx.currentTime;[[1318.5,0,.9],[1975.5,.09,.7]].forEach(([fq,dt,dur])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=fq;g.gain.setValueAtTime(.0001,T+dt);g.gain.exponentialRampToValueAtTime(.28,T+dt+.008);g.gain.exponentialRampToValueAtTime(.0001,T+dt+dur);o.connect(g).connect(actx.destination);o.start(T+dt);o.stop(T+dt+dur+.05)})}catch(e){}}
-let SBdest=null;
-function stackAdd(c,f){const x=SB.find(y=>y.c.id===c.id&&y.f===f);if(x){x.q++;SB.splice(SB.indexOf(x),1);SB.push(x)}else SB.push({c,f,q:1});shDraw()}
-function shDraw(){const b=$('#shis');if(!b)return;const n=SB.reduce((t,x)=>t+x.q,0),v=SB.reduce((t,x)=>t+price({c:slim(x.c),f:x.f})*x.q,0);
+let SBdest=null,sFin='',sLang='en',sQty=1;const SLANGS=['en','de','fr','it','es','pt','ja'];
+$('#sfin').onclick=()=>{sFin=sFin?'':'foil';$('#sfin').textContent=sFin?'Foil':'Normal';$('#sfin').classList.toggle('on',!!sFin)};
+$('#slang').onclick=()=>{sLang=SLANGS[(SLANGS.indexOf(sLang)+1)%SLANGS.length];$('#slang').textContent=sLang.toUpperCase();$('#slang').classList.toggle('on',sLang!=='en')};
+$('#sqty').onclick=()=>{sQty=sQty%4+1;$('#sqty').textContent='+'+sQty;$('#sqty').classList.toggle('on',sQty>1)};
+const sheet=(id,on)=>{for(const x of['#sstkp','#soptp'])$(x).hidden=x===id?!on:true};
+$('#sstk').onclick=()=>sheet('#sstkp',$('#sstkp').hidden);$('#sstkx').onclick=()=>sheet('#sstkp',false);
+$('#sopt').onclick=()=>sheet('#soptp',$('#soptp').hidden);$('#soptx').onclick=()=>sheet('#soptp',false);
+function stackAdd(c,f){const x=SB.find(y=>y.c.id===c.id&&y.f===f&&y.lg===sLang);if(x){x.q+=sQty;SB.splice(SB.indexOf(x),1);SB.push(x)}else SB.push({c,f,q:sQty,lg:sLang});shDraw()}
+function shDraw(){const b=$('#shis');if(!b)return;const n=SB.reduce((t,x)=>t+x.q,0),v=SB.reduce((t,x)=>t+price({c:slim(x.c),f:x.f})*x.q,0),bd=$('#sbadge');if(bd){bd.textContent=n;bd.hidden=!n}
  if(SBdest===null||!(SBdest===''||ct[SBdest]))SBdest=(tab!=='sam'&&cur&&ct[cur])?cur:'';
  const opt=[['','Sammlung (ohne Ordner)'],...Object.entries(ct).filter(([,o])=>o.k==='f').map(([id,o])=>[id,'Ordner: '+o.n]),...Object.entries(ct).filter(([,o])=>o.k==='d').map(([id,o])=>[id,'Deck: '+o.n]),...Object.entries(ct).filter(([,o])=>o.k==='w').map(([id,o])=>[id,o.n])];
  b.innerHTML=`<div class="stkh"><div><b>${n} ${n===1?'Karte':'Karten'} gescannt</b><small>${n?'Wert ca. '+eur(v):'Halte Karten nacheinander in den Rahmen. Am Ende fügst du alle auf einmal hinzu.'}</small></div>${n?'<button id="sbclr">Verwerfen</button>':''}</div>
-${n?`<ul class="stkl">${SB.map((x,i)=>{const s=slim(x.c),p=price({c:s,f:x.f});return`<li><button class="stki" data-se="${i}" aria-label="Bearbeiten">${thumb(s)}<span><b translate="no">${esc(x.c.printed_name||s.n)}</b><small translate="no">${esc(s.s.toUpperCase())} #${esc(s.cn)}${x.f?' · '+FL[x.f]:''}</small></span></button><span class="stkp">${p?eur(p):'–'}</span><span class="stkq"><button data-sq="-" data-i="${i}" aria-label="Weniger">−</button><b>${x.q}</b><button data-sq="+" data-i="${i}" aria-label="Mehr">+</button></span></li>`}).reverse().join('')}</ul>
+${n?`<ul class="stkl">${SB.map((x,i)=>{const s=slim(x.c),p=price({c:s,f:x.f});return`<li><button class="stki" data-se="${i}" aria-label="Bearbeiten">${thumb(s)}<span><b translate="no">${esc(x.c.printed_name||s.n)}</b><small translate="no">${esc(s.s.toUpperCase())} #${esc(s.cn)}${x.f?' · '+FL[x.f]:''}${x.lg&&x.lg!=='en'?' · '+x.lg.toUpperCase():''}</small></span></button><span class="stkp">${p?eur(p):'–'}</span><span class="stkq"><button data-sq="-" data-i="${i}" aria-label="Weniger">−</button><b>${x.q}</b><button data-sq="+" data-i="${i}" aria-label="Mehr">+</button></span></li>`}).reverse().join('')}</ul>
 <div class="stkf"><select id="sdest" aria-label="Wohin">${opt.map(([id,l])=>`<option value="${esc(id)}"${id===SBdest?' selected':''}>${esc(l)}</option>`).join('')}</select><button class="pri" id="sball">Alle hinzufügen</button></div>`:''}`;
  if($('#sdest'))$('#sdest').onchange=e=>SBdest=e.target.value;
- if($('#sball'))$('#sball').onclick=()=>{const fo=SBdest||'',isD=ct[fo]&&ct[fo].k==='d';for(const x of SB)put(x.c,x.q,x.f,fo,isD?'':'');save();render();const k=n;SB=[];shDraw();cnt+=k;
+ if($('#sball'))$('#sball').onclick=async()=>{const fo=SBdest||'';$('#sball').disabled=true;for(const x of SB){let c=x.c;if(x.lg&&x.lg!=='en'&&c.lang!==x.lg){try{const r=await fetch(`https://api.scryfall.com/cards/${c.set}/${encodeURIComponent(c.collector_number)}/${x.lg}`);if(r.ok){const d=await r.json();await fixPrices([d]).catch(()=>{});c=d}}catch(e){}}
+   put(c,x.q,x.f,fo,'');const e=col[K(c.id,x.f,fo,'')];if(e&&x.lg&&x.lg!=='en'&&c.lang!==x.lg)e.c={...e.c,lg:x.lg}} // Sprache merken, auch wenn Scryfall den Druck nicht in dieser Sprache kenntsheet('#sstkp',false);save();render();const k=n;SB=[];shDraw();cnt+=k;
   sst(`✓ ${k} ${k===1?'Karte':'Karten'} hinzugefügt${fo?' zu „'+ct[fo].n+'“':''}.`);beep()};
  if($('#sbclr'))$('#sbclr').onclick=()=>{if(confirm(`Alle ${n} gescannten Karten verwerfen?`)){SB=[];lastAuto=null;shDraw()}}}
 $('#shis').addEventListener('click',e=>{const q=e.target.closest('[data-sq]'),ed=e.target.closest('[data-se]');
