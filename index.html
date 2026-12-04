@@ -507,6 +507,8 @@ dialog.ana{width:min(560px,100vw)}
 .sshh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.sshh b{font-size:17px}#scn .ssh>*+*{margin-top:8px}
 #scn #spop{top:calc(env(safe-area-inset-top) + 70px)}#scn .stkl{max-height:50dvh}
 #scn #sdb{position:absolute;left:8px;top:calc(env(safe-area-inset-top) + 64px);width:56%;max-height:55dvh;overflow:auto;background:#000c;color:#ddd;z-index:6;border-radius:10px;padding:6px;margin:0}#scn #sdb pre{color:#ddd}
+#scn .zb2{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 86px);display:flex;gap:8px;z-index:6;background:none;padding:0;margin:0;flex-wrap:nowrap}#scn .zb2[hidden]{display:none}
+#scn .zb2 .zq{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;background:#000a;color:#fff;border:0;font-weight:700;font-size:14px}#scn .zb2 .zq.on{background:#f5a623;color:#111;transform:scale(1.08)}
 </style></head>
 <body>
 <header>
@@ -544,12 +546,12 @@ dialog.ana{width:min(560px,100vw)}
 <div id="sstat" class="sst"></div><div id="sdb" hidden></div>
 <div id="spop" aria-live="polite" hidden></div>
 <div class="srail"><button id="sstk" class="srb" aria-label="Gescannte Karten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h4l1.5 3h5L16 13h4v6H4z M12 4v8 M8.5 8.5 12 12l3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><i id="sbadge" hidden>0</i></button><button id="tl" class="srb" hidden aria-pressed="false" aria-label="Licht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 8-12h-6z" fill="currentColor"/></svg></button><button id="sopt" class="srb" aria-label="Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.6 4.9.0-2.8-2.3-.6a6.8 6.8 0 0 0-.7-1.6l1.2-2-2-2-2 1.2c-.5-.3-1-.5-1.6-.7L12.6 2.6h-2.8l-.6 2.3c-.6.2-1.1.4-1.6.7l-2-1.2-2 2 1.2 2c-.3.5-.5 1-.7 1.6l-2.3.6v2.8l2.3.6c.2.6.4 1.1.7 1.6l-1.2 2 2 2 2-1.2c.5.3 1 .5 1.6.7l.6 2.3h2.8l.6-2.3c.6-.2 1.1-.4 1.6-.7l2 1.2 2-2-1.2-2c.3-.5.5-1 .7-1.6z" fill="currentColor"/></svg></button></div>
+<div class="zb2" id="zb2" hidden role="group" aria-label="Zoom"><button class="zq" data-z="1">1x</button><button class="zq" data-z="1.5">1,5x</button><button class="zq" data-z="2">2x</button><button class="zq" data-z="3">3x</button></div>
 <div class="sbar"><button id="sfin" aria-label="Ausführung">Normal</button><button id="slang" aria-label="Sprache">EN</button><button id="sqty" aria-label="Anzahl pro Scan">+1</button></div>
 <div id="sstkp" class="ssh" hidden><div class="sshh"><b>Gescannte Karten</b><button id="sstkx">Schließen</button></div><section id="shis" aria-label="Gescannte Karten"></section></div>
 <div id="soptp" class="ssh" hidden><div class="sshh"><b>Einstellungen</b><button id="soptx">Schließen</button></div>
 <div class="zb" id="zb" hidden><button id="zm" aria-label="Herauszoomen">−</button><input type="range" id="zr" min="1" max="3" step="0.05" value="1" aria-label="Zoom"><button id="zp" aria-label="Hineinzoomen">+</button><b id="zv">1.0x</b></div>
-<div class="zb2" id="zb2" hidden><button id="za" aria-pressed="true" title="Zoom automatisch an die Karte anpassen">Auto</button><button class="zq" data-z="1">1x</button><button class="zq" data-z="1.5">1,5x</button><button class="zq" data-z="2">2x</button><button class="zq" data-z="3">3x</button></div>
-<p class="hint" id="zhint" hidden>Mit zwei Fingern zoomen, auf das Bild tippen zum Scharfstellen.</p>
+<p class="hint" id="zhint" hidden>Zoom feiner einstellen. Auf dem Kamerabild geht auch: mit zwei Fingern zoomen, antippen zum Scharfstellen.</p>
 <div class="row"><button id="cs" hidden>Kamera wechseln</button><button id="shot">Karte lesen</button><label id="spic" class="lb" for="sfile">Foto aufnehmen</label></div>
 <div class="row"><input id="sname" placeholder="Kartenname eintippen" aria-label="Kartenname"><button id="sfind">Suchen</button></div>
 <div id="sres" class="row"></div>
@@ -1283,7 +1285,7 @@ async function codeTry(src,w,h,t){ // liest Set + Nummer; nimmt die Karte, wenn 
   return c}
  sst(`Lese Set und Nummer: ${set.toUpperCase()} #${P.num} … Karte ruhig halten.`);return null}
 // Diagnose: zeigt, was der Scanner gerade sieht und liest
-const APPV='4.12.2026-c',DBG={};
+const APPV='4.12.2026-d',DBG={};
 function dbg(k,v){DBG[k]=v;const b=$('#sdb');if(!b||!$('#sdbg')||!$('#sdbg').checked){if(b)b.hidden=true;return}b.hidden=false;
  b.innerHTML=`<div class="sdbi">${DBG.img?`<img alt="" src="${DBG.img}">`:''}${DBG.img2?`<img alt="" src="${DBG.img2}">`:''}</div><pre>${esc(Object.entries(DBG).filter(([k])=>!/^img/.test(k)).map(([k,v])=>k+': '+v).join('\n'))}</pre>`}
 const dbgImg=(k,cv)=>{if(!$('#sdbg')||!$('#sdbg').checked)return;const c=document.createElement('canvas'),w=Math.min(320,cv.width);c.width=w;c.height=Math.round(cv.height*w/cv.width);c.getContext('2d').drawImage(cv,0,0,c.width,c.height);dbg(k,c.toDataURL('image/jpeg',.7))};
@@ -1410,7 +1412,7 @@ async function refocus(pt){ // nach Zoom oder Tippen neu scharfstellen
  const t=stream&&stream.getVideoTracks()[0];if(!t)return;
  try{await t.applyConstraints({advanced:[{focusMode:'single-shot',...(pt?{pointsOfInterest:[pt]}:{})}]})}catch(e){}
  setTimeout(()=>{try{t.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}},900)}
-function zUi(){$('#zr').value=zNow;$('#zv').textContent=zNow.toFixed(1)+'x';$('#za').setAttribute('aria-pressed',zAuto&&!!zc);$('#za').hidden=!zc}
+function zUi(){$('#zr').value=zNow;$('#zv').textContent=zNow.toFixed(1)+'x';const b=(zc&&zc.min)||1;let best=null,bd=9;document.querySelectorAll('#zb2 .zq').forEach(q=>{const d=Math.abs(+q.dataset.z*b-zNow);q.classList.remove('on');if(d<bd){bd=d;best=q}});if(best&&bd<.13)best.classList.add('on')}
 let zBusy=false,zApplied=null;
 async function setZ(v){ // Zoom setzen: Kamera-Zoom (nur der jeweils neueste Wert wird gesendet), sonst digital
  if(zc){v=Math.min(zc.max,Math.max(zc.min,v));zNow=v;zUi();
@@ -1421,7 +1423,7 @@ const manualZ=v=>{zAuto=false;setZ(v)};
 function zInit(){ // Zoomstufen aus den Kamerafähigkeiten des Handys
  const t=stream.getVideoTracks()[0],c=t.getCapabilities?t.getCapabilities():{};zc=c.zoom||null;zApplied=null;zS={};zI=0;zHold=0;fails=0;zL=[];
  if(zc){const lo=zc.min,hi=Math.min(zc.max,lo*4);zL=[1,1.25,1.5,2].map(x=>Math.min(hi,Math.max(lo,x))).filter((x,i,a)=>a.indexOf(x)===i);setZ(zL[0])}
- zAuto=!!zc;dz=1;$('#vid').style.transform='';$('#zb').hidden=false;$('#zb2').hidden=false;$('#zhint').hidden=false;
+ zAuto=false;dz=1;$('#vid').style.transform='';$('#zb').hidden=false;$('#zb2').hidden=false;$('#zhint').hidden=false;
  $('#zr').min=zc?zc.min:1;$('#zr').max=zc?Math.min(zc.max,Math.max(zc.min*5,zc.min+2)):3;$('#zr').step=zc&&zc.step?Math.max(zc.step,.05):.05;zNow=zc?zc.min:1;zUi();
  $('#diag').textContent+=' | Zoom: '+(zc?zc.min+' bis '+zc.max:'digital (Kamera-Zoom vom Browser nicht unterstützt)');
 }
@@ -1514,7 +1516,7 @@ $('#scn').addEventListener('close',()=>{stream&&stream.getTracks().forEach(t=>t.
 $('#zr').oninput=e=>manualZ(+e.target.value);
 $('#zm').onclick=()=>manualZ(zNow-(zc?(zc.max-zc.min)/20||.25:.25));
 $('#zp').onclick=()=>manualZ(zNow+(zc?(zc.max-zc.min)/20||.25:.25));
-$('#za').onclick=()=>{zAuto=!zAuto;zS={};zHold=0;zUi();sst(zAuto?'Zoom wird automatisch angepasst.':'Zoom von Hand.')};
+
 {const vw=$('.vw'); // zwei Finger: zoomen, ein Tipp: scharfstellen
  vw.style.touchAction='none';
  vw.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,e);if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),z:zNow}}});
