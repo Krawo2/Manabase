@@ -1189,7 +1189,7 @@ function showCard(c){
 }
 async function addFound(){ // manuell gefundene Karte auf den Stapel
  const c=found,f=($('#sfo')||{}).value||'';await fixPrices([c]).catch(()=>{});stackAdd(c,f);scanPop(c,f);beep();
- lastAuto=c.oracle_id||c.name;found=null;$('#sres').innerHTML='';$('#sname').value='';sst('Auf dem Stapel. Nächste Karte in den Rahmen halten.');if(!stream)$('#sfile').click()}
+ lastAuto=c.oracle_id||c.name;found=null;$('#sres').innerHTML='';$('#sname').value='';sst('Auf dem Stapel. Nächste Karte ins Bild halten.');if(!stream)$('#sfile').click()}
 async function search(n,r){
  sst('Suche „'+n+'“ …');let c=await findOne(n.replace(/"/g,''));
  if(!c){$('#sres').innerHTML='';sst('Nichts gefunden. Name korrigieren und „Suchen“ tippen.');return}
@@ -1468,8 +1468,8 @@ async function autoLoop(){ // erkennt Karten fortlaufend, ohne Button
       if((c.oracle_id||c.name)===lastAuto)sst('Diese Karte ist schon verarbeitet. Nächste Karte vor die Kamera halten.');
       else if(id!==auto||!$('#scn').open){} // Scanner inzwischen geschlossen
       else{beep();$('.gd').classList.add('ok');setTimeout(()=>$('.gd').classList.remove('ok'),700);const pc=await pick(c,v,v.videoWidth,v.videoHeight,false);await fixPrices([pc]).catch(()=>{});
-       if(id!==auto||!$('#scn').open)throw 0;const f=dflt(pc,sFin||(starSeen?'foil':''));stackAdd(pc,f);scanPop(pc,f);lastAuto=pc.oracle_id||pc.name;sst(`✓ ${pc.printed_name||pc.name}. Nächste Karte in den Rahmen halten.`)}
-     }else{vI++;if(m&&m.s>=.58)sst(`Fast: „${m.n}“? Karte ruhig halten …`);else{lastAuto=null;if(++fails>=4){fails=0;zS={};refocus(titlePt());await autoZoom(s)}sst(t.length>=3?`Gelesen: „${t}“. Passt noch zu keiner Karte. Ruhig halten oder unten den Namen eintippen.`:'Karte ganz in den Rahmen halten, sie wird automatisch erkannt.')}}
+       if(id!==auto||!$('#scn').open)throw 0;const f=dflt(pc,sFin||(starSeen?'foil':''));stackAdd(pc,f);scanPop(pc,f);lastAuto=pc.oracle_id||pc.name;sst(`✓ ${pc.printed_name||pc.name}`)}
+     }else{vI++;if(m&&m.s>=.58)sst(`Fast: „${m.n}“? Karte ruhig halten …`);else{lastAuto=null;if(++fails>=4){fails=0;zS={};refocus(titlePt());await autoZoom(s)}sst(t.length>=3?`Gelesen: „${t}“. Passt noch zu keiner Karte. Ruhig halten oder unten den Namen eintippen.`:'Karte ins Bild halten')}}
     }
     $('.gd').classList.remove('rd')
    }
@@ -1501,7 +1501,7 @@ $('#sc').onclick=async()=>{
  if(!window.isSecureContext||!navigator.mediaDevices){b.style.display='none';sst('Handy-Kamera wird geöffnet. Foto der Karte aufnehmen, die Karte sollte das Bild ausfüllen. Der Rest läuft automatisch.');$('#sfile').click();return}
  getWorker().catch(()=>{});loadNames(); // Texterkennung und Namen schon vorladen
  try{await startCam();
-  sst('Karte in den Rahmen halten, der Name liegt im gestrichelten Feld. Sie wird automatisch erkannt.')}
+  sst('')}
  catch(e){$('#diag').textContent+=' | Fehler: '+(e&&e.name);b.style.display='none';sst('Live-Kamera nicht erlaubt, die Handy-Kamera wird per Foto genutzt. Falls sie sich nicht öffnet: „Foto aufnehmen“ tippen.');$('#sfile').click()}
 };
 $('#scn').addEventListener('close',()=>{auto++;busy=false;clearTimeout(popT);$('#spop').hidden=true;stream&&stream.getTracks().forEach(t=>t.stop());stream=null;dz=1;$('#vid').style.transform='';$('#zb').hidden=true;$('#zb2').hidden=true;$('#zhint').hidden=true});
@@ -2474,7 +2474,7 @@ function stackAdd(c,f){const x=SB.find(y=>y.c.id===c.id&&y.f===f&&y.lg===sLang);
 function shDraw(){sbSave();const b=$('#shis');if(!b)return;const n=SB.reduce((t,x)=>t+x.q,0),v=SB.reduce((t,x)=>t+price({c:slim(x.c),f:x.f})*x.q,0),bd=$('#sbadge');if(bd){bd.textContent=n;bd.hidden=!n}
  if(SBdest===null||!(SBdest===''||ct[SBdest]))SBdest=(tab!=='sam'&&cur&&ct[cur])?cur:'';
  const opt=[['','Sammlung (ohne Ordner)'],...Object.entries(ct).filter(([,o])=>o.k==='f').map(([id,o])=>[id,'Ordner: '+o.n]),...Object.entries(ct).filter(([,o])=>o.k==='d').map(([id,o])=>[id,'Deck: '+o.n]),...Object.entries(ct).filter(([,o])=>o.k==='w').map(([id,o])=>[id,o.n])];
- b.innerHTML=`<div class="stkh"><div><b>${n} ${n===1?'Karte':'Karten'} gescannt</b><small>${n?'Wert ca. '+eur(v):'Halte Karten nacheinander in den Rahmen. Am Ende fügst du alle auf einmal hinzu.'}</small></div>${n?'<button id="sbclr">Verwerfen</button>':''}</div>
+ b.innerHTML=`<div class="stkh"><div><b>${n} ${n===1?'Karte':'Karten'} gescannt</b><small>${n?'Wert ca. '+eur(v):'Halte Karten nacheinander ins Bild. Am Ende fügst du alle auf einmal hinzu.'}</small></div>${n?'<button id="sbclr">Verwerfen</button>':''}</div>
 ${n?`<ul class="stkl">${SB.map((x,i)=>{const s=slim(x.c),p=price({c:s,f:x.f});return`<li><button class="stki" data-se="${i}" aria-label="Bearbeiten">${thumb(s)}<span><b translate="no">${esc(x.c.printed_name||s.n)}</b><small translate="no">${esc(s.s.toUpperCase())} #${esc(s.cn)}${x.f?' · '+FL[x.f]:''}${x.lg&&x.lg!=='en'?' · '+x.lg.toUpperCase():''}</small></span></button><span class="stkp">${p?eur(p):'–'}</span><span class="stkq"><button data-sq="-" data-i="${i}" aria-label="Weniger">−</button><b>${x.q}</b><button data-sq="+" data-i="${i}" aria-label="Mehr">+</button></span></li>`}).reverse().join('')}</ul>
 <div class="stkf"><select id="sdest" aria-label="Wohin">${opt.map(([id,l])=>`<option value="${esc(id)}"${id===SBdest?' selected':''}>${esc(l)}</option>`).join('')}</select><button class="pri" id="sball">Alle hinzufügen</button></div>`:''}`;
  if($('#sdest'))$('#sdest').onchange=e=>SBdest=e.target.value;
