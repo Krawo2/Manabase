@@ -1283,7 +1283,7 @@ async function codeTry(src,w,h,t){ // liest Set + Nummer; nimmt die Karte, wenn 
   return c}
  sst(`Lese Set und Nummer: ${set.toUpperCase()} #${P.num} … Karte ruhig halten.`);return null}
 // Diagnose: zeigt, was der Scanner gerade sieht und liest
-const APPV='4.12.2026-b',DBG={};
+const APPV='4.12.2026-c',DBG={};
 function dbg(k,v){DBG[k]=v;const b=$('#sdb');if(!b||!$('#sdbg')||!$('#sdbg').checked){if(b)b.hidden=true;return}b.hidden=false;
  b.innerHTML=`<div class="sdbi">${DBG.img?`<img alt="" src="${DBG.img}">`:''}${DBG.img2?`<img alt="" src="${DBG.img2}">`:''}</div><pre>${esc(Object.entries(DBG).filter(([k])=>!/^img/.test(k)).map(([k,v])=>k+': '+v).join('\n'))}</pre>`}
 const dbgImg=(k,cv)=>{if(!$('#sdbg')||!$('#sdbg').checked)return;const c=document.createElement('canvas'),w=Math.min(320,cv.width);c.width=w;c.height=Math.round(cv.height*w/cv.width);c.getContext('2d').drawImage(cv,0,0,c.width,c.height);dbg(k,c.toDataURL('image/jpeg',.7))};
@@ -1323,6 +1323,19 @@ async function zoomFit(){ // Auto-Zoom wie bei ManaBox: Karte soll den Rahmen gu
  if(!zAuto||!cardBox||Date.now()-zfT<900)return false;const v=$('#vid'),[,gh0]=gbase(v.videoWidth,v.videoHeight),r=.92*(gh0/dz)/cardBox.h;
  if(r>.88&&r<1.15)return false;zfT=Date.now();const mx=zc?Math.min(zc.max,(zc.min||1)*4):3,mn=zc?zc.min:1,nz=Math.min(mx,Math.max(mn,zNow*Math.min(1.8,Math.max(.6,r))));
  if(Math.abs(nz-zNow)<.05)return false;cardBox=null;await setZ(nz);await wait(450);return true}
+// Effekttext lesen und bei Scryfall im Oracle-Text suchen (englische Karten)
+function cropTxt(src,w,h){const B=gbox(w,h),x0=B.x+B.w*.07,x1=B.x+B.w*.93,y0=B.y+B.h*.63,y1=B.y+B.h*.9,sw=x1-x0,sh=y1-y0,k=Math.min(2,900/sw),cv=document.createElement('canvas'),g=cv.getContext('2d');
+ cv.width=sw*k;cv.height=sh*k;g.filter='grayscale(1) contrast(1.5)';g.drawImage(src,x0,y0,sw,sh,0,0,cv.width,cv.height);return cv}
+const txC=new Map();
+async function textTry(src,w,h,t){let txt='';try{const cv=pad(binar(cropTxt(src,w,h)));dbgImg('img2',cv);txt=await ocrRun(cv,'w')}catch(e){return null}
+ const W=txt.replace(/[^A-Za-z' \n]/g,' ').split('\n').map(l=>l.trim().split(/\s+/).filter(x=>x.length>=2&&/^[A-Za-z']+$/.test(x))).filter(l=>l.length>=4);
+ dbg('Effekttext',JSON.stringify(W.slice(0,3).map(l=>l.join(' '))));if(!W.length)return null;
+ const SW=new Set('this that with your from their they them then when each into onto have does card cards until'.split(' ')),U=[...new Set(W.flat().map(x=>x.toLowerCase()).filter(x=>x.length>=4&&!SW.has(x)))];
+ const qs=[U.slice().sort((a,b)=>b.length-a.length).slice(0,6),U.slice(0,4),U.slice(-4)].filter(a=>a.length>=3).map(a=>a.map(x=>'o:'+x).join(' ')+' game:paper'); // einzelne Wörter: robust gegen Satzzeichen und Lesefehler
+ let c=null,q=qs[0]||'';const k0=q;if(!q)return null;if(txC.has(k0))return txC.get(k0);
+ for(const qq of qs){q=qq;try{const r=await fetch('https://api.scryfall.com/cards/search?q='+encodeURIComponent(qq));if(!r.ok)continue;const d=await r.json();
+  if(d.total_cards===1){c=d.data[0];break}if(t&&d.data){const b=d.data.map(x=>[x,sim(nrm(t),nrm(x.name))]).sort((a,b)=>b[1]-a[1])[0];if(b&&b[1]>=.45){c=b[0];break}}}catch(e){}}
+ txC.set(k0,c);dbg('Effekt-Suche',q+' → '+(c?c.name:'nichts'));return c}
 let expLow=false;
 async function antiGlare(g){ // starke Spiegelung: Licht aus, Belichtung etwas runter
  const t=stream&&stream.getVideoTracks()[0];if(!t)return;
@@ -1421,7 +1434,7 @@ async function autoZoomOld(s){
  const mx=Math.max(...Object.values(zS)),b=zL.findIndex((z,i)=>(zS[i]||0)>=mx*.75); // kleinste Zoomstufe, die fast so scharf ist wie die beste: Karte bleibt ganz im Bild
  zI=b<0?0:b;await setZ(zL[zI]);zS={};zHold=Date.now()+8000;await wait(600);return true}
 function sim(a,b){a=a.toLowerCase();b=b.toLowerCase();const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return 1-m[b.length]/Math.max(a.length,b.length,1)}
-let blurT=0,votes=new Map(),vT=0,netT=0,noCard=0;
+let blurT=0,blurN=0,votes=new Map(),vT=0,netT=0,noCard=0,txI=0;
 async function autoLoop(){ // erkennt Karten fortlaufend, ohne Button
  const v=$('#vid'),id=++auto;prevTh=null;
  while(id===auto&&stream&&$('#scn').open){
@@ -1433,12 +1446,12 @@ async function autoLoop(){ // erkennt Karten fortlaufend, ohne Button
    if(!kb&&(++noCard%4)){sst('Karte ins Bild halten');busy=false;await wait(220);continue} // ohne gefundene Karte nur ab und zu lesen: spart Akku und Rechenzeit
    const cv=crop(v,v.videoWidth,v.videoHeight,false),mv=motion(cv),s=sharp(cv);dbg('Version',APPV);dbg('Video',v.videoWidth+'×'+v.videoHeight+', Zoom '+zNow.toFixed(1)+'x');dbg('Bewegung',mv.toFixed(1)+' (max 16)');dbg('Schärfe',(s|0)+' (min '+SHARP+')');
    if(mv>16){sst('Karte ruhig halten …');blurT=0}
-   else if(s<SHARP){
+   else if(s<SHARP&&!(blurT&&Date.now()-blurT>900&&(++blurN%2))){
     if(!blurT)blurT=Date.now();
     if(Date.now()-blurT>1200){blurT=Date.now();refocus(titlePt())} // länger unscharf: gezielt auf den Kartennamen scharfstellen
     if(await autoZoom(s))sst(`Stelle Zoom und Schärfe ein … ${zNow.toFixed(1)}x`);else sst('Stelle scharf … Karte ruhig halten, etwa eine Handbreit Abstand.')}
    else{
-    blurT=0;$('.gd').classList.add('rd');
+    if(s>=SHARP)blurT=0;$('.gd').classList.add('rd');
     let[dy,pv]=VAR[vI%VAR.length];const W=v.videoWidth,Hh=v.videoHeight,c0=cropC(v,W,Hh,false,dy),gl=glare(c0);let src;
     const wide=vI%3===2;
     if(!wide&&gl>.012){ // Spiegelung oder Foil-Glanz: 5 Bilder kurz hintereinander, Median bilden
@@ -1447,7 +1460,7 @@ async function autoLoop(){ // erkennt Karten fortlaufend, ohne Button
     else src=pv===2?toCanvas(...Object.values(grayMax(c0))):dy?crop(v,W,Hh,false,dy):cv;
     let t,mW=null;if(wide){const R=await ocrWide(v,W,Hh,false);mW=R.m&&R.m.s>=.6?R.m:null;t=mW?R.t:(R.cand||'')}else t=await ocr(src,false,pv);
     t=t||'';{
-     let c=null;const m=t.length>=3?mW||matchName(t):null,now=Date.now();dbg('Name',t?`„${t}“ → ${m?m.n+' ('+m.s.toFixed(2)+')':'kein Treffer'}${NIDX?'':' (Namensliste fehlt)'}`:'–');
+     let c=null;const m=t.length>=3?mW||matchName(t):null,now=Date.now();if(t.length>=3)sst(`Lese: „${t.length>28?t.slice(0,28)+'…':t}“`);dbg('Name',t?`„${t}“ → ${m?m.n+' ('+m.s.toFixed(2)+')':'kein Treffer'}${NIDX?'':' (Namensliste fehlt)'}`:'–');
      if(now-vT>4000)votes.clear();vT=now;
      if(m&&m.s>=.58){const x=votes.get(m.n)||0;votes.set(m.n,x+1+(m.s>=.75?1:0));} // Stimmen sammeln: gute Lesungen zählen doppelt
      const sure=m&&(m.s>=.86||(m.s>=.74&&m.g>=.12&&lastConf>=55)),vt=m&&m.s>=.7&&votes.get(m.n)>=3;
@@ -1457,6 +1470,7 @@ async function autoLoop(){ // erkennt Karten fortlaufend, ohne Button
       const nm=c?[c.name,c.printed_name,...(c.card_faces||[]).map(f=>f.printed_name||f.name)].filter(Boolean):[];if(!(c&&nm.some(x=>sim(nrm(t),nrm(x))>=.72)))c=null}
      if(!c&&vt)c=await byName(m.n); // mehrfach gleich gelesen, online nichts Besseres gefunden
      if(!c)c=await codeTry(v,v.videoWidth,v.videoHeight,t);
+     if(!c&&cardBox&&(++txI%2===0))c=await textTry(v,v.videoWidth,v.videoHeight,t);
      if(c){ok=true;fails=0;votes.clear();
       if((c.oracle_id||c.name)===lastAuto)sst('Diese Karte ist schon verarbeitet. Nächste Karte vor die Kamera halten.');
       else{beep();$('.gd').classList.add('ok');setTimeout(()=>$('.gd').classList.remove('ok'),700);const pc=await pick(c,v,v.videoWidth,v.videoHeight,false);await fixPrices([pc]).catch(()=>{});
