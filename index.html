@@ -2576,14 +2576,15 @@ const bgi=u=>`background-image:url(&quot;${u}&quot;)`;
 const LTC=['#7c5cff','#e0533d','#2f9e6e','#2d7fd3','#d99a1e','#c04f9b','#4a5568','#1fa5a5'];
 let G=lsj('mtg-game',null),ltLock=null;
 const ltSave=()=>lss('mtg-game',G);
-const ltPL=()=>lsj('mtg-ltpl',[]);
+const ltSort=L=>L.sort((x,y)=>x.name.localeCompare(y.name,'de',{sensitivity:'base'}));
+const ltPL=()=>ltSort(lsj('mtg-ltpl',[])); // Spielerliste immer alphabetisch
 function ltRemember(p){if(!p.name||/^Spieler \d+$/.test(p.name))return;const L=ltPL(),x={name:p.name,col:p.col,img:p.img||'',deck:p.deck||''},k=L.findIndex(y=>y.name.toLowerCase()===p.name.toLowerCase());if(k>=0)L[k]=x;else L.push(x);ltPLSet(L)} // Name, Farbe und Artwork bleiben gespeichert
 function ltMk(x,i,n,life){return{name:(x&&x.name)||'Spieler '+(i+1),col:(x&&x.col)||LTC[i%LTC.length],img:(x&&x.img)||'',deck:(x&&x.deck)||'',life,poison:0,energy:0,exp:0,tax:0,cd:Array(n).fill(0)}}
 function ltNew(n,life,list){const old=list||(G&&G.p)||ltPL();if(list)n=list.length;for(const k in ltPage)delete ltPage[k];G={n,life,t:Date.now(),first:-1,p:Array.from({length:n},(_,i)=>ltMk(old[i],i,n,life))};ltSave()}
 const ltSel=()=>lsj('mtg-ltsel',[]),ltSelSet=v=>lss('mtg-ltsel',v);
 // Eigenes Bild verkleinern (spart Speicher), als Daten-URL speichern
 function ltImg(f){return new Promise((ok,no)=>{if(!f)return no();const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const m=640,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.75))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
-function ltPLSet(L){lss('mtg-ltpl',L.slice(0,40))}
+function ltPLSet(L){lss('mtg-ltpl',ltSort(L).slice(0,40))}
 // Spieler im laufenden Spiel hinzufügen / entfernen
 function ltAddP(x){if(G.n>=6)return;G.p.forEach(p=>p.cd.push(0));G.p.push(ltMk(x,G.n,G.n+1,G.life));G.n++;for(const k in ltPage)delete ltPage[k];ltSave();ltDraw()}
 function ltDelP(j){if(G.n<=2)return;G.p.splice(j,1);G.p.forEach(p=>p.cd.splice(j,1));G.n--;if(G.first===j)G.first=-1;else if(G.first>j)G.first--;for(const k in ltPage)delete ltPage[k];ltSave();ltDraw()}
