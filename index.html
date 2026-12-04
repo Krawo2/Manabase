@@ -824,7 +824,7 @@ const BC=[['ramp','Ramp',10,'otag:ramp',/add \{|erzeuge \{|search your library f
  ['removal','Entfernung',8,'otag:removal',/(?:destroy|exile) target|zerstöre (?:eine?n? |die )?(?:\w+ )?(?:kreatur|bleibende|artefakt|verzauberung)|schicke .*ins exil/i],
  ['wipe','Boardwipe',3,'otag:board-wipe',/(?:destroy|exile) all|zerstöre alle|schicke alle/i],
  ['lands','Länder',36,'t:land',null]];
-const BT=[['creature','Kreaturen','Creature'],['artifact','Artefakte','Artifact'],['enchantment','Verzauberungen','Enchantment'],['instant','Spontanzauber','Instant'],['sorcery','Hexereien','Sorcery'],['planeswalker','Planeswalker','Planeswalker'],['battle','Schlachten','Battle']]; // Kartentypen für die Typsuche im Deckbuilder
+const BT=[['creature','Kreaturen','Creature'],['artifact','Artefakte','Artifact'],['enchantment','Verzauberungen','Enchantment'],['instant','Spontanzauber','Instant'],['sorcery','Hexereien','Sorcery'],['planeswalker','Planeswalker','Planeswalker']]; // Kartentypen für die Typsuche im Deckbuilder
 const ciOf=s=>(s.ci&&s.ci.length?s.ci:s.co)||[],isLandT=s=>/\bLand\b/.test(s.t||''),isBasic=s=>/Basic Land/.test(s.t||'');
 const inTy=(s,T)=>!isLandT(s)&&new RegExp('\\b'+T[2]+'\\b').test(s.t||'');
 const inCat=(s,c)=>c[0]==='lands'?isLandT(s):!isLandT(s)&&c[4].test(s.o||'');
@@ -868,6 +868,7 @@ async function bSearch(more){ // Vorschläge: beliebteste passende Karten zuerst
  const id=bldId();if(!id)return;const I=bInfo(id),pick=!I.cmds.length&&!I.noCmd,PL=planParse(ct[id].plan),LM=bLim(id,I),
   CR=bSel().filter(k=>k!=='edh').map(k=>{if(k.startsWith('ty:')){const T=BT.find(x=>x[0]===k.slice(3));return T&&{q:`t:${T[0]} -t:land`,ok:s=>inTy(s,T)}}if(k.startsWith('t:')){const t=PL.th[+k.slice(2)];return t&&{q:t.q,ok:s=>t.re.test(s.o+' '+s.t)}}const c=BC.find(x=>x[0]===k);return c&&{q:c[3],ok:s=>inCat(s,c)}}).filter(Boolean),
   fit=s=>CR.every(c=>c.ok(s)); // alle gewählten Kriterien müssen passen
+ if(!pick&&LM.mx<=0&&bCat){bRes=[];bNext=null;bMsg=tr('Dein Gesamtbudget ist schon aufgebraucht, deshalb passt keine Karte mehr hinein. Erhöhe das Gesamtbudget oder lösche es, dann kommen wieder Vorschläge.');render();return}
  if(bHas('edh')&&!pick){ // EDHREC: meistgespielte Karten mit diesem Commander, die noch nicht im Deck sind
   if(!I.cmds.length){bRes=[];bMsg=tr('Dafür braucht das Deck einen Commander.');render();return}
   bBusy=true;bMsg=tr('Lade EDHREC …');bRes=[];render();
@@ -884,7 +885,7 @@ async function bSearch(more){ // Vorschläge: beliebteste passende Karten zuerst
  const q=pick?['is:commander',bQ].filter(Boolean).join(' '):[bQ,...CR.map(c=>c.q),LM.mx<Infinity&&CUR[reg]==='EUR'?'eur<='+LM.mx.toFixed(2):'','f:commander',I.cmds.length?'id<='+(I.ci.length?I.ci.join('').toLowerCase():'c'):''].filter(Boolean).join(' ');
  bBusy=true;bMsg=tr('Suche …');if(!more)bRes=[];render();
  try{const r=await fetch(more&&bNext?bNext:'https://api.scryfall.com/cards/search?order=edhrec&q='+encodeURIComponent(q)),d=await r.json();
-  if(!r.ok){bNext=null;bMsg=tr('Keine Karten gefunden.')}else{const add=(d.data||[]).map(c=>({s:slim(c),raw:c})).filter(x=>pick||LM.ok(x.s,x.raw));bRes=more?bRes.concat(add):add;bNext=d.has_more?d.next_page:null;bMsg=''}}
+  if(!r.ok){bNext=null;bMsg=tr('Keine Karten gefunden.')+(!pick&&LM.mx<Infinity?' '+tr('Preisgrenze pro Karte:')+' '+eur(LM.mx)+'.':'')+(r.status!==404&&d.details?' ('+d.details+')':'')}else{const add=(d.data||[]).map(c=>({s:slim(c),raw:c})).filter(x=>pick||LM.ok(x.s,x.raw));bRes=more?bRes.concat(add):add;bNext=d.has_more?d.next_page:null;bMsg=''}}
  catch(e){bMsg=tr('Keine Verbindung zu Scryfall.')}
  bBusy=false;render()}
 async function bLands(id){ // Standardländer passend zu den Farben auffüllen, bis 36 Länder im Deck sind
@@ -1958,6 +1959,8 @@ Ins Deck gelegt:|Added to deck:|Ajoutée au deck :|Añadida al mazo:
 Keine passenden Karten in deiner Sammlung.|No matching cards in your collection.|Aucune carte correspondante dans ta collection.|No hay cartas que coincidan en tu colección.
 Gib einen Suchbegriff ein oder wähle eine Kategorie.|Enter a search term or choose a category.|Saisis un terme ou choisis une catégorie.|Escribe un término o elige una categoría.
 Keine Karten gefunden.|No cards found.|Aucune carte trouvée.|No se encontraron cartas.
+Preisgrenze pro Karte:|Price limit per card:|Limite de prix par carte :|Límite de precio por carta:
+Dein Gesamtbudget ist schon aufgebraucht, deshalb passt keine Karte mehr hinein. Erhöhe das Gesamtbudget oder lösche es, dann kommen wieder Vorschläge.|Your total budget is already used up, so no more cards fit. Raise or clear the total budget to get suggestions again.|Ton budget total est déjà épuisé, aucune carte ne rentre plus. Augmente ou supprime le budget total pour retrouver des suggestions.|Tu presupuesto total ya está agotado, así que no cabe ninguna carta más. Sube o borra el presupuesto total para volver a ver sugerencias.
 Keine Verbindung zu Scryfall.|No connection to Scryfall.|Pas de connexion à Scryfall.|Sin conexión con Scryfall.
 Kartenziehen|Card draw|Pioche|Robo
 Entfernung|Removal|Élimination|Eliminación
