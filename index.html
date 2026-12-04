@@ -514,6 +514,7 @@ dialog.ana{width:min(560px,100vw)}
 .ltc{position:relative;overflow:hidden;border-radius:16px;min-width:0;min-height:0}.ltc.lost{filter:grayscale(1) brightness(.5)}.ltc.first{box-shadow:inset 0 0 0 4px #f5a623}
 .lti{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--rot));display:flex}
 .ltbg{position:absolute;inset:0;background-size:cover;background-position:center}
+.ltbg.fit{background:var(--im) center/contain no-repeat;overflow:hidden}.ltbg.fit:before{content:'';position:absolute;inset:-30px;background:var(--im) center/cover;filter:blur(22px) brightness(.55);z-index:-1}.ltbg.fit{isolation:isolate}
 .lti{overflow:hidden}.ltpg{position:absolute;inset:0;transition:transform .28s cubic-bezier(.2,.8,.2,1);touch-action:none}
 .ltpage{position:absolute;top:0;bottom:0;width:100%;display:flex}.ltpage.lf{left:0}.ltpage.pg1{left:100%}.ltpage.pg2{left:200%}
 .ltpage.inf{flex-direction:column;background:#000b;padding:10px 12px 22px;box-sizing:border-box;gap:8px}
@@ -2592,22 +2593,14 @@ function ltMk(x,i,n,life){return{name:(x&&x.name)||'Spieler '+(i+1),col:(x&&x.co
 function ltNew(n,life,list){const old=list||(G&&G.p)||ltPL();if(list)n=list.length;for(const k in ltPage)delete ltPage[k];G={n,life,t:Date.now(),first:-1,p:Array.from({length:n},(_,i)=>ltMk(old[i],i,n,life))};ltSave()}
 const ltSel=()=>lsj('mtg-ltsel',[]),ltSelSet=v=>lss('mtg-ltsel',v);
 // Eigenes Bild verkleinern (spart Speicher), als Daten-URL speichern
-function ltFocus(im){ // eigene Bilder: einfarbige Ränder abschneiden und das Motiv in die Mitte rücken
+function ltFocus(im){ // eigene Bilder: einfarbige Ränder abschneiden (Anzeige zeigt das Bild ganz, siehe .ltbg.fit)
  const N=72,k=N/Math.max(im.width,im.height),w=Math.max(8,Math.round(im.width*k)),h=Math.max(8,Math.round(im.height*k)),c=document.createElement('canvas');c.width=w;c.height=h;
  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,w,h);const d=g.getImageData(0,0,w,h).data,px=(x,y)=>{const o=(y*w+x)*4;return[d[o],d[o+1],d[o+2]]};
  // 1) Ränder: Zeilen/Spalten am Rand, die fast einfarbig sind wie die Ecke (Balken, Rahmen, Hintergrund von Screenshots)
  const ref=px(0,0),near=(a)=>Math.abs(a[0]-ref[0])+Math.abs(a[1]-ref[1])+Math.abs(a[2]-ref[2])<36,
   rowPlain=y=>{let n=0;for(let x=0;x<w;x++)if(near(px(x,y)))n++;return n>w*.97},colPlain=x=>{let n=0;for(let y=0;y<h;y++)if(near(px(x,y)))n++;return n>h*.97};
  let x0=0,x1=w,y0=0,y1=h;while(y0<h*.3&&rowPlain(y0))y0++;while(y1>h*.7&&rowPlain(y1-1))y1--;while(x0<w*.3&&colPlain(x0))x0++;while(x1>w*.7&&colPlain(x1-1))x1--;
- // 2) Motiv: wo Kanten und kräftige Farben sind, leicht zur Mitte gewichtet
- const cw=x1-x0,ch=y1-y0,L=(x,y)=>{const q=px(x,y);return .3*q[0]+.59*q[1]+.11*q[2]},E=[];
- for(let y=y0+1;y<y1-1;y++)for(let x=x0+1;x<x1-1;x++){const q=px(x,y),mx=Math.max(...q),mn=Math.min(...q),gr=Math.abs(L(x+1,y)-L(x-1,y))+Math.abs(L(x,y+1)-L(x,y-1)),
-  dx=(x-x0)/cw-.5,dy=(y-y0)/ch-.5;E.push([x,y,(gr+(mx-mn)*.5)*Math.exp(-(dx*dx+dy*dy)/(2*.3*.3))])}
- let fx=.5,fy=.5;if(E.length){const th=E.map(e=>e[2]).sort((a,b)=>a-b)[Math.floor(E.length*.75)];let sx=0,sy=0,sw=0;for(const[x,y,v]of E)if(v>=th&&v>0){sx+=x*v;sy+=y*v;sw+=v}
-  if(sw){fx=(sx/sw-x0)/cw;fy=(sy/sw-y0)/ch}}
- // 3) Ausschnitt so legen, dass das Motiv in der Mitte liegt (höchstens 35 % pro Richtung wegschneiden)
- const cut=(f)=>{const s=Math.max(.65,Math.min(1,2*Math.min(f,1-f)));return[Math.min(Math.max(f-s/2,0),1-s),s]},[ax,aw]=cut(fx),[ay,ah]=cut(fy),
-  sx=x0/k+ax*cw/k,sy=y0/k+ay*ch/k;return{sx,sy,sw:aw*cw/k,sh:ah*ch/k}}
+ return{sx:x0/k,sy:y0/k,sw:(x1-x0)/k,sh:(y1-y0)/k}}
 function ltImg(f){return new Promise((ok,no)=>{if(!f)return no();const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{let r={sx:0,sy:0,sw:im.width,sh:im.height};try{r=ltFocus(im)}catch(e){}
  const m=640,k=Math.min(1,m/Math.max(r.sw,r.sh)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(r.sw*k));c.height=Math.max(1,Math.round(r.sh*k));const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,r.sx,r.sy,r.sw,r.sh,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
 function ltPLSet(L){lss('mtg-ltpl',ltSort(L).slice(0,40))}
@@ -2672,7 +2665,7 @@ function ltCard(p,i,seat){const[r,span]=seat||ltSeats(G.n)[i],lost=p.life<=0||p.
  const dark='background:#ffffff14';
  const ctr=[ltTile('poison','☠ Gift',p.poison,dark,p.poison>=10),ltTile('energy','⚡ Energie',p.energy,dark),ltTile('exp','★ Erfahrung',p.exp,dark),ltTile('tax','Commander-Steuer',p.tax,dark)];
  return`<div class="ltc${lost?' lost':''}${G.first===i?' first':''}" style="${span?'grid-column:'+span:''}" data-i="${i}"><div class="lti" data-r="${r}" style="--rot:${r}deg">
-  <div class="ltbg" style="${ltBgOf(p)}"></div>
+  ${/^data:image\/(jpeg|png|webp)/.test(p.img||'')?`<div class="ltbg fit" style="--im:url(&quot;${p.img}&quot;)"></div>`:`<div class="ltbg" style="${ltBgOf(p)}"></div>`}
   <div class="ltpg" style="transform:translateX(${-pg*100}%)">
   <div class="ltpage lf"><button class="ltm" data-d="-1" aria-label="Leben minus">−</button><button class="ltp" data-d="1" aria-label="Leben plus">+</button>
   <div class="ltv"><small translate="no">${esc(p.name)}</small><b>${p.life}</b><i class="ltd" id="ltd${i}"></i>
