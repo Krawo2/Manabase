@@ -824,7 +824,9 @@ const BC=[['ramp','Ramp',10,'otag:ramp',/add \{|erzeuge \{|search your library f
  ['removal','Entfernung',8,'otag:removal',/(?:destroy|exile) target|zerstöre (?:eine?n? |die )?(?:\w+ )?(?:kreatur|bleibende|artefakt|verzauberung)|schicke .*ins exil/i],
  ['wipe','Boardwipe',3,'otag:board-wipe',/(?:destroy|exile) all|zerstöre alle|schicke alle/i],
  ['lands','Länder',36,'t:land',null]];
+const BT=[['creature','Kreaturen','Creature'],['artifact','Artefakte','Artifact'],['enchantment','Verzauberungen','Enchantment'],['instant','Spontanzauber','Instant'],['sorcery','Hexereien','Sorcery'],['planeswalker','Planeswalker','Planeswalker'],['battle','Schlachten','Battle']]; // Kartentypen für die Typsuche im Deckbuilder
 const ciOf=s=>(s.ci&&s.ci.length?s.ci:s.co)||[],isLandT=s=>/\bLand\b/.test(s.t||''),isBasic=s=>/Basic Land/.test(s.t||'');
+const inTy=(s,T)=>!isLandT(s)&&new RegExp('\\b'+T[2]+'\\b').test(s.t||'');
 const inCat=(s,c)=>c[0]==='lands'?isLandT(s):!isLandT(s)&&c[4].test(s.o||'');
 // „Wie soll das Deck spielen?“: Stichworte (Deutsch/Englisch) werden zu Themen mit passender Kartensuche
 const THM=[
@@ -864,7 +866,7 @@ function bInfo(id){const D=Object.values(col).filter(e=>e.fo===id&&e.b!=='side'&
  return{D,cmds,ci:[...new Set(cmds.flatMap(e=>ciOf(e.c)))],cnt:D.reduce((t,e)=>t+e.q,0),val:D.reduce((t,e)=>t+price(e)*e.q,0),noCmd:!!ct[id].noCmd}}
 async function bSearch(more){ // Vorschläge: beliebteste passende Karten zuerst (Scryfall, sortiert nach EDHREC)
  const id=bldId();if(!id)return;const I=bInfo(id),pick=!I.cmds.length&&!I.noCmd,PL=planParse(ct[id].plan),LM=bLim(id,I),
-  CR=bSel().filter(k=>k!=='edh').map(k=>{if(k.startsWith('t:')){const t=PL.th[+k.slice(2)];return t&&{q:t.q,ok:s=>t.re.test(s.o+' '+s.t)}}const c=BC.find(x=>x[0]===k);return c&&{q:c[3],ok:s=>inCat(s,c)}}).filter(Boolean),
+  CR=bSel().filter(k=>k!=='edh').map(k=>{if(k.startsWith('ty:')){const T=BT.find(x=>x[0]===k.slice(3));return T&&{q:`t:${T[0]} -t:land`,ok:s=>inTy(s,T)}}if(k.startsWith('t:')){const t=PL.th[+k.slice(2)];return t&&{q:t.q,ok:s=>t.re.test(s.o+' '+s.t)}}const c=BC.find(x=>x[0]===k);return c&&{q:c[3],ok:s=>inCat(s,c)}}).filter(Boolean),
   fit=s=>CR.every(c=>c.ok(s)); // alle gewählten Kriterien müssen passen
  if(bHas('edh')&&!pick){ // EDHREC: meistgespielte Karten mit diesem Commander, die noch nicht im Deck sind
   if(!I.cmds.length){bRes=[];bMsg=tr('Dafür braucht das Deck einen Commander.');render();return}
@@ -909,10 +911,12 @@ ${ct[id].br||ct[id].bt?`<p class="hint bopi">${ct[id].br?`${['','Themen- und Spa
 ${PL.th.length?`<div class="bchips">${PL.th.map((t,i)=>`<button class="bchip${bHas('t:'+i)?' on pri':''}" data-cat="t:${i}">${esc(t.l)}</button>`).join('')}</div>${PL.th.length?`<ul class="btips">${PL.th.slice(0,3).map(t=>`<li><b>${esc(t.l)}:</b> ${esc(t.tip)}</li>`).join('')}</ul>`:''}`:ct[id].plan?'<p class="hint">Nichts erkannt. Versuch Stichworte wie Tokens, Friedhof, Flieger, Artefakte, Lebenspunkte, Aggro, Kontrolle oder ein Volk wie Drachen, Elfen, Zombies.</p>':'<p class="hint">Beschreib in eigenen Worten, wie das Deck gewinnen soll. Du bekommst passende Themen und Kartenvorschläge.</p>'}
 <h3 class="bh">Bauplan</h3><p class="hint bph">Bis zu zwei Bereiche antippen, um zu kombinieren, z. B. Drachen + Ramp.</p>
 <div class="bchips"><button class="bchip${bHas('edh')?' on pri':''}" data-cat="edh">⭐ EDHREC</button>${BC.map(c=>{const n=I.D.filter(e=>inCat(e.c,c)).reduce((t,e)=>t+e.q,0),ok=n>=c[2];return`<button class="bchip${bHas(c[0])?' on pri':''}${ok?' ok':''}" data-cat="${c[0]}">${c[1]} <i>${n}/${c[2]}</i></button>`}).join('')}</div>
+<h3 class="bh">Nach Kartentyp</h3><p class="hint bph">Zeigt die beliebtesten Karten dieses Typs, die zu deinem Deck passen. Lässt sich mit einem Bereich oder EDHREC kombinieren, z. B. Artefakte + Ramp.</p>
+<div class="bchips">${BT.map(T=>{const n=I.D.filter(e=>inTy(e.c,T)).reduce((t,e)=>t+e.q,0);return`<button class="bchip${bHas('ty:'+T[0])?' on pri':''}" data-cat="ty:${T[0]}">${T[1]} <i>${n}</i></button>`}).join('')}</div>
 ${I.D.filter(e=>isLandT(e.c)).reduce((t,e)=>t+e.q,0)<36?'<button class="lnk" id="blnd">Länder automatisch auf 36 auffüllen</button>':''}`}
  h+=`<form id="bfm" class="srch"><input id="bq" type="search" value="${esc(bQ)}" placeholder="${pick?'Commander suchen …':'Weitere Karten suchen …'}" aria-label="Suchen"><button class="pri">Suchen</button></form>
 ${pick?`<div class="row"><button id="bcan">Welche Commander passen zu meiner Sammlung?</button></div>`:`<label class="ck"><input type="checkbox" id="bown"${bOwn?' checked':''}> Nur aus meiner Sammlung</label>`}
-<p class="hint" aria-live="polite">${bCat&&!pick?`${tr('Vorschläge:')} ${bSel().map(k=>k==='edh'?'EDHREC':k.startsWith('t:')?(PL.th[+k.slice(2)]||{l:''}).l:(BC.find(c=>c[0]===k)||['',''])[1]).filter(Boolean).join(' + ')} `:''}${esc(bMsg)}</p>
+<p class="hint" aria-live="polite">${bCat&&!pick?`${tr('Vorschläge:')} ${bSel().map(k=>k==='edh'?'EDHREC':k.startsWith('ty:')?tr((BT.find(x=>x[0]===k.slice(3))||['',''])[1]):k.startsWith('t:')?(PL.th[+k.slice(2)]||{l:''}).l:(BC.find(c=>c[0]===k)||['',''])[1]).filter(Boolean).join(' + ')} `:''}${esc(bMsg)}</p>
 <div class="bgrid" id="bres">${bRes.map((r,i)=>{const s=r.s,o=has.get(s.n)||0,d=inDeck.get(s.n)||0,p=price({c:s,f:''});
  return`<div class="bcard${d&&!isBasic(s)?' done':''}">${s.i?`<img src="${esc(s.i)}" alt="" loading="lazy" decoding="async">`:'<span class="nim"></span>'}<b translate="no">${esc(s.d||s.n)}</b><small>${[r.inc?Math.round(r.inc*100)+' % der Decks':'',p?eur(p):''].filter(Boolean).join(' · ')}${o?' <i class="tmb ok">✓ Sammlung</i>':''}${d?` <i class="tmb in">${d}× im Deck</i>`:''}</small><div class="bbt">${pick?`<button class="pri" data-cmd="${i}">Als Commander</button>`:`<button class="pri" data-add="${i}"${d&&!isBasic(s)?' disabled':''}>${d&&!isBasic(s)?'✓ Im Deck':'+ Deck'}</button>`}</div></div>`}).join('')}</div>
 ${bNext?'<div class="row"><button id="bmore">Mehr laden</button></div>':''}`;
@@ -2019,6 +2023,8 @@ Keine|None|Aucun|Ninguno
 Farbe|Color|Couleur|Color
 Manawert|Mana value|Valeur de mana|Valor de maná
 Kartentyp|Card type|Type de carte|Tipo de carta
+Nach Kartentyp|By card type|Par type de carte|Por tipo de carta
+Zeigt die beliebtesten Karten dieses Typs, die zu deinem Deck passen. Lässt sich mit einem Bereich oder EDHREC kombinieren, z. B. Artefakte + Ramp.|Shows the most popular cards of this type that fit your deck. Combine it with an area or EDHREC, e.g. Artifacts + Ramp.|Affiche les cartes les plus populaires de ce type adaptées à ton deck. Combinable avec un domaine ou EDHREC, p. ex. Artefacts + Ramp.|Muestra las cartas más populares de este tipo que encajan en tu mazo. Combínalo con un área o EDHREC, p. ej. Artefactos + Ramp.
 Edition|Edition|Édition|Edición
 Seltenheit|Rarity|Rareté|Rareza
 Name A–Z|Name A–Z|Nom A–Z|Nombre A–Z
