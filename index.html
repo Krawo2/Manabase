@@ -2494,7 +2494,15 @@ function phSnap(){
  if(!H||H.c!==cu)H={c:cu,v:[],p:[]};const v=E.reduce((t,e)=>t+price(e)*e.q,0);if(!v)return;
  const l=H.v[H.v.length-1];if(l&&l[0]===d)l[1]=+v.toFixed(2);else H.v.push([d,+v.toFixed(2)]);H.v=H.v.slice(-400);
  const lp=H.p[H.p.length-1];if(!lp||Date.parse(d)-Date.parse(lp.d)>=6*864e5){const m={};for(const e of E){const p=price(e);if(p)m[e.c.id+'|'+e.f]=+p.toFixed(2)}H.p.push({d,m});H.p=H.p.slice(-6)}
+ // Wert pro Deck, einmal am Tag
+ const dv={};for(const e of Object.values(col))if(ct[e.fo]&&ct[e.fo].k==='d'&&e.b!=='side'&&e.b!=='maybe')dv[e.fo]=(dv[e.fo]||0)+price(e)*e.q;
+ H.dk=H.dk||{};for(const id in H.dk)if(!ct[id])delete H.dk[id];
+ for(const[id,v]of Object.entries(dv)){const A=H.dk[id]=H.dk[id]||[],l=A[A.length-1];if(l&&l[0]===d)l[1]=+v.toFixed(2);else A.push([d,+v.toFixed(2)]);H.dk[id]=A.slice(-400)}
  lss('mtg-ph',H)}
+function deckVal(H){ // Decks nach Wert, mit Änderung seit 7 und 30 Tagen
+ const dk=H.dk||{},L=Object.entries(dk).filter(([id,A])=>ct[id]&&A.length).map(([id,A])=>{const v=A[A.length-1][1],ago=dd=>{const t=Date.now()-dd*864e5;let b=null;for(const x of A)if(Date.parse(x[0])<=t)b=x;return b?v-b[1]:null};return{id,v,w:ago(7),m:ago(30)}}).sort((a,b)=>b.v-a.v);
+ if(!L.length)return'';const ch=(d,l)=>d===null||Math.abs(d)<.01?'':`<span class="${d>=0?'xup':'xdn'}">${d>=0?'+':''}${eur(d)}</span> <small>${l}</small>`;
+ return`<ul class="alst">${L.map(x=>`<li><div><span translate="no">${esc(ct[x.id].n)}</span><small>${[ch(x.w,'7 Tage'),ch(x.m,'30 Tage')].filter(Boolean).join(' · ')||'Noch keine Änderung'}</small></div><b>${eur(x.v)}</b></li>`).join('')}</ul><p class="hint">Wert ohne Side- und Maybeboard. Der Verlauf wächst mit jedem Tag, an dem du die App öffnest.</p>`}
 function chart(V){ // Linie als Bild (Dunkelmodus-sicher)
  if(V.length<2)return'<p class="hint">Der Verlauf wächst ab jetzt jeden Tag, an dem du die App öffnest. Schon morgen siehst du die erste Linie.</p>';
  const W=600,H=170,ys=V.map(x=>x[1]),lo=Math.min(...ys),hi=Math.max(...ys),r=hi-lo||1,X=i=>10+i*(W-20)/(V.length-1),Y=v=>H-14-(v-lo)/r*(H-40),up=ys[ys.length-1]>=ys[0],c=up?'#3fbf73':'#e0533d',dk=document.documentElement.dataset.theme==='dark',tc=dk?'#c9ccd4':'#444';
@@ -2519,6 +2527,7 @@ async function openStats(){
  let h=`<div class="xbig"><small>Gesamtwert ca.</small><b>${eur(tot)}</b><span>${n} Karten · ${chg(7)||'<small>Verlauf startet heute</small>'} ${chg(30)?' · '+chg(30):''}</span></div>${chart(V.slice(-120))}`;
  const sec=(t,c)=>`<details class="xsec"><summary>${t}</summary>${c}</details>`;
  h+=P0&&(win.length||los.length)?sec(`Gewinner und Verlierer seit ${P0.d.split('-').reverse().join('.')}`,`<h3 class="sh">Gewinner</h3><ul class="alst">${win.map(x=>li(x,`${eur(x.o)} → ${eur(x.p)}, +${eur(x.d)}`)).join('')||'<li>Keine</li>'}</ul><h3 class="sh">Verlierer</h3><ul class="alst">${los.map(x=>li(x,`${eur(x.o)} → ${eur(x.p)}, ${eur(x.d)}`)).join('')||'<li>Keine</li>'}</ul>`):'<p class="hint">Gewinner und Verlierer erscheinen, sobald Preise aus einer früheren Woche vorliegen.</p>';
+ {const dvh=deckVal(H);if(dvh)h+=sec('Wert pro Deck',dvh)}
  h+=sec('Teuerste Karten',`<ul class="alst">${top.map(e=>`<li>${thumb(e.c)}<div><span translate="no">${esc(e.c.d||e.c.n)}</span><small>${esc(e.c.sn)}${e.f?' · '+FL[e.f]:''}${e.q>1?' · '+e.q+'x':''}</small></div><b>${eur(price(e))}</b></li>`).join('')}</ul>`);
  h+=sec('Farben, Seltenheit und Kartentypen',`<h3 class="sh">Farben</h3><div class="dbox">${grp(e=>ck(e.c),k=>CN[k])}</div><h3 class="sh">Seltenheit</h3><div class="dbox">${grp(e=>e.c.r,k=>RN[k]||k)}</div><h3 class="sh">Kartentypen</h3><div class="dbox">${grp(e=>TY.filter(([k])=>e.c.t.includes(k)).map(x=>x[1]).slice(0,1),k=>k)}</div>`);
  h+=sec('Set-Fortschritt','<div id="xsets" class="dbox"><p class="hint">Lade Sets …</p></div>');
