@@ -750,10 +750,11 @@ function bindHead(){
 function renderLists(){
  const isF=tab==='ord',items=Object.entries(ct).filter(([,x])=>x.k===(isF?'f':'d')&&(!favL||x.fav)).sort((a,b)=>(b[1].fav?1:0)-(a[1].fav?1:0)),cn=id=>Object.values(col).filter(e=>e.fo===id);
  const own0=Object.values(col).filter(own),allTile=isF&&!favL?fiTile('__all',{k:'all'},`<b>Komplette Sammlung</b><small>${own0.reduce((t,e)=>t+e.q,0)} Karten${own0.length?' · '+eur(own0.reduce((t,e)=>t+price(e)*e.q,0)):''}</small><small>Alle Karten, auch die in Ordnern</small>`,undefined,' all'):'';
- const addTile=`<button class="fadd" id="${isF?'mk':'mkd'}"><span>+</span>${isF?'Neuer Ordner':'Decklist einfügen'}</button>`;
- $('#main').innerHTML=`<section><div class="lhd"><h2>${isF?'Sammlung':'Meine Decklisten'}</h2>${isF?'<button id="xst" class="pill">📊 Statistik</button>':''}<button id="fvo" class="pill${favL?' on':''}">${favL?'★ Alle zeigen':'★ Nur Favoriten'}</button></div><div class="fgrid">${allTile}${items.map(([id,x])=>{const l=cn(id),v=l.filter(e=>e.b!=='maybe').reduce((t,e)=>t+price(e)*e.q,0);return fiTile(id,x,`<b>${esc(x.n)}</b><small>${l.reduce((t,e)=>t+e.q,0)} Karten${v?' · '+eur(v):''}${x.k==='d'&&x.p&&ct[x.p]?' · in '+esc(ct[x.p].n):''}</small>${(()=>{const m=l.find(e=>e.b==='cmd');return m?`<small translate="no">★ ${esc(m.c.d||m.c.n)}</small>`:''})()}`,!!x.fav)}).join('')}${favL&&!items.length?'<p class="empty">Noch nichts vorhanden.</p>':addTile}</div></section>`;
+ const addTile=`<button class="fadd" id="${isF?'mk':'mkd'}"><span>+</span>${isF?'Neuer Ordner':'Decklist einfügen'}</button>`+(isF?'':`<button class="fadd" id="mkp"><span>📦</span>Precon hinzufügen</button>`);
+ $('#main').innerHTML=`<section><div class="lhd"><h2>${isF?'Sammlung':'Meine Decklisten'}</h2>${isF?'<button id="xst" class="pill">📊 Statistik</button>':''}<button id="fvo" class="pill${favL?' on':''}">${favL?'★ Alle zeigen':'★ Nur Favoriten'}</button></div><div class="fgrid">${allTile}${items.map(([id,x])=>{const l=cn(id),v=l.filter(e=>e.b!=='maybe').reduce((t,e)=>t+price(e)*e.q,0);return fiTile(id,x,`<b>${esc(x.n)}</b><small>${l.reduce((t,e)=>t+e.q,0)} Karten${v?' · '+eur(v):''}${x.k==='d'&&x.p&&ct[x.p]?' · in '+esc(ct[x.p].n):''}</small>${(()=>{const m=l.find(e=>e.b==='cmd');return m?`<small translate="no">★ ${esc(m.c.d||m.c.n)}</small>`:''})()}`,!!x.fav)}).join('')}${favL&&!items.length&&isF?'<p class="empty">Noch nichts vorhanden.</p>':addTile}</div></section>`;
  if($('#mk'))$('#mk').onclick=()=>{const n=(prompt(tr('Name des neuen Ordners'))||'').trim();if(!n)return;ct['f'+Date.now().toString(36)]={n,k:'f',p:''};save();render()};
  if($('#mkd'))$('#mkd').onclick=()=>openImp('new');
+ if($('#mkp'))$('#mkp').onclick=()=>{const q=(prompt(tr('Welches Precon hast du? Commander oder Deckname, z. B. „Cloud, Ex-SOLDIER“'))||'').trim();if(q)preconAsk(q)};
  if($('#xst'))$('#xst').onclick=openStats;
  bindHead();
 }
@@ -928,7 +929,7 @@ ${pick?`<div class="row"><button id="bcan">Welche Commander passen zu meiner Sam
 ${bNext?'<div class="row"><button id="bmore">Mehr laden</button></div>':''}`;
  $('#main').innerHTML=h;bindBld(id)}
 function bindBld(id){
- $('#bdk').onchange=e=>{let v=e.target.value;if(v==='__new'){const n=prompt(tr('Name des neuen Decks'),tr('Neues Deck'));if(!n||!n.trim()){render();return}v='d'+Date.now().toString(36);ct[v]={n:n.trim(),k:'d',p:''};save()}
+ $('#bdk').onchange=e=>{let v=e.target.value;if(v==='__new'){const n=prompt(tr('Name des neuen Decks'),tr('Neues Deck'));if(!n||!n.trim()){render();return}v='d'+Date.now().toString(36);ct[v]={n:n.trim(),k:'d',p:''};save();const nv=v;preconFind(n.trim()).then(R=>{if(R.length&&bldId()===nv&&!bInfo(nv).cnt)preconAsk(n.trim(),{R,fo:nv})}).catch(()=>{})}
   try{localStorage.setItem('mtg-bld',v)}catch(x){}bRes=[];bNext=null;bCat='';bQ='';bMsg='';render();if(v&&!bInfo(v).cmds.length)bSearch()};
  if($('#bcan'))$('#bcan').onclick=canBuild;
  if(!id)return;
@@ -1147,6 +1148,9 @@ function openImp(t){
  $('#tgt').value=t||'';$('#dn').style.display=$('#tgt').value==='new'?'':'none';$('#imp').showModal()}
 $('#cfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const t=await f.text();$('#txt').value=t;const n=[...parse(t).values()].reduce((a,x)=>a+x.q,0);$('#st').textContent=n?`Datei geladen: ${n} Karten. Ziel prüfen und auf „Importieren“ tippen.`:'Keine Karten in der Datei erkannt.'};
 $('#tgt').onchange=()=>$('#dn').style.display=$('#tgt').value==='new'?'':'none';
+$('#dn').onchange=async()=>{const q=$('#dn').value.trim();if(q.length<3||$('#txt').value.trim())return;let R=[];try{R=await preconFind(q)}catch(e){}if(!R.length||$('#dn').value.trim()!==q)return;
+ $('#st').innerHTML=`📦 <b>${esc(R[0].x.name)}</b> ${tr('ist ein Precon. Willst du das als Precon einfügen?')} <button id="dnpy" class="pri">${tr('Ja')}</button> <button id="dnpn">${tr('Nein')}</button>`;
+ $('#dnpn').onclick=()=>$('#st').textContent='';$('#dnpy').onclick=()=>{$('#imp').close();preconAsk(q,{R})}};
 $('#open').onclick=()=>openImp(tab==='sam'?'':cur);
 $('#cl').onclick=()=>$('#imp').close();
 $('#go').onclick=async()=>{
@@ -1622,6 +1626,36 @@ function setBoard(k,b){ // Bereich einer Karte in der Decklist ändern; Commande
  const one=b==='cmd'&&x.q>1;if(one)x.q--;else delete col[k];
  const y=col[nk],n=one?1:x.q;y?y.q+=n:col[nk]={...x,b,q:n};save();render();return nk}
 const fmtL=x=>`${x.q} ${x.c.n} (${x.c.s.toUpperCase()}) ${x.c.cn}${x.f?' *'+(x.f==='etched'?'E':'F')+'*':''}`;
+// ===== Precons: fertige Commander-Decks von MTGJSON (Decklisten aller vorkonstruierten Decks) =====
+let PCL=null;const MJ='https://mtgjson.com/api/v5/';
+async function preconList(){if(PCL)return PCL;const d=await getJson(MJ+'DeckList.json');PCL=(d.data||[]).filter(x=>/commander/i.test(x.type||''));return PCL}
+const pcDeck=async f=>(await getJson(MJ+'decks/'+encodeURIComponent(f)+'.json')).data;
+const pcNorm=t=>(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+async function preconFind(q){const L=await preconList(),W=pcNorm(q).split(' ').filter(w=>w.length>1);if(!W.length)return[];const out=new Map();
+ for(const x of L){const dn=pcNorm(x.name);if(W.every(w=>dn.includes(w)))out.set(x.fileName,{x})} // Deckname passt
+ try{const r=await fetch('https://api.scryfall.com/cards/named?fuzzy='+encodeURIComponent(q));if(r.ok){const c=await r.json(),nm=c.name; // oder: Commander-Name → Sets, in denen er gedruckt wurde → Precons dieser Sets prüfen
+  const ps=await fetch(c.prints_search_uri),sets=new Set((ps.ok?((await ps.json()).data||[]):[]).map(p=>p.set.toUpperCase()));
+  const cand=L.filter(x=>sets.has((x.code||'').toUpperCase())&&!out.has(x.fileName)).slice(0,10),D=await Promise.all(cand.map(x=>pcDeck(x.fileName).then(d=>({x,d})).catch(()=>null)));
+  for(const y of D)if(y&&[...(y.d.commander||[]),...(y.d.displayCommander||[])].some(k=>k.name===nm||k.name.split(' // ')[0]===nm))out.set(y.x.fileName,{x:y.x,d:y.d,cmd:nm})}}catch(e){}
+ return[...out.values()].sort((a,b)=>(b.cmd?1:0)-(a.cmd?1:0)||(b.x.releaseDate||'').localeCompare(a.x.releaseDate||'')).slice(0,8)}
+async function preconAsk(q,o={}){xOpen(tr('Precon hinzufügen'),`<p class="hint">${tr('Suche Precon')} „${esc(q)}“ …</p>`);let R=o.R;
+ if(!R){try{R=await preconFind(q)}catch(e){$('#xdb').innerHTML=`<p class="hint">${tr('Die Precon-Liste konnte nicht geladen werden. Bitte Internetverbindung prüfen.')}</p>`;return}}
+ if(!R.length){$('#xdb').innerHTML=`<p class="hint">${tr('Kein Precon gefunden zu')} „${esc(q)}“. ${tr('Versuch den Namen des Commanders oder des Decks, z. B. „Cloud, Ex-SOLDIER“ oder „Limit Break“.')}</p>`;return}
+ const info=r=>`<b translate="no">${esc(r.x.name)}</b> <small>(${esc(r.x.code||'')}${r.x.releaseDate?', '+r.x.releaseDate.slice(0,4):''})</small>${r.cmd?`<br><small>Commander: <span translate="no">${esc(r.cmd)}</span></small>`:''}`;
+ $('#xdb').innerHTML=`${R.length===1?`<p>📦 ${tr('Gefunden:')} ${info(R[0])}</p><p>${tr('Willst du das als Precon einfügen?')}</p><div class="row"><button class="pri" data-pc="0">${tr('Ja')}</button><button id="pcno">${tr('Nein')}</button></div>`
+  :`<p>${tr('Mehrere Precons gefunden. Welches hast du?')}</p><ul class="ltsl">${R.map((r,k)=>`<li><span>${info(r)}</span><button class="pri ltsm" data-pc="${k}">${tr('Ja, dieses')}</button></li>`).join('')}</ul><div class="row"><button id="pcno">${tr('Nein, keins davon')}</button></div>`}
+<label class="ck"><input type="checkbox" id="pcown" checked> ${tr('Ich besitze das Deck (Karten zählen auch zur Sammlung)')}</label><p class="hint" id="pcst" aria-live="polite"></p>`;
+ $('#pcno').onclick=()=>$('#xd').close();
+ $('#xdb').onclick=async e=>{const b=e.target.closest('[data-pc]');if(!b)return;$('#xdb').querySelectorAll('button').forEach(x=>x.disabled=true);
+  try{await preconAdd(R[+b.dataset.pc],$('#pcown').checked,o.fo)}catch(x){$('#pcst').textContent=tr('Das Deck konnte nicht geladen werden. Bitte später nochmal versuchen.');$('#xdb').querySelectorAll('button').forEach(x=>x.disabled=false)}}}
+async function preconAdd(r,mine,fo){const st=t=>{if($('#pcst'))$('#pcst').textContent=t};st(tr('Lade Decklist …'));const d=r.d||await pcDeck(r.x.fileName);
+ const ln=c=>`${c.count||1} ${c.name} (${(c.setCode||'').toUpperCase()}) ${c.number||''}`.trim(),
+  txt=['Commander',...(d.commander||[]).map(ln),'Deck',...(d.mainBoard||[]).map(ln)].join('\n'),es=[...parse(txt).values()];
+ const{res,bad}=await lookup(es,(a,b)=>st(`${tr('Lade Kartendaten')} ${a}/${b} …`));if(!res.length)throw new Error('leer');st(tr('Lade Preise …'));await fixPrices(res.map(x=>x[1]));
+ if(!fo||!ct[fo]){fo='d'+Date.now().toString(36);ct[fo]={n:d.name||r.x.name,k:'d',p:''}}ct[fo].pre=r.x.code||'';
+ for(const[e,c]of res){const f=dflt(c,e.f);put(c,e.q,f,fo,e.b||'');if(mine)put(c,e.q,f,'','')}
+ save();$('#xd').close();tab='dek';cur=fo;render();
+ if(bad.length)alert(`${tr('Deck eingefügt. Nicht gefunden:')}\n${bad.map(e=>e.name).join('\n')}`)}
 function cmExport(id){ // Kauf-Planer: was fehlt, was kostet es, ab zu Cardmarket, Wantlist oder Proxys
  const need=new Map(),card=new Map(),has=ownCount();
  for(const e of Object.values(col))if(e.fo===id&&e.b!=='side'&&e.b!=='maybe'){need.set(e.c.n,(need.get(e.c.n)||0)+e.q);if(!card.has(e.c.n))card.set(e.c.n,e.c)}
@@ -2009,6 +2043,10 @@ Gib einen Suchbegriff ein oder wähle eine Kategorie.|Enter a search term or cho
 Für Cardmarket exportieren|Export for Cardmarket|Exporter pour Cardmarket|Exportar para Cardmarket
 Die Liste wird kopiert und Cardmarket öffnet sich. Dort unter „Wants“ eine neue Liste anlegen und „Decklist einfügen“ wählen. Danach findest du mit dem Shopping Wizard die günstigsten Verkäufer.|The list is copied and Cardmarket opens. Under “Wants”, create a new list and choose “Paste decklist”. The Shopping Wizard then finds the cheapest sellers.|La liste est copiée et Cardmarket s’ouvre. Dans « Wants », crée une nouvelle liste et choisis « Coller une decklist ». Le Shopping Wizard trouve ensuite les vendeurs les moins chers.|La lista se copia y se abre Cardmarket. En «Wants», crea una lista nueva y elige «Pegar lista de mazo». El Shopping Wizard encuentra luego los vendedores más baratos.
 Nur fehlende Karten|Missing cards only|Cartes manquantes seulement|Solo cartas que faltan
+Precon hinzufügen|Add precon|Ajouter un precon|Añadir precon
+Willst du das als Precon einfügen?|Do you want to add it as a precon?|Veux-tu l’ajouter comme precon ?|¿Quieres añadirlo como precon?
+Ja|Yes|Oui|Sí
+Nein|No|Non|No
 Kauf-Planer|Shopping planner|Planificateur d’achats|Planificador de compras
 Kauf-Planer, Cardmarket & Proxys|Shopping planner, Cardmarket & proxies|Achats, Cardmarket et proxys|Compras, Cardmarket y proxies
 Karten fehlen|cards missing|cartes manquantes|cartas faltan
