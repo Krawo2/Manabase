@@ -730,7 +730,11 @@ function stats(){ // Wertanzeige oben passt zum Reiter: Sammlung, alle Deckliste
   else{const dk=Object.values(ct).filter(x=>x.k==='d').length;st.innerHTML=`<span class="sv"><small>Wert aller Decklisten ca.</small> <b>${eur(v)}</b></span><span class="sd">${dk} Decklisten, ${n} Karten</span>`}
   return}
  const all=Object.values(col).filter(e=>e.b!=='maybe'&&!isWant(e)),a=all.filter(own),d=all.filter(e=>!own(e)),sum=l=>l.reduce((t,e)=>t+price(e)*e.q,0),n=a.reduce((t,e)=>t+e.q,0),miss=all.filter(e=>!price(e)).length;
- $('#stats').innerHTML=a.length||d.length?`<span class="sv"><small>Gesamtwert ca.</small> <b>${eur(sum(all))}</b></span><span class="sd">${n} Karten, ${a.length} verschiedene${d.length?`, inkl. Decklisten: ${eur(sum(d))}`:''}${miss?`, ${miss} ohne Preis`:''}${!FX&&CUR[reg]!==(EUSRC.has(reg)?'EUR':'USD')?', Wechselkurse werden geladen …':''}</span>`:'';
+ // Decklisten-Karten nur zählen, soweit sie nicht schon in der Sammlung liegen (sonst doppelt)
+ const has=ownCount(),need=new Map();for(const e of d){const o=need.get(e.c.n)||{q:0,v:0};o.q+=e.q;o.v+=price(e)*e.q;need.set(e.c.n,o)}
+ let dv=0,dn=0;for(const[nm,o]of need){const m=Math.max(0,o.q-(has.get(nm)||0));if(m){dv+=o.v/o.q*m;dn+=m}}
+ const av=sum(a);
+ $('#stats').innerHTML=a.length||d.length?`<span class="sv"><small>Gesamtwert ca.</small> <b>${eur(av+dv)}</b></span><span class="sd">${a.length?`Sammlung: ${n} ${n===1?'Karte':'Karten'}, ${eur(av)}`:'Sammlung leer'}${dn?`${a.length?' · ':', '}dazu ${dn} ${dn===1?'Karte':'Karten'} nur in Decklisten: ${eur(dv)}`:d.length?' · Decklisten-Karten sind alle in der Sammlung':''}${miss?`, ${miss} ohne Preis`:''}${!FX&&CUR[reg]!==(EUSRC.has(reg)?'EUR':'USD')?', Wechselkurse werden geladen …':''}</span>`:'';
 }
 function bindHead(){
  document.querySelectorAll('#main .fi').forEach(el=>el.onclick=e=>{if(el.dataset.c==='__all'){tab='sam';cur='';render();return}if(e.target.closest('.fvb')){const o=ct[el.dataset.c];o.fav=!o.fav;save();render();return}cur=el.dataset.c;tab=ct[cur].k==='d'?'dek':'ord';render()});
