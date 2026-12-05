@@ -740,6 +740,7 @@ function bindHead(){
  if($('#fc'))$('#fc').onclick=()=>{const id=cur,o=ct[id];openWheel(o.c,(c,c2)=>{if(c){o.c=c;if(c2)o.c2=c2;else delete o.c2}else{delete o.c;delete o.c2}save();render()},o.c2)};
  if($('#fim'))$('#fim').onclick=()=>{$('#cmm').hidden=true;openImg(cur)};
  if($('#cmx'))$('#cmx').onclick=()=>{$('#cmm').hidden=true;cmExport(cur)};
+ if($('#crp'))$('#crp').onclick=()=>{$('#cmm').hidden=true;rpSet(cur,!rpHas(cur));render()};
  if($('#fvo'))$('#fvo').onclick=()=>{favL=!favL;render()};
  if($('#imp2'))$('#imp2').onclick=()=>openImp(cur);
  if($('#anb'))$('#anb').onclick=()=>analyze(cur);
@@ -751,7 +752,7 @@ function renderLists(){
  const isF=tab==='ord',items=Object.entries(ct).filter(([,x])=>x.k===(isF?'f':'d')&&(!favL||x.fav)).sort((a,b)=>(b[1].fav?1:0)-(a[1].fav?1:0)),cn=id=>Object.values(col).filter(e=>e.fo===id);
  const own0=Object.values(col).filter(own),allTile=isF&&!favL?fiTile('__all',{k:'all'},`<b>Komplette Sammlung</b><small>${own0.reduce((t,e)=>t+e.q,0)} Karten${own0.length?' · '+eur(own0.reduce((t,e)=>t+price(e)*e.q,0)):''}</small><small>Alle Karten, auch die in Ordnern</small>`,undefined,' all'):'';
  const addTile=`<button class="fadd" id="${isF?'mk':'mkd'}"><span>+</span>${isF?'Neuer Ordner':'Decklist einfügen'}</button>`+(isF?'':`<button class="fadd" id="mkp"><span>📦</span>Precon hinzufügen</button>`);
- $('#main').innerHTML=`<section><div class="lhd"><h2>${isF?'Sammlung':'Meine Decklisten'}</h2>${isF?'<button id="xst" class="pill">📊 Statistik</button>':''}<button id="fvo" class="pill${favL?' on':''}">${favL?'★ Alle zeigen':'★ Nur Favoriten'}</button></div><div class="fgrid">${allTile}${items.map(([id,x])=>{const l=cn(id),v=l.filter(e=>e.b!=='maybe').reduce((t,e)=>t+price(e)*e.q,0);return fiTile(id,x,`<b>${esc(x.n)}</b><small>${l.reduce((t,e)=>t+e.q,0)} Karten${v?' · '+eur(v):''}${x.k==='d'&&x.p&&ct[x.p]?' · in '+esc(ct[x.p].n):''}</small>${(()=>{const m=l.find(e=>e.b==='cmd');return m?`<small translate="no">★ ${esc(m.c.d||m.c.n)}</small>`:''})()}`,!!x.fav)}).join('')}${favL&&!items.length&&isF?'<p class="empty">Noch nichts vorhanden.</p>':addTile}</div></section>`;
+ $('#main').innerHTML=`<section><div class="lhd"><h2>${isF?'Sammlung':'Meine Decklisten'}</h2>${isF?'<button id="xst" class="pill">📊 Statistik</button>':''}<button id="fvo" class="pill${favL?' on':''}">${favL?'★ Alle zeigen':'★ Nur Favoriten'}</button></div><div class="fgrid">${allTile}${items.map(([id,x])=>{const l=cn(id),v=l.filter(e=>e.b!=='maybe').reduce((t,e)=>t+price(e)*e.q,0);return fiTile(id,x,`<b>${esc(x.n)}${x.k==='d'&&rpHas(id)?' 🎲':''}</b><small>${l.reduce((t,e)=>t+e.q,0)} Karten${v?' · '+eur(v):''}${x.k==='d'&&x.p&&ct[x.p]?' · in '+esc(ct[x.p].n):''}</small>${(()=>{const m=l.find(e=>e.b==='cmd');return m?`<small translate="no">★ ${esc(m.c.d||m.c.n)}</small>`:''})()}`,!!x.fav)}).join('')}${favL&&!items.length&&isF?'<p class="empty">Noch nichts vorhanden.</p>':addTile}</div></section>`;
  if($('#mk'))$('#mk').onclick=()=>{const n=(prompt(tr('Name des neuen Ordners'))||'').trim();if(!n)return;ct['f'+Date.now().toString(36)]={n,k:'f',p:''};save();render()};
  if($('#mkd'))$('#mkd').onclick=()=>openImp('new');
  if($('#mkp'))$('#mkp').onclick=()=>{const q=(prompt(tr('Welches Precon hast du? Commander oder Deckname, z. B. „Cloud, Ex-SOLDIER“'))||'').trim();if(q)preconAsk(q)};
@@ -976,7 +977,7 @@ function render(){
  if(tab==='sam')head=`<div class="chd2"><div class="ct1"><button id="bk2" class="icb" aria-label="Zurück" title="Zurück">‹</button><h2 class="ctt">Komplette Sammlung</h2></div><div class="ct2"><small class="cst">${tot} Karten, Wert ca. ${eur(val)}</small></div></div>`;
  if(sc){const o=ct[sc],subs=Object.entries(ct).filter(([,x])=>x.p===sc);
   const mItem=(id,t,c='')=>`<button id="${id}" class="${c}" role="menuitem">${t}</button>`;
-  head=`<div class="chd2"><div class="ct1"><button id="bk2" class="icb" aria-label="Zurück" title="Zurück">‹</button><h2 class="ctt">${o.c?`<i class="cdot" style="background:${cbg(o)}"></i>`:''}<span translate="no">${esc(o.n)}</span></h2><button id="cfv" class="icb fv" aria-label="Favorit" aria-pressed="${!!o.fav}">${o.fav?'★':'☆'}</button><div class="mnu"><button id="cmn" class="icb" aria-label="Weitere Aktionen" aria-haspopup="menu" aria-expanded="false">⋯</button><div id="cmm" class="mm" role="menu" hidden>${o.k==='d'?mItem('cmdp','Commander wählen')+mItem('phd','Probehand ziehen')+mItem('cmx','Kauf-Planer, Cardmarket & Proxys'):''}${o.k==='f'?mItem('addc','Aus Sammlung einfügen'):''}${mItem('imp2','Karten hinzufügen')}${mItem('fc',`<i class="cdot" style="background:${o.c?cbg(o):'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"></i>Farbe`)}${mItem('fim',`<i class="cdot cimg">${artOf(sc,o)?`<img alt="" src="${esc(artOf(sc,o))}">`:''}</i>Bild`)}${mItem('rn','Umbenennen')}${mItem('rm2','Löschen','dng')}</div></div></div>
+  head=`<div class="chd2"><div class="ct1"><button id="bk2" class="icb" aria-label="Zurück" title="Zurück">‹</button><h2 class="ctt">${o.c?`<i class="cdot" style="background:${cbg(o)}"></i>`:''}<span translate="no">${esc(o.n)}</span></h2><button id="cfv" class="icb fv" aria-label="Favorit" aria-pressed="${!!o.fav}">${o.fav?'★':'☆'}</button><div class="mnu"><button id="cmn" class="icb" aria-label="Weitere Aktionen" aria-haspopup="menu" aria-expanded="false">⋯</button><div id="cmm" class="mm" role="menu" hidden>${o.k==='d'?mItem('cmdp','Commander wählen')+mItem('phd','Probehand ziehen')+mItem('cmx','Kauf-Planer, Cardmarket & Proxys')+mItem('crp',rpHas(sc)?'🎲 Aus dem Zufallspool nehmen':'🎲 In den Zufallspool'):''}${o.k==='f'?mItem('addc','Aus Sammlung einfügen'):''}${mItem('imp2','Karten hinzufügen')}${mItem('fc',`<i class="cdot" style="background:${o.c?cbg(o):'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"></i>Farbe`)}${mItem('fim',`<i class="cdot cimg">${artOf(sc,o)?`<img alt="" src="${esc(artOf(sc,o))}">`:''}</i>Bild`)}${mItem('rn','Umbenennen')}${mItem('rm2','Löschen','dng')}</div></div></div>
 <div class="ct2"><small class="cst">${deck?dstat:`${tot} Karten, Wert ca. ${eur(val)}`}</small>${cmdPick?'<button id="cmdx">Commander-Auswahl beenden</button>':''}${o.k==='d'&&tot?'<button id="anb" class="pri">Analyse</button>':''}${o.k==='d'?`<div class="seg" role="group" aria-label="Ansicht"><button id="dv1" aria-pressed="${dView!=='text'}">Visuell</button><button id="dv2" aria-pressed="${dView==='text'}">Text</button></div>`:''}</div></div>${subs.length?`<div class="fgrid">${subs.map(([id,x])=>fiTile(id,x,`<b>${esc(x.n)}</b><small>Decklist</small>`)).join('')}</div>`:''}`}
  if(!all.length){$('#main').innerHTML=head+'<div class="empty"><h2>Noch keine Karten</h2><p>Tippe auf „Importieren“ oder „Scannen“, um Karten hinzuzufügen.</p></div>';bindHead();return}
  const g=deck?DG:GR[$('#gr').value],gs=new Map();document.body.classList.toggle('dk',deck);const gl=$('#gr').closest&&$('#gr').closest('label');if(gl)gl.style.display=deck?'none':'';
@@ -1626,6 +1627,10 @@ function setBoard(k,b){ // Bereich einer Karte in der Decklist ändern; Commande
  const one=b==='cmd'&&x.q>1;if(one)x.q--;else delete col[k];
  const y=col[nk],n=one?1:x.q;y?y.q+=n:col[nk]={...x,b,q:n};save();render();return nk}
 const fmtL=x=>`${x.q} ${x.c.n} (${x.c.s.toUpperCase()}) ${x.c.cn}${x.f?' *'+(x.f==='etched'?'E':'F')+'*':''}`;
+// ===== Zufallspool: aus welchen Decks das Zufallsdeck gezogen wird =====
+const rpGet=()=>{try{return(JSON.parse(localStorage.getItem('mtg-rpool')||'[]')||[]).filter(id=>ct[id]&&ct[id].k==='d')}catch(e){return[]}};
+const rpHas=id=>rpGet().includes(id);
+function rpSet(id,on){const P=rpGet().filter(x=>x!==id);if(on)P.push(id);try{localStorage.setItem('mtg-rpool',JSON.stringify(P))}catch(e){}}
 // ===== Precons: fertige Commander-Decks von MTGJSON (Decklisten aller vorkonstruierten Decks) =====
 let PCL=null;const MJ='https://mtgjson.com/api/v5/';
 async function preconList(){if(PCL)return PCL;const d=await getJson(MJ+'DeckList.json');PCL=(d.data||[]).filter(x=>/commander/i.test(x.type||''));return PCL}
@@ -2739,7 +2744,7 @@ ${ltNightHtml()}${ltStats()}
 <form id="ltaddf" class="srch"><input id="ltaddn" placeholder="Name eintragen" maxlength="20" aria-label="Spieler zur Liste hinzufügen"><button class="pri">Hinzufügen</button></form>
 ${L.length?`<div class="ltlist" id="ltlist">${L.map((x,k)=>{const on=sel.includes(x.name),pos=sel.indexOf(x.name)+1;return`<div class="ltli${on?' on':''}"><label class="ltav" style="${bgi(x.img||solid(x.col))}" aria-label="Bild für ${esc(x.name)} hochladen"><input type="file" accept="image/*" hidden data-up="${k}"></label><button class="ltin" data-sel="${k}"><b translate="no">${esc(x.name)}</b><small>${on?'Im Spiel · Platz '+pos:'Nicht dabei'} · ${(x.dl||[]).length} ${(x.dl||[]).length===1?'Deck':'Decks'}</small></button><button class="ltsm" data-dks="${esc(x.name)}">Decks</button>${x.img?`<button class="ltsm" data-noimg="${k}">Bild entfernen</button>`:''}<button class="ltsm" data-del="${k}" aria-label="${esc(x.name)} aus der Liste löschen">✕</button></div>`}).join('')}</div>`:'<p class="hint">Noch keine Spieler gespeichert.</p>'}
 ${useSel?`<p class="hint">${Math.min(sel.length,6)} Spieler ausgewählt${sel.length>6?' (nur die ersten 6 spielen)':''}.</p>`:`<p class="hint">Spieler${sel.length===1?' (mindestens 2 auswählen, sonst zählt die Anzahl hier)':''}</p><div class="bchips" id="ltn">${[2,3,4,5,6].map(n=>`<button class="bchip${ltH.n===n?' on pri':''}" data-n="${n}">${n}</button>`).join('')}</div>`}
-${ltPowerHtml(sel)}<p class="hint">Startleben</p><div class="bchips" id="ltl">${[20,30,40].map(n=>`<button class="bchip${ltH.l===n?' on pri':''}" data-l="${n}">${n}${n===40?' (Commander)':n===20?' (Standard)':''}</button>`).join('')}</div>
+${ltPowerHtml(sel)}${rpHtml()}<p class="hint">Startleben</p><div class="bchips" id="ltl">${[20,30,40].map(n=>`<button class="bchip${ltH.l===n?' on pri':''}" data-l="${n}">${n}${n===40?' (Commander)':n===20?' (Standard)':''}</button>`).join('')}</div>
 <button class="pri ltgo" id="ltstart">Spiel starten</button>
 <p class="hint">Tipp: Links tippen = −1, rechts = +1, gedrückt halten = −10/+10. Zur Seite wischen: Commander-Schaden und Zähler (Gift, Energie, Erfahrung, Steuer) direkt am Platz. Über das Menü in der Mitte: Spieler hinzufügen/entfernen, Würfel, Münze, Startspieler, neues Spiel. Pro Spieler (⋯): Name, Farbe, Kartenbild oder eigenes Bild.</p></div>`;
  if($('#ltn'))$('#ltn').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;ltH.n=+b.dataset.n;$('#ltn').querySelectorAll('button').forEach(x=>x.classList.remove('on','pri'));b.classList.add('pri','on')};
@@ -2758,9 +2763,25 @@ ${ltPowerHtml(sel)}<p class="hint">Startleben</p><div class="bchips" id="ltl">${
   const L2=ltPL(),S=ltSel().map(n=>L2.find(x=>x.name===n)).filter(Boolean).slice(0,6);
   if(S.length>=2)ltNew(S.length,ltH.l,S);else ltNew(ltH.n,ltH.l);ltOpen()};
  if($('#ltcont'))$('#ltcont').onclick=ltOpen;
- ltNightBind();ltPowerBind();
+ ltNightBind();ltPowerBind();rpBind();
  if($('#ltsth'))$('#ltsth').onclick=e=>{const b=e.target.closest('[data-hdel]');if(!b||!confirm('Dieses Spiel aus dem Verlauf löschen?'))return;const H=lsj('mtg-lthist',[]);H.splice(+b.dataset.hdel,1);lss('mtg-lthist',H);ltStOpen=1;renderGame()}}
-let ltStOpen=0;
+let ltStOpen=0,rpLast='';
+function rpDraw(){const P=rpGet().filter(id=>Object.values(col).some(e=>e.fo===id));if(!P.length)return'';const last=new Map();
+ for(const g of lsj('mtg-lthist',[]))for(const x of g.p)if(x.d&&!last.has(x.d))last.set(x.d,g.t); // wann zuletzt gespielt (egal von wem)
+ let C=P.length>1?P.filter(id=>id!==rpLast):P;const W=C.map(id=>{const t=last.get(ct[id].n);return[id,t?1+Math.min(60,(Date.now()-t)/864e5):60]}),sum=W.reduce((a,x)=>a+x[1],0);
+ let r=Math.random()*sum;for(const[id,w]of W){if((r-=w)<=0)return id}return W[W.length-1][0]}
+function rpHtml(){const P=rpGet(),d=rpLast&&ct[rpLast]?rpLast:'',cm=d&&Object.values(col).find(e=>e.fo===d&&e.b==='cmd'),im=cm&&cm.c.i?cm.c.i.replace('/normal/','/art_crop/'):'';
+ return`<h3 class="bh">🎲 Zufallsdeck</h3><p class="hint">${P.length?`Gezogen wird aus ${P.length} ${P.length===1?'Deck':'Decks'} im Pool. Lange nicht gespielte kommen öfter dran.`:'Der Pool ist leer. Wähle aus, welche Decks drin sein sollen, oder nimm Decks über ⋯ in der Decklist auf.'}</p>
+${d?`<div class="ltnight" style="display:flex;gap:10px;align-items:center">${im?`<img alt="" src="${esc(im)}" style="width:72px;height:54px;object-fit:cover;border-radius:8px">`:''}<div style="flex:1;min-width:0"><b translate="no">${esc(ct[d].n)}</b>${cm?`<br><small translate="no">${esc(cm.c.d||cm.c.n)}</small>`:''}</div><button class="ltsm" id="rpopen">Öffnen</button></div>`:''}
+<div class="row"><button class="pri" id="rpgo"${P.length?'':' disabled'}>${d?'🎲 Nochmal':'🎲 Zufallsdeck ziehen'}</button><button id="rped">Pool bearbeiten (${P.length})</button></div>`}
+function rpEdit(){const D=Object.entries(ct).filter(([,o])=>o.k==='d').sort((a,b)=>a[1].n.localeCompare(b[1].n));
+ xOpen('🎲 Zufallspool',D.length?`<p class="hint">Haken setzen = Deck kann gezogen werden.</p><div class="row"><button class="ltsm" id="rpall">Alle</button><button class="ltsm" id="rpnone">Keine</button></div><div id="rplist">${D.map(([id,o])=>`<label class="ck"><input type="checkbox" data-rp="${id}"${rpHas(id)?' checked':''}> <span translate="no">${esc(o.n)}</span></label>`).join('')}</div>`:'<p class="hint">Noch keine Decklisten vorhanden.</p>');
+ const upd=()=>{if(tab==='game')renderGame()};
+ if($('#rplist'))$('#rplist').onchange=e=>{const c=e.target.closest('[data-rp]');if(c){rpSet(c.dataset.rp,c.checked);upd()}};
+ if($('#rpall'))$('#rpall').onclick=()=>{D.forEach(([id])=>rpSet(id,true));rpEdit();upd()};
+ if($('#rpnone'))$('#rpnone').onclick=()=>{D.forEach(([id])=>rpSet(id,false));rpEdit();upd()}}
+function rpBind(){if($('#rpgo'))$('#rpgo').onclick=()=>{const id=rpDraw();if(!id){alert('Im Pool ist kein Deck mit Karten.');return}rpLast=id;renderGame()};
+ if($('#rped'))$('#rped').onclick=rpEdit;if($('#rpopen'))$('#rpopen').onclick=()=>{tab='dek';cur=rpLast;render()}}
 // ===== Spielabend: mehrere Partien, Tageswertung, Spieler des Abends =====
 function ltNightRes(nt){const H=lsj('mtg-lthist',[]).filter(g=>g.nt===nt),P=new Map();
  for(const g of H)for(const x of g.p){const a=P.get(x.n)||{n:x.n,w:0,g:0};a.g++;if(x.n===g.w)a.w++;P.set(x.n,a)}
