@@ -538,7 +538,7 @@ dialog.ana{width:min(560px,100vw)}
 #ltmm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;display:flex;flex-direction:column;gap:6px;background:#161820;border:1px solid #333;border-radius:18px;padding:12px;width:min(78vw,280px)}#ltmm button{background:#23262f;color:#fff;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:600}#ltmm[hidden]{display:none}
 #ltws{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;display:flex;flex-direction:column;gap:6px;background:#161820;border:1px solid #333;border-radius:18px;padding:12px;width:min(78vw,280px)}#ltws[hidden]{display:none}#ltws b{text-align:center;padding:4px 0 6px}#ltws button{background:#23262f;color:#fff;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
 .ltc.turn{box-shadow:inset 0 0 0 4px #fff}.ltturn{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:4;display:flex;gap:6px;align-items:center}.ltturn span{background:#000a;color:#fff;border-radius:999px;padding:6px 10px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}.ltturn span.slow{background:#c62828}#lt .ltturn button{background:#fff;color:#111;border:0;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;min-height:0}
-#undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:50;display:flex;align-items:center;gap:12px;background:#1d2029;color:#fff;border-radius:14px;padding:10px 10px 10px 16px;box-shadow:0 6px 24px #0007;max-width:calc(100vw - 24px);font-size:14px}#undo[hidden]{display:none}#undo button,.undob{background:#a99cff;color:#111;border:0;border-radius:999px;padding:8px 14px;font-weight:700;min-height:0}.undob{margin-top:8px}
+.undob{background:#a99cff;color:#111;border:0;border-radius:999px;padding:8px 14px;font-weight:700;min-height:0}.undob{margin-top:8px}
 .ltst{margin:14px 0}.ltnight{border:1px solid var(--ln2,#8884);border-radius:14px;padding:10px 12px;margin:10px 0}.ltnight h3{margin:0 0 6px;font-size:16px}.ltpw{display:flex;align-items:center;gap:6px 8px;padding:6px 0;flex-wrap:wrap}.ltpw .ltrl{display:flex;gap:6px;width:100%;padding-left:80px;box-sizing:border-box}.ltpw .ltrl button{flex:1}.ltpw>b{flex:0 0 72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ltpw select{flex:1;min-width:0}.ltpw .ltsm{flex:none}.ltbr{flex:none;min-width:42px;text-align:center;border-radius:999px;padding:3px 8px;font-size:13px;font-weight:700;background:#8883}.ltbr.b1,.ltbr.b2{background:#3fbf7333}.ltbr.b3{background:#f0bf4a44}.ltbr.b4,.ltbr.b5{background:#e0533d44}.ltst summary{font-weight:700;cursor:pointer;padding:6px 0}.ltst h4{margin:12px 0 4px;font-size:14px}.ltsl{list-style:none;margin:0;padding:0}.ltsl li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln2,#8883)}.ltsl li>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ltsl small{opacity:.7}
 #ltmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--mr,0deg)) scale(.9);z-index:7;background:#111e;color:#fff;font-size:30px;font-weight:700;padding:18px 28px;border-radius:20px;opacity:0;transition:.2s}#ltmsg.in{opacity:1;transform:translate(-50%,-50%) rotate(var(--mr,0deg)) scale(1)}#ltmsg.quip{font-size:20px;line-height:1.35;text-align:center;width:min(70vmin,340px);box-sizing:border-box;padding:18px 22px;border:2px solid #7c5cff;box-shadow:0 10px 40px #000a}#ltmsg[hidden]{display:none}
 .lthome{max-width:560px}.ltgo{width:100%;margin:12px 0;padding:14px;font-size:16px;display:flex;flex-direction:column;align-items:center}.ltgo small{font-weight:400;opacity:.8}
@@ -1172,7 +1172,7 @@ function impRemove(){ // Karten laut Liste aus dem Ziel löschen, ohne Scryfall:
   for(const[k]of C){if(!need)break;const x=col[k];if(!x)continue;const t=Math.min(need,x.q);x.q-=t;need-=t;n+=t;if(x.q<=0)delete col[k]}
   if(need)miss.push(`${need}× ${e.name}`)}
  if(!n){st.textContent='Keine der Karten im Ziel gefunden.'+(miss.length?`\n${miss.join('\n')}`:'');return}
- const lab=`${n} ${n===1?'Karte':'Karten'} entfernt${fo&&ct[fo]?' aus '+ct[fo].n:' aus der Sammlung'}`;undoMake(snap,lab);save();render();impUndoLine();undoShow(lab);
+ const lab=`${n} ${n===1?'Karte':'Karten'} entfernt${fo&&ct[fo]?' aus '+ct[fo].n:' aus der Sammlung'}`;undoMake(snap,lab);save();render();impUndoLine();
  st.textContent=`Entfernt: ${n} ${n===1?'Karte':'Karten'}.`+(miss.length?`\nNicht (oder nicht oft genug) im Ziel gefunden:\n${miss.join('\n')}`:'');if(!miss.length)$('#txt').value=''}
 $('#go').onclick=async()=>{if(impMode==='rm'){impRemove();return}
  const es=[...parse($('#txt').value).values()],st=$('#st');
@@ -1187,7 +1187,7 @@ $('#go').onclick=async()=>{if(impMode==='rm'){impRemove();return}
  save();render();$('#go').disabled=false;
  st.textContent=`Hinzugefügt: ${res.length}/${es.length} Einträge.`+(bad.length?`\nNicht gefunden (oder keine Verbindung zu Scryfall):\n${bad.map(e=>e.name).join('\n')}`:'');
  if(!bad.length)$('#txt').value='';
- if(res.length){const n=res.reduce((t,[e])=>t+e.q,0),lab=`${n} ${n===1?'Karte':'Karten'}${ct[fo]?' → '+ct[fo].n:' → Sammlung'}`;undoMake(snap,lab);impUndoLine();undoShow(lab+' importiert')}
+ if(res.length){const n=res.reduce((t,[e])=>t+e.q,0),lab=`${n} ${n===1?'Karte':'Karten'}${ct[fo]?' → '+ct[fo].n:' → Sammlung'}`;undoMake(snap,lab);impUndoLine()}
 };
 // ===== Rückgängig: was der letzte Import geändert hat, bleibt gespeichert (auch nach dem Schließen der App) =====
 function undoSnap(){const q={};for(const k in col)q[k]=col[k].q;return{q,ref:{...col},ct:Object.keys(ct)}}
@@ -1197,15 +1197,12 @@ function undoMake(sn,lab){const add=[],rem=[],dec=[];
  const U={t:Date.now(),lab,add,rem,dec,nc:Object.keys(ct).filter(id=>!sn.ct.includes(id)).map(id=>[id,ct[id].n])};
  try{localStorage.setItem('mtg-lastimp',JSON.stringify(U))}catch(e){try{localStorage.setItem('mtg-lastimp',JSON.stringify({...U,rem:[],big:1}))}catch(x){}}return U}
 const lastImp=()=>{try{return JSON.parse(localStorage.getItem('mtg-lastimp')||'null')}catch(e){return null}};
-let undoT=0;
-function undoShow(lab){let b=$('#undo');if(!b){b=document.createElement('div');b.id='undo';b.setAttribute('role','status');document.body.append(b)}
- b.innerHTML=`<span>${esc(lab)}</span><button>↶ ${tr('Rückgängig')}</button>`;b.hidden=false;b.querySelector('button').onclick=()=>undoDo();clearTimeout(undoT);undoT=setTimeout(()=>b.hidden=true,30000)}
 function undoDo(){const U=lastImp();if(!U)return false;
  for(const[k,d]of U.add){const x=col[k];if(x){x.q-=d;if(x.q<=0)delete col[k]}}
  for(const[k,e]of U.rem){if(col[k])col[k].q+=e.q;else col[k]=e}
  for(const[k,d]of U.dec||[])if(col[k])col[k].q+=d;
  for(const[id]of U.nc)if(ct[id]&&!Object.values(col).some(e=>e.fo===id)){delete ct[id];if(cur===id)cur=''}
- localStorage.removeItem('mtg-lastimp');save();render();if($('#undo'))$('#undo').hidden=true;clearTimeout(undoT);impUndoLine();return true}
+ localStorage.removeItem('mtg-lastimp');save();render();impUndoLine();return true}
 function impUndoLine(){let d=$('#impu');if(!d){d=document.createElement('div');d.id='impu';d.className='hint';$('#st').before(d)}const U=lastImp();
  if(!U){d.innerHTML='';return}const dt=new Date(U.t);
  d.innerHTML=`${tr('Letzter Import:')} ${esc(U.lab)} · ${dt.toLocaleDateString(ui)} ${dt.toLocaleTimeString(ui,{hour:'2-digit',minute:'2-digit'})}${U.nc.length?` · ${tr('neu:')} <span translate="no">${U.nc.map(x=>esc(x[1])).join(', ')}</span>`:''} <button class="undob" id="impub">↶ ${tr('Rückgängig')}</button>`;
@@ -1701,7 +1698,7 @@ async function preconAdd(r,mine,fo){const st=t=>{if($('#pcst'))$('#pcst').textCo
  const{res,bad}=await lookup(es,(a,b)=>st(`${tr('Lade Kartendaten')} ${a}/${b} …`));if(!res.length)throw new Error('leer');st(tr('Lade Preise …'));await fixPrices(res.map(x=>x[1]));
  const snap=undoSnap();if(!fo||!ct[fo]){fo='d'+Date.now().toString(36);ct[fo]={n:d.name||r.x.name,k:'d',p:''}}ct[fo].pre=r.x.code||'';
  for(const[e,c]of res){const f=dflt(c,e.f);put(c,e.q,f,fo,e.b||'');if(mine)put(c,e.q,f,'','')}
- save();$('#xd').close();tab='dek';cur=fo;render();{const lab=`${tr('Precon')} ${ct[fo].n}`;undoMake(snap,lab);undoShow(tr('Precon eingefügt:')+' '+ct[fo].n)}
+ save();$('#xd').close();tab='dek';cur=fo;render();{const lab=`${tr('Precon')} ${ct[fo].n}`;undoMake(snap,lab)}
  if(bad.length)alert(`${tr('Deck eingefügt. Nicht gefunden:')}\n${bad.map(e=>e.name).join('\n')}`)}
 function cmExport(id){ // Kauf-Planer: was fehlt, was kostet es, ab zu Cardmarket, Wantlist oder Proxys
  const need=new Map(),card=new Map(),has=ownCount();
