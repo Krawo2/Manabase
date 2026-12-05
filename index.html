@@ -94,7 +94,7 @@ dialog{width:100vw;max-width:100vw;max-height:100dvh;border-radius:0;border:0}
 .fd{position:absolute;right:4px;top:4px;max-width:70%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#000b;color:#fff;font:600 10px var(--ff);padding:1px 6px;border-radius:8px;font-style:normal}
 .card.sel .fd{right:34px}
 #sbar,#dsbar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--pn);border-top:2px solid var(--ac);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-#sbar[hidden],#dsbar[hidden]{display:none}#dsbar b{margin-right:-4px}.fi.dsel{outline:3px solid var(--ac);outline-offset:-1px}.fi.dsel:after{content:'✓';position:absolute;top:8px;left:10px;width:24px;height:24px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}.dsm .fi[data-c]:not(.dsel){opacity:.7}.fi.lp{transform:scale(.97);transition:transform 1s}#main .fi{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body.selm main{padding-bottom:170px}
+#sbar[hidden],#dsbar[hidden]{display:none}#dsbar b{margin-right:-4px}.fi.dsel{outline:3px solid var(--ac);outline-offset:-1px}.fi.dsel:after{content:'✓';position:absolute;top:8px;left:10px;width:24px;height:24px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}.dsm .fi[data-c]:not(.dsel){opacity:.7}.fi.lp{transform:scale(.97);transition:transform 1s}#main .fi,#main .fi *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}#main .fi img{pointer-events:none}body.selm main{padding-bottom:170px}
 @media(max-width:640px){body.selm .acts{display:none}#sto{flex:1;min-width:140px}}
 .grid.big{grid-template-columns:repeat(auto-fill,minmax(220px,250px))}.hint{color:var(--mu);font-size:13px;margin:8px 0}
 body.dk.list .card{grid-template-columns:44px 1fr 150px 80px}body.dk.list .card .lq.x{display:none}
@@ -738,7 +738,7 @@ function stats(){ // Wertanzeige oben passt zum Reiter: Sammlung, alle Deckliste
  $('#stats').innerHTML=a.length||d.length?`<span class="sv"><small>Gesamtwert ca.</small> <b>${eur(av+dv)}</b></span><span class="sd">${a.length?`Sammlung: ${n} ${n===1?'Karte':'Karten'}, ${eur(av)}`:'Sammlung leer'}${dn?`${a.length?' · ':', '}dazu ${dn} ${dn===1?'Karte':'Karten'} nur in Decklisten: ${eur(dv)}`:d.length?' · Decklisten-Karten sind alle in der Sammlung':''}${miss?`, ${miss} ohne Preis`:''}${!FX&&CUR[reg]!==(EUSRC.has(reg)?'EUR':'USD')?', Wechselkurse werden geladen …':''}</span>`:'';
 }
 function bindHead(){
- document.querySelectorAll('#main .fi').forEach(el=>el.onclick=e=>{if(el.dataset.lp){delete el.dataset.lp;return}if(dsOn()){if(!e.target.closest('.fvb'))dsToggle(el.dataset.c);return}if(el.dataset.c==='__all'){tab='sam';cur='';render();return}if(e.target.closest('.fvb')){const o=ct[el.dataset.c];o.fav=!o.fav;save();render();return}cur=el.dataset.c;tab=ct[cur].k==='d'?'dek':'ord';render()});
+ document.querySelectorAll('#main .fi').forEach(el=>el.onclick=e=>{if(dsEat){dsEat=false;return}if(dsOn()){if(!e.target.closest('.fvb'))dsToggle(el.dataset.c);return}if(el.dataset.c==='__all'){tab='sam';cur='';render();return}if(e.target.closest('.fvb')){const o=ct[el.dataset.c];o.fav=!o.fav;save();render();return}cur=el.dataset.c;tab=ct[cur].k==='d'?'dek':'ord';render()});
  if($('#bk2'))$('#bk2').onclick=()=>{cur='';if(tab==='sam')tab='ord';render()};
  if($('#dv1')){$('#dv1').onclick=()=>{dView='grid';try{localStorage.setItem('mtg-dv',dView)}catch(x){}render()};$('#dv2').onclick=()=>{dView='text';try{localStorage.setItem('mtg-dv',dView)}catch(x){}render()}}
  if($('#cmdp'))$('#cmdp').onclick=()=>{cmdPick=!cmdPick;render()};
@@ -2869,7 +2869,7 @@ function rpHtml(){const P=rpGet(),d=rpLast&&ct[rpLast]?rpLast:'',cm=d&&Object.va
 ${d?`<div class="ltnight" style="display:flex;gap:10px;align-items:center">${im?`<img alt="" src="${esc(im)}" style="width:72px;height:54px;object-fit:cover;border-radius:8px">`:''}<div style="flex:1;min-width:0"><b translate="no">${esc(ct[d].n)}</b>${cm?`<br><small translate="no">${esc(cm.c.d||cm.c.n)}</small>`:''}</div><button class="ltsm" id="rpopen">Öffnen</button></div>`:''}
 <div class="row"><button class="pri" id="rpgo"${P.length?'':' disabled'}>${d?'🎲 Nochmal':'🎲 Zufallsdeck ziehen'}</button><button id="rped">Pool bearbeiten (${P.length})</button></div>`}
 // ===== Mehrere Decks auswählen (1 s gedrückt halten) und gemeinsam in die Sammlung aufnehmen / herausnehmen =====
-let DS=null;
+var DS=null,dsEat=false;
 function dsOn(){return DS&&tab==='dek'&&!cur}
 function dsBar(){const on=dsOn();if(!on&&DS)DS=null;$('#dsbar').hidden=!on;document.body.classList.toggle('selm',!!on||!$('#sbar').hidden);const m=$('#main .fgrid');if(m)m.classList.toggle('dsm',!!on);if(!on)return;
  const L=[...DS];$('#dsc').textContent=L.length;$('#dsadd').disabled=!L.some(id=>ct[id]&&!ct[id].own);$('#dsrem').disabled=!L.some(id=>ct[id]&&ct[id].own);
@@ -2879,14 +2879,20 @@ function dsGo(v){const L=[...DS].filter(id=>ct[id]&&!!ct[id].own!==v);if(!L.leng
  for(const id of L)if(v)ct[id].own=true;else delete ct[id].own;save();render();$('#dss').textContent=`${L.length} Deck(s) ${v?'zur Sammlung hinzugefügt':'aus der Sammlung genommen'}.`}
 $('#dsa').onclick=()=>{const A=Object.keys(ct).filter(id=>ct[id].k==='d'&&(!favL||ct[id].fav));if(A.every(id=>DS.has(id)))DS.clear();else A.forEach(id=>DS.add(id));dsBar()};
 $('#dsadd').onclick=()=>dsGo(true);$('#dsrem').onclick=()=>dsGo(false);$('#dsx').onclick=()=>{DS=null;dsBar()};
-function dsBind(){ // langes Drücken auf eine Deck-Kachel startet die Auswahl
+var dsLP=0;
+function dsBind(){ // langes Drücken (1 s) auf eine Deck-Kachel startet die Auswahl – Touch und Maus getrennt, damit Scroll-/Bildgesten den Druck nicht abbrechen
  document.querySelectorAll('#main .fi[data-c]').forEach(el=>{const id=el.dataset.c;if(!ct[id]||ct[id].k!=='d')return;let t=0,x0=0,y0=0;
   const stop=()=>{clearTimeout(t);t=0;el.classList.remove('lp')};
-  el.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('.fvb'))return;x0=e.clientX;y0=e.clientY;el.classList.add('lp');t=setTimeout(()=>{t=0;el.classList.remove('lp');el.dataset.lp=1;if(!DS)DS=new Set();DS.add(id);$('#dss').textContent='';try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}dsBar()},1000)});
-  el.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)stop()});
-  ['pointerup','pointercancel','pointerleave'].forEach(k=>el.addEventListener(k,stop));
-  el.addEventListener('contextmenu',e=>e.preventDefault())});
+  const start=(x,y,tg)=>{if(tg.closest('.fvb'))return;stop();dsEat=false;x0=x;y0=y;el.classList.add('lp');t=setTimeout(()=>{t=0;el.classList.remove('lp');dsLP=Date.now();dsEat=true;if(!DS)DS=new Set();DS.add(id);$('#dss').textContent='';try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}dsBar()},1000)};
+  const mv=(x,y)=>{if(t&&Math.hypot(x-x0,y-y0)>14)stop()};
+  el.addEventListener('touchstart',e=>{if(e.touches.length>1){stop();return}const p=e.touches[0];start(p.clientX,p.clientY,e.target)},{passive:true});
+  el.addEventListener('touchmove',e=>{const p=e.touches[0];mv(p.clientX,p.clientY)},{passive:true});
+  el.addEventListener('touchend',e=>{if(t)stop();else if(dsEat&&e.cancelable){e.preventDefault();dsEat=false}});el.addEventListener('touchcancel',stop);
+  el.addEventListener('mousedown',e=>{if(e.button===0&&!e.sourceCapabilities?.firesTouchEvents&&Date.now()-dsT>800)start(e.clientX,e.clientY,e.target)});
+  el.addEventListener('mousemove',e=>mv(e.clientX,e.clientY));el.addEventListener('mouseup',stop);el.addEventListener('mouseleave',stop);
+  el.addEventListener('contextmenu',e=>e.preventDefault());el.querySelectorAll('img').forEach(i=>{i.draggable=false})});
  dsBar()}
+var dsT=0;document.addEventListener('touchstart',()=>{dsT=Date.now()},{passive:true,capture:true});
 function rpEdit(){const D=Object.entries(ct).filter(([,o])=>o.k==='d').sort((a,b)=>a[1].n.localeCompare(b[1].n));
  xOpen('🎲 Zufallspool',D.length?`<p class="hint">Haken setzen = Deck kann gezogen werden.</p><div class="row"><button class="ltsm" id="rpall">Alle</button><button class="ltsm" id="rpnone">Keine</button></div><div id="rplist">${D.map(([id,o])=>`<label class="ck"><input type="checkbox" data-rp="${id}"${rpHas(id)?' checked':''}> <span translate="no">${esc(o.n)}</span></label>`).join('')}</div>`:'<p class="hint">Noch keine Decklisten vorhanden.</p>');
  const upd=()=>{if(tab==='game')renderGame()};
