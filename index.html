@@ -536,6 +536,9 @@ dialog.ana{width:min(560px,100vw)}
 .ltmore{position:absolute;right:8px;top:6px;z-index:3;background:#0005;border:0;color:#fff;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;font-size:20px}
 #ltmenu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:56px;height:56px;min-height:0;padding:0;border-radius:50%;background:#111;border:3px solid #000;color:#fff;display:flex;align-items:center;justify-content:center}#ltmenu svg{width:26px;height:26px}
 #ltmm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;display:flex;flex-direction:column;gap:6px;background:#161820;border:1px solid #333;border-radius:18px;padding:12px;width:min(78vw,280px)}#ltmm button{background:#23262f;color:#fff;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:600}#ltmm[hidden]{display:none}
+#ltws{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;display:flex;flex-direction:column;gap:6px;background:#161820;border:1px solid #333;border-radius:18px;padding:12px;width:min(78vw,280px)}#ltws[hidden]{display:none}#ltws b{text-align:center;padding:4px 0 6px}#ltws button{background:#23262f;color:#fff;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.ltc.turn{box-shadow:inset 0 0 0 4px #fff}.ltturn{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:4;display:flex;gap:6px;align-items:center}.ltturn span{background:#000a;color:#fff;border-radius:999px;padding:6px 10px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}.ltturn span.slow{background:#c62828}#lt .ltturn button{background:#fff;color:#111;border:0;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;min-height:0}
+.ltst{margin:14px 0}.ltst summary{font-weight:700;cursor:pointer;padding:6px 0}.ltst h4{margin:12px 0 4px;font-size:14px}.ltsl{list-style:none;margin:0;padding:0}.ltsl li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln2,#8883)}.ltsl li>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ltsl small{opacity:.7}
 #ltmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--mr,0deg)) scale(.9);z-index:7;background:#111e;color:#fff;font-size:30px;font-weight:700;padding:18px 28px;border-radius:20px;opacity:0;transition:.2s}#ltmsg.in{opacity:1;transform:translate(-50%,-50%) rotate(var(--mr,0deg)) scale(1)}#ltmsg.quip{font-size:20px;line-height:1.35;text-align:center;width:min(70vmin,340px);box-sizing:border-box;padding:18px 22px;border:2px solid #7c5cff;box-shadow:0 10px 40px #000a}#ltmsg[hidden]{display:none}
 .lthome{max-width:560px}.ltgo{width:100%;margin:12px 0;padding:14px;font-size:16px;display:flex;flex-direction:column;align-items:center}.ltgo small{font-weight:400;opacity:.8}
 .ltr{display:flex;align-items:center;gap:8px;margin:6px 0}.ltr span{flex:1;display:flex;align-items:center;gap:8px}.ltr button{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font-size:20px}.ltr b{min-width:28px;text-align:center;font-size:18px}
@@ -602,8 +605,8 @@ dialog.ana{width:min(560px,100vw)}
 <dialog id="ana" class="sheet ana"><div class="sp"><div class="shd"><h2>Deck-Analyse</h2><button id="anx">Schließen</button></div><div id="anb2" aria-live="polite"></div></div></dialog>
 
 <dialog id="lt" class="ltd0"><div id="ltg"></div><button id="ltmenu" aria-label="Spielmenü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
-<div id="ltmm" hidden><button data-a="pl">Spieler hinzufügen/entfernen</button><button data-a="first">Startspieler auslosen</button><button data-a="d6">Würfel W6</button><button data-a="d20">Würfel W20</button><button data-a="coin">Münze werfen</button><button data-a="reset">Neues Spiel</button><button data-a="x">Beenden</button></div>
-<div id="ltmsg" hidden></div></dialog>
+<div id="ltmm" hidden><button data-a="pl">Spieler hinzufügen/entfernen</button><button data-a="first">Startspieler auslosen</button><button data-a="turn">Zug-Anzeige an/aus</button><button data-a="mon">👑 Monarch vergeben</button><button data-a="ini">🏰 Initiative vergeben</button><button data-a="win">🏆 Sieger eintragen</button><button data-a="d6">Würfel W6</button><button data-a="d20">Würfel W20</button><button data-a="coin">Münze werfen</button><button data-a="reset">Neues Spiel</button><button data-a="x">Beenden</button></div>
+<div id="ltws" hidden></div><div id="ltmsg" hidden></div></dialog>
 <dialog id="ltp" class="sheet"><div class="sp"><div class="shd"><h2 id="ltpt"></h2><button id="ltpx">Fertig</button></div><div id="ltpb"></div></div></dialog>
 <dialog id="xd" class="sheet"><div class="sp"><div class="shd"><h2 id="xdt"></h2><button id="xdx">Schließen</button></div><div id="xdb"></div></div></dialog>
 <dialog id="set" class="sheet"><div class="sp">
@@ -2625,7 +2628,7 @@ function ltImg(f){return new Promise((ok,no)=>{if(!f)return no();const u=URL.cre
 function ltPLSet(L){lss('mtg-ltpl',ltSort(L).slice(0,40))}
 // Spieler im laufenden Spiel hinzufügen / entfernen
 function ltAddP(x){if(G.n>=6)return;G.p.forEach(p=>p.cd.push(0));G.p.push(ltMk(x,G.n,G.n+1,G.life));G.n++;for(const k in ltPage)delete ltPage[k];ltSave();ltDraw()}
-function ltDelP(j){if(G.n<=2)return;G.p.splice(j,1);G.p.forEach(p=>p.cd.splice(j,1));G.n--;if(G.first===j)G.first=-1;else if(G.first>j)G.first--;for(const k in ltPage)delete ltPage[k];ltSave();ltDraw()}
+function ltDelP(j){if(G.n<=2)return;for(const k of['mon','ini','turn','t0'])if(G[k]===j)G[k]=k==='turn'?-1:-1;else if(G[k]>j)G[k]--;G.p.splice(j,1);G.p.forEach(p=>p.cd.splice(j,1));G.n--;if(G.first===j)G.first=-1;else if(G.first>j)G.first--;for(const k in ltPage)delete ltPage[k];ltSave();ltDraw()}
 function ltManage(){const L=ltPL().filter(x=>!G.p.some(p=>p.name.toLowerCase()===x.name.toLowerCase()));
  $('#ltpt').textContent='Spieler im Spiel';
  $('#ltpb').innerHTML=`<div class="ltlist">${G.p.map((p,j)=>`<div class="ltli on"><i class="ltav" style="${bgi(p.img||solid(p.col))}"></i><span class="ltin"><b translate="no">${esc(p.name)}</b><small>${p.life} Leben</small></span>${G.n>2?`<button class="ltsm" data-rm="${j}">Entfernen</button>`:''}</div>`).join('')}</div>
@@ -2643,6 +2646,7 @@ function renderGame(){
  const useSel=sel.length>=2;
  $('#main').innerHTML=`<div class="lthome">
 ${G?`<button class="pri ltgo" id="ltcont">Spiel fortsetzen <small>${G.n} Spieler · ${G.p.map(p=>esc(p.name)+' '+p.life).join(' / ')}</small></button>`:''}
+${ltStats()}
 <h3 class="bh">Neues Spiel</h3>
 <p class="hint">Spielerliste: antippen, wer mitspielt. Aufs runde Bild tippen, um ein eigenes Bild hochzuladen.</p>
 <form id="ltaddf" class="srch"><input id="ltaddn" placeholder="Name eintragen" maxlength="20" aria-label="Spieler zur Liste hinzufügen"><button class="pri">Hinzufügen</button></form>
@@ -2665,7 +2669,16 @@ ${useSel?`<p class="hint">${Math.min(sel.length,6)} Spieler ausgewählt${sel.len
  $('#ltstart').onclick=()=>{if(G&&!confirm('Neues Spiel starten? Das laufende Spiel wird zurückgesetzt.'))return;
   const L2=ltPL(),S=ltSel().map(n=>L2.find(x=>x.name===n)).filter(Boolean).slice(0,6);
   if(S.length>=2)ltNew(S.length,ltH.l,S);else ltNew(ltH.n,ltH.l);ltOpen()};
- if($('#ltcont'))$('#ltcont').onclick=ltOpen}
+ if($('#ltcont'))$('#ltcont').onclick=ltOpen;
+ if($('#ltsth'))$('#ltsth').onclick=e=>{const b=e.target.closest('[data-hdel]');if(!b||!confirm('Dieses Spiel aus dem Verlauf löschen?'))return;const H=lsj('mtg-lthist',[]);H.splice(+b.dataset.hdel,1);lss('mtg-lthist',H);ltStOpen=1;renderGame()}}
+let ltStOpen=0;
+function ltStats(){const H=lsj('mtg-lthist',[]);if(!H.length)return'';const P=new Map(),D=new Map();
+ for(const g of H)for(const x of g.p){const a=P.get(x.n)||{g:0,w:0,tt:0,tc:0};a.g++;if(x.n===g.w)a.w++;a.tt+=x.tt||0;a.tc+=x.tc||0;P.set(x.n,a);if(x.d){const b=D.get(x.d)||{g:0,w:0};b.g++;if(x.n===g.w)b.w++;D.set(x.d,b)}}
+ const srt=M=>[...M].sort((a,b)=>b[1].w/b[1].g-a[1].w/a[1].g||b[1].g-a[1].g),pc=a=>Math.round(a.w/a.g*100)+' %';
+ return`<details class="ltst"${ltStOpen?' open':''}><summary>📊 Statistik · ${H.length} ${H.length===1?'Spiel':'Spiele'}</summary>
+<h4>Siegquote Spieler</h4><ul class="ltsl">${srt(P).map(([n,a])=>`<li><span translate="no">${esc(n)}</span><small>${a.w}/${a.g}${a.tc?' · Ø Zug '+ltClock(a.tt/a.tc):''}</small><b>${pc(a)}</b></li>`).join('')}</ul>
+${D.size?`<h4>Siegquote Decks</h4><ul class="ltsl">${srt(D).map(([n,a])=>`<li><span translate="no">${esc(n)}</span><small>${a.w}/${a.g}</small><b>${pc(a)}</b></li>`).join('')}</ul>`:''}
+<h4>Letzte Spiele</h4><ul class="ltsl" id="ltsth">${H.slice(0,15).map((g,k)=>{const wd=(g.p.find(x=>x.n===g.w)||{}).d;return`<li><span>🏆 <b translate="no">${esc(g.w)}</b>${wd?` <small translate="no">(${esc(wd)})</small>`:''}<br><small>${new Date(g.t).toLocaleDateString(ui)} · ${Math.max(1,Math.round(g.dur/60000))} min · ${g.p.map(x=>esc(x.n)).join(', ')}</small></span><button class="ltsm" data-hdel="${k}" aria-label="Spiel löschen">✕</button></li>`}).join('')}</ul></details>`}
 // Sitzordnung: wer wohin schaut (Grad), damit jeder seine Zahl richtig herum sieht
 function ltSeats(n){const S={2:[[180,'1/3'],[0,'1/3']],3:[[180,'1/3'],[90,''],[270,'']],4:[[90,''],[270,''],[90,''],[270,'']],5:[[180,'1/3'],[90,''],[270,''],[90,''],[270,'']],6:[[90,''],[270,''],[90,''],[270,''],[90,''],[270,'']]};return S[n]||S[4]}
 async function ltOpen(){const d=$('#lt');d.showModal();ltDraw();try{if(d.requestFullscreen)await d.requestFullscreen().catch(()=>{})}catch(e){}
@@ -2683,16 +2696,17 @@ function ltCard(p,i,seat){const[r,span]=seat||ltSeats(G.n)[i],lost=p.life<=0||p.
  const opp=G.p.map((q,j)=>j===i?'':ltTile('cd'+j,q.name,p.cd[j],ltBgOf(q),p.cd[j]>=21)).filter(Boolean);
  const dark='background:#ffffff14';
  const ctr=[ltTile('poison','☠ Gift',p.poison,dark,p.poison>=10),ltTile('energy','⚡ Energie',p.energy,dark),ltTile('exp','★ Erfahrung',p.exp,dark),ltTile('tax','Commander-Steuer',p.tax,dark)];
- return`<div class="ltc${lost?' lost':''}${G.first===i?' first':''}" style="${span?'grid-column:'+span:''}" data-i="${i}"><div class="lti" data-r="${r}" style="--rot:${r}deg">
+ return`<div class="ltc${lost?' lost':''}${G.first===i?' first':''}${G.turn===i?' turn':''}" style="${span?'grid-column:'+span:''}" data-i="${i}"><div class="lti" data-r="${r}" style="--rot:${r}deg">
   ${/^data:image\/(jpeg|png|webp)/.test(p.img||'')?`<div class="ltbg fit" style="--im:url(&quot;${p.img}&quot;)"></div>`:`<div class="ltbg" style="${ltBgOf(p)}"></div>`}
   <div class="ltpg" style="transform:translateX(${-pg*100}%)">
   <div class="ltpage lf"><button class="ltm" data-d="-1" aria-label="Leben minus">−</button><button class="ltp" data-d="1" aria-label="Leben plus">+</button>
   <div class="ltv"><small translate="no">${esc(p.name)}</small><b>${p.life}</b><i class="ltd" id="ltd${i}"></i>
-   <span class="ltx">${p.poison?`<em>☠ ${p.poison}</em>`:''}${p.energy?`<em>⚡ ${p.energy}</em>`:''}${p.exp?`<em>★ ${p.exp}</em>`:''}${p.tax?`<em>Steuer ${p.tax}</em>`:''}${p.cd.map((x,j)=>x?`<em style="--c:${G.p[j].col}">⚔ ${x}</em>`:'').join('')}</span></div></div>
+   <span class="ltx">${G.mon===i?'<em>👑 Monarch</em>':''}${G.ini===i?'<em>🏰 Initiative</em>':''}${p.poison?`<em>☠ ${p.poison}</em>`:''}${p.energy?`<em>⚡ ${p.energy}</em>`:''}${p.exp?`<em>★ ${p.exp}</em>`:''}${p.tax?`<em>Steuer ${p.tax}</em>`:''}${p.cd.map((x,j)=>x?`<em style="--c:${G.p[j].col}">⚔ ${x}</em>`:'').join('')}</span></div></div>
   <div class="ltpage pg1 inf"><div class="ltpt">⚔ Commander-Schaden an ${esc(p.name)}</div><div class="lttiles" style="grid-template-columns:repeat(${ltCols(opp.length)},1fr)">${opp.join('')}</div></div>
   <div class="ltpage pg2 inf"><div class="ltpt">Zähler · ${esc(p.name)}</div><div class="lttiles" style="grid-template-columns:repeat(2,1fr)">${ctr.join('')}</div></div>
   </div>
   <div class="ltdots">${[0,1,2].map(k=>`<i class="${k===pg?'on':''}"></i>`).join('')}</div>
+  ${G.turn===i?`<div class="ltturn"><span>R${G.tn||1} · ⏱ ${ltClock(Date.now()-G.ts)}</span><button data-next>Zug fertig ›</button></div>`:''}
   <button class="ltmore" data-o="${i}" aria-label="Mehr für ${esc(p.name)}">⋯</button></div></div>`}
 function ltRef(i){const c=document.querySelector(`#ltg .ltc[data-i="${i}"]`);if(!c)return;c.outerHTML=ltCard(G.p[i],i);ltFit()}
 function ltGo(i,pg){ltPage[i]=pg;const c=document.querySelector(`#ltg .ltc[data-i="${i}"]`);if(!c)return;const g=c.querySelector('.ltpg');g.style.transition='';g.style.transform=`translateX(${-pg*100}%)`;c.querySelectorAll('.ltdots i').forEach((x,k)=>x.classList.toggle('on',k===pg))}
@@ -2707,7 +2721,7 @@ function ltChange(i,d){const p=G.p[i];p.life+=d;ltSave();const c=document.queryS
  c.classList.toggle('lost',p.life<=0||p.poison>=10||p.cd.some(x=>x>=21));ltOut(i);
  const k=ltDelta[i]||{v:0,t:0};k.v+=d;clearTimeout(k.t);const el=$('#ltd'+i);el.textContent=(k.v>0?'+':'')+k.v;el.classList.add('on');k.t=setTimeout(()=>{el.classList.remove('on');k.v=0},1600);ltDelta[i]=k;try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
 // Tippen und gedrückt halten
-$('#ltg').addEventListener('pointerdown',e=>{const c=e.target.closest('.ltc');if(!c||e.target.closest('.ltmore'))return;e.preventDefault();
+$('#ltg').addEventListener('pointerdown',e=>{const c=e.target.closest('.ltc');if(!c||e.target.closest('.ltmore,.ltturn'))return;e.preventDefault();
  const i=+c.dataset.i,lti=c.firstElementChild,r=+lti.dataset.r*Math.PI/180,g=lti.querySelector('.ltpg'),W=lti.offsetWidth||1,pg=ltPage[i]||0;
  const b=e.target.closest('[data-d],[data-c]'),st={x:e.clientX,y:e.clientY,drag:false,big:false,t:0,lx:0};
  if(b&&b.dataset.d)st.t=setTimeout(function rep(){st.big=true;ltChange(i,+b.dataset.d*10);st.t=setTimeout(rep,600)},500);
@@ -2719,7 +2733,7 @@ $('#ltg').addEventListener('pointerdown',e=>{const c=e.target.closest('.ltc');if
   if(ev.type==='pointercancel'||!b)return;
   if(b.dataset.d){if(!st.big)ltChange(i,+b.dataset.d)}else ltCtr(i,b.dataset.c,+b.dataset.v)};
  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
-$('#ltg').addEventListener('click',e=>{const o=e.target.closest('[data-o]');if(o)ltPlayer(+o.dataset.o)});
+$('#ltg').addEventListener('click',e=>{if(e.target.closest('[data-next]')){ltNext();return}const o=e.target.closest('[data-o]');if(o)ltPlayer(+o.dataset.o)});
 $('#ltmenu').onclick=()=>{const m=$('#ltmm');m.hidden=!m.hidden};
 $('#ltmm').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;$('#ltmm').hidden=true;
  if(a==='x')ltClose();
@@ -2728,7 +2742,24 @@ $('#ltmm').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a
  if(a==='first'){G.first=Math.random()*G.n|0;ltSave();ltDraw();ltMsg(`${G.p[G.first].name} beginnt!`)}
  if(a==='coin')ltMsg(Math.random()<.5?'Kopf':'Zahl');
  if(a==='d6')ltMsg('🎲 '+(1+(Math.random()*6|0)));
- if(a==='d20')ltMsg('🎲 '+(1+(Math.random()*20|0)))};
+ if(a==='d20')ltMsg('🎲 '+(1+(Math.random()*20|0)));
+ if(a==='turn'){if(G.turn>=0){ltTurnEnd();G.turn=-1}else{G.turn=G.first>=0?G.first:0;G.ts=Date.now();G.tn=1;G.t0=G.turn}ltSave();ltDraw()}
+ if(a==='mon')ltChoose('👑 Wer ist Monarch?',i=>{G.mon=G.mon===i?-1:i;ltSave();ltDraw();if(G.mon===i)ltMsg('👑 '+G.p[i].name)},G.mon);
+ if(a==='ini')ltChoose('🏰 Wer hat die Initiative?',i=>{G.ini=G.ini===i?-1:i;ltSave();ltDraw();if(G.ini===i)ltMsg('🏰 '+G.p[i].name)},G.ini);
+ if(a==='win')ltChoose('🏆 Wer hat gewonnen?',i=>{ltRecord(i);ltMsg('🏆 '+G.p[i].name+' gewinnt!')},-1)};
+function ltChoose(t,cb,on){const w=$('#ltws');w.innerHTML=`<b>${esc(t)}</b>${G.p.map((p,i)=>`<button data-w="${i}"><i class="ltdot" style="${bgi(p.img||solid(p.col))}"></i>${esc(p.name)}${on===i?' ✓':''}</button>`).join('')}<button data-w="-1">Abbrechen</button>`;w.hidden=false;
+ w.onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;w.hidden=true;const i=+b.dataset.w;if(i>=0)cb(i)}}
+function ltRecord(w){if(!G)return;if(G.turn>=0)ltTurnEnd(true);const H=lsj('mtg-lthist',[]);if(G.rec)H.shift(); // nochmal eingetragen: letzten Eintrag ersetzen
+ G.rec=1;ltSave();H.unshift({t:Date.now(),dur:Date.now()-(G.t||Date.now()),w:G.p[w].name,p:G.p.map(p=>({n:p.name,d:p.deck&&ct[p.deck]?ct[p.deck].n:'',l:p.life,tt:p.tt||0,tc:p.tc||0}))});lss('mtg-lthist',H.slice(0,300))}
+function ltOrder(){ // Spieler im Uhrzeigersinn um den Tisch, nach Lage der Felder auf dem Bildschirm
+ const g=$('#ltg').getBoundingClientRect(),cx=g.left+g.width/2,cy=g.top+g.height/2;
+ return[...document.querySelectorAll('#ltg .ltc')].map(c=>{const r=c.getBoundingClientRect();return{i:+c.dataset.i,a:Math.atan2(r.top+r.height/2-cy,r.left+r.width/2-cx)}}).sort((x,y)=>x.a-y.a).map(x=>x.i)}
+function ltTurnEnd(stay){const p=G.p[G.turn];if(p){p.tt=(p.tt||0)+(Date.now()-G.ts);p.tc=(p.tc||0)+1}G.ts=Date.now()}
+function ltNext(){if(G.turn<0)return;ltTurnEnd();const O=ltOrder().filter(i=>!G.p[i].out||i===G.turn);if(O.length<2){ltSave();return}
+ let k=O.indexOf(G.turn),nx=G.turn;for(let s=1;s<=O.length;s++){const c=O[(k+s)%O.length];if(!G.p[c].out){nx=c;break}}
+ const L=ltOrder().filter(i=>!G.p[i].out),t0=L.includes(G.t0)?G.t0:L[0];if(nx===t0)G.tn=(G.tn||1)+1;G.turn=nx;ltSave();ltDraw()}
+const ltClock=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+setInterval(()=>{if(!G||!(G.turn>=0)||!$('#lt').open)return;const el=document.querySelector('#ltg .ltturn span');if(!el)return;const ms=Date.now()-G.ts;el.textContent=`R${G.tn||1} · ⏱ ${ltClock(ms)}`;el.classList.toggle('slow',ms>180000)},1000);
 function ltMsg(t,o={}){const m=$('#ltmsg');m.textContent=t;m.hidden=false;m.classList.toggle('quip',!!o.quip);m.style.setProperty('--mr',(o.rot||0)+'deg');m.classList.remove('in');void m.offsetWidth;m.classList.add('in');clearTimeout(ltMsg.t);ltMsg.t=setTimeout(()=>m.hidden=true,o.ms||2200)}
 // Lustige Sprüche, wenn jemand ausscheidet ({n} = Spieler, {c} = wessen Commander)
 const LTQ={
@@ -2743,7 +2774,7 @@ function ltOut(i){const p=G.p[i],j=p.cd.findIndex(x=>x>=21),lost=p.life<=0||p.po
  const t=ltPick(p.poison>=10?LTQ.poison:j>=0?LTQ.cd:LTQ.life).replace(/\{n\}/g,p.name).replace(/\{c\}/g,j>=0?G.p[j].name:'');
  ltMsg('💀 '+t,{quip:1,rot,ms:5000});try{navigator.vibrate&&navigator.vibrate([60,60,120])}catch(e){}
  const alive=G.p.map((q,k)=>k).filter(k=>!G.p[k].out);
- if(alive.length===1&&G.n>1)setTimeout(()=>{const w=alive[0],wr=+((document.querySelector(`#ltg .ltc[data-i="${w}"] .lti`)||{dataset:{}}).dataset.r||0);ltMsg('🏆 '+ltPick(LTW).replace(/\{n\}/g,G.p[w].name),{quip:1,rot:wr,ms:5000})},5200)}
+ if(alive.length===1&&G.n>1&&!G.rec)ltRecord(alive[0]);if(alive.length===1&&G.n>1)setTimeout(()=>{const w=alive[0],wr=+((document.querySelector(`#ltg .ltc[data-i="${w}"] .lti`)||{dataset:{}}).dataset.r||0);ltMsg('🏆 '+ltPick(LTW).replace(/\{n\}/g,G.p[w].name),{quip:1,rot:wr,ms:5000})},5200)}
 $('#ltmsg').onclick=()=>$('#ltmsg').hidden=true;
 function ltPlayer(i){const p=G.p[i],decks=Object.entries(ct).filter(([,o])=>o.k==='d');
  const ctr=(k,l)=>`<div class="ltr"><span>${l}</span><button data-c="${k}" data-v="-1">−</button><b>${k.startsWith('cd')?p.cd[+k.slice(2)]:p[k]}</b><button data-c="${k}" data-v="1">+</button></div>`;
