@@ -2887,12 +2887,13 @@ function dsBind(){ // langes Drücken (1 s) auf eine Deck-Kachel startet die Aus
   const mv=(x,y)=>{if(t&&Math.hypot(x-x0,y-y0)>14)stop()};
   el.addEventListener('touchstart',e=>{if(e.touches.length>1){stop();return}const p=e.touches[0];start(p.clientX,p.clientY,e.target)},{passive:true});
   el.addEventListener('touchmove',e=>{const p=e.touches[0];mv(p.clientX,p.clientY)},{passive:true});
-  el.addEventListener('touchend',e=>{if(t)stop();else if(dsEat&&e.cancelable){e.preventDefault();dsEat=false}});el.addEventListener('touchcancel',stop);
-  el.addEventListener('mousedown',e=>{if(e.button===0&&!e.sourceCapabilities?.firesTouchEvents&&Date.now()-dsT>800)start(e.clientX,e.clientY,e.target)});
-  el.addEventListener('mousemove',e=>mv(e.clientX,e.clientY));el.addEventListener('mouseup',stop);el.addEventListener('mouseleave',stop);
+  el.addEventListener('touchend',e=>{if(t)stop();else if(dsEat&&e.cancelable){e.preventDefault();dsEat=false}});
+  const mo=e=>!dsTouch&&!(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents)&&Date.now()-dsT>1500; // vom Handy nachgeahmte Maus-Events ignorieren
+  el.addEventListener('mousedown',e=>{if(e.button===0&&mo(e))start(e.clientX,e.clientY,e.target)});
+  el.addEventListener('mousemove',e=>{if(mo(e))mv(e.clientX,e.clientY)});el.addEventListener('mouseup',e=>{if(mo(e))stop()});el.addEventListener('mouseleave',e=>{if(mo(e))stop()});
   el.addEventListener('contextmenu',e=>e.preventDefault());el.querySelectorAll('img').forEach(i=>{i.draggable=false})});
  dsBar()}
-var dsT=0;document.addEventListener('touchstart',()=>{dsT=Date.now()},{passive:true,capture:true});
+var dsT=0,dsTouch=false;document.addEventListener('touchstart',()=>{dsT=Date.now();dsTouch=true},{passive:true,capture:true});['touchend','touchcancel'].forEach(k=>document.addEventListener(k,e=>{if(!e.touches.length){dsTouch=false;dsT=Date.now()}},{passive:true,capture:true}));
 function rpEdit(){const D=Object.entries(ct).filter(([,o])=>o.k==='d').sort((a,b)=>a[1].n.localeCompare(b[1].n));
  xOpen('🎲 Zufallspool',D.length?`<p class="hint">Haken setzen = Deck kann gezogen werden.</p><div class="row"><button class="ltsm" id="rpall">Alle</button><button class="ltsm" id="rpnone">Keine</button></div><div id="rplist">${D.map(([id,o])=>`<label class="ck"><input type="checkbox" data-rp="${id}"${rpHas(id)?' checked':''}> <span translate="no">${esc(o.n)}</span></label>`).join('')}</div>`:'<p class="hint">Noch keine Decklisten vorhanden.</p>');
  const upd=()=>{if(tab==='game')renderGame()};
