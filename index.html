@@ -573,13 +573,15 @@ dialog.ana{width:min(560px,100vw)}
 <div id="sbar" hidden><b id="sc2">0</b><span>ausgewählt</span><button id="sall">Alle angezeigten</button><button id="snone">Keine</button><select id="sto" aria-label="Ziel"></select><button class="pri" id="smv">In Ordner einfügen</button><button id="sx">Fertig</button><span id="smsg" style="flex-basis:100%;color:var(--mu);font-size:13px"></span></div>
 
 <dialog id="imp"><div class="dl"><div style="width:100%">
-<h2>Karten importieren</h2>
+<h2 id="imh">Karten importieren</h2>
+<div class="seg" role="group" aria-label="Modus" style="margin:0 0 8px"><button id="imA" aria-pressed="true">＋ Hinzufügen</button><button id="imR" aria-pressed="false">− Entfernen</button></div>
+<p class="hint" id="imrh" hidden>Entfernen: Liste der Karten einfügen, die raus sollen, z. B. <b>2 Sol Ring</b>. Sie werden aus dem gewählten Ziel gelöscht. Mit Edition (<b>1 Sol Ring (C21) 263</b>) wird genau diese Ausgabe bevorzugt. Bei „Sammlung“ wird zuerst lose in der Sammlung gesucht, dann in Ordnern.</p>
 <p>Liste einfügen, eine Karte pro Zeile, z. B. <b>4 Lightning Bolt</b> oder <b>1 Sol Ring (C21) 263</b>. Auch Exporte aus ManaBox, Moxfield oder Archidekt (Text oder CSV) funktionieren. Kartennamen können Deutsch oder Englisch sein (deutsche Namen werden einzeln gesucht, das dauert etwas länger).</p>
 <div class="row"><input id="url" type="url" placeholder="Deck-URL (Moxfield, Archidekt, TappedOut, MTGGoldfish)" aria-label="Deck-URL"><button id="gu">Von URL laden</button><button id="gclip">Aus Zwischenablage einfügen</button></div>
 <p class="hint" style="margin:4px 0 8px">Die Adresse wird über den eigenen Dienst der App geladen. Blockiert die Seite auch den, kopiere die Liste dort über „Export“ und tippe auf „Aus Zwischenablage einfügen“.</p>
 <textarea id="txt" spellcheck="false" placeholder="4 Lightning Bolt&#10;2 Counterspell&#10;1 Sol Ring"></textarea>
 <div class="row"><label>Ziel <select id="tgt"></select></label><input id="dn" placeholder="Name der neuen Decklist" aria-label="Name der Decklist" style="display:none;flex:1;min-width:140px;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:7px 11px"></div>
-<div class="row"><label><input type="checkbox" id="rep"> Inhalt des Ziels ersetzen</label></div>
+<div class="row" id="reprow"><label><input type="checkbox" id="rep"> Inhalt des Ziels ersetzen</label></div>
 <div class="row"><label class="lb" for="cfile">CSV- oder Textdatei wählen</label><input type="file" id="cfile" class="vh" accept=".csv,.txt,text/csv,text/plain"></div>
 <div class="row"><button class="pri" id="go">Importieren</button><button id="cl">Schließen</button></div>
 <div id="st"></div></div></div></dialog>
@@ -1148,7 +1150,7 @@ $('#gu').onclick=async()=>{
 };
 function openImp(t){
  $('#tgt').innerHTML='<option value="">Sammlung</option>'+Object.entries(ct).map(([id,o])=>`<option value="${id}">${esc(o.n)}${o.k==='d'?' (Decklist)':''}</option>`).join('')+'<option value="new">➕ Neue Decklist …</option>';
- $('#tgt').value=t||'';$('#dn').style.display=$('#tgt').value==='new'?'':'none';impUndoLine();$('#imp').showModal()}
+ $('#tgt').value=t||'';$('#dn').style.display=$('#tgt').value==='new'?'':'none';impSetMode(impMode);impUndoLine();$('#imp').showModal()}
 $('#cfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const t=await f.text();$('#txt').value=t;const n=[...parse(t).values()].reduce((a,x)=>a+x.q,0);$('#st').textContent=n?`Datei geladen: ${n} Karten. Ziel prüfen und auf „Importieren“ tippen.`:'Keine Karten in der Datei erkannt.'};
 $('#tgt').onchange=()=>$('#dn').style.display=$('#tgt').value==='new'?'':'none';
 $('#dn').onchange=async()=>{const q=$('#dn').value.trim();if(q.length<3||$('#txt').value.trim())return;let R=[];try{R=await preconFind(q)}catch(e){}if(!R.length||$('#dn').value.trim()!==q)return;
@@ -1156,7 +1158,23 @@ $('#dn').onchange=async()=>{const q=$('#dn').value.trim();if(q.length<3||$('#txt
  $('#dnpn').onclick=()=>$('#st').textContent='';$('#dnpy').onclick=()=>{$('#imp').close();preconAsk(q,{R})}};
 $('#open').onclick=()=>openImp(tab==='sam'?'':cur);
 $('#cl').onclick=()=>$('#imp').close();
-$('#go').onclick=async()=>{
+let impMode='add';
+function impSetMode(m){impMode=m;const rm=m==='rm';$('#imA').setAttribute('aria-pressed',!rm);$('#imR').setAttribute('aria-pressed',rm);$('#imh').textContent=rm?'Karten entfernen':'Karten importieren';$('#imrh').hidden=!rm;$('#reprow').style.display=rm?'none':'';
+ $('#go').textContent=rm?'Entfernen':'Importieren';$('#go').classList.toggle('dng',rm);const o=$('#tgt').querySelector('option[value="new"]');if(o)o.hidden=rm;if(rm&&$('#tgt').value==='new'){$('#tgt').value='';$('#dn').style.display='none'}$('#st').textContent=''}
+$('#imA').onclick=()=>impSetMode('add');$('#imR').onclick=()=>impSetMode('rm');
+function impRemove(){ // Karten laut Liste aus dem Ziel löschen, ohne Scryfall: Abgleich über englischen oder gedruckten Namen
+ const es=[...parse($('#txt').value).values()],st=$('#st'),fo=$('#tgt').value;
+ if(!es.length){st.textContent='Keine Karten erkannt. Bitte eine Karte pro Zeile einfügen.';return}
+ const nz=t=>(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9äöüß]+/g,' ').trim(),names=c=>[c.n,c.d,(c.n||'').split(' // ')[0],(c.d||'').split(' // ')[0]].filter(Boolean).map(nz);
+ const pool=Object.entries(col).filter(([,e])=>fo?e.fo===fo:own(e)&&!isWant(e)),snap=undoSnap(),miss=[];let n=0;
+ for(const e of es){const w=nz(e.name);let need=e.q;
+  const C=pool.filter(([k,x])=>col[k]&&names(x.c).includes(w)).sort((a,b)=>{const A=a[1],B=b[1],sc=x=>(e.sid&&x.c.id===e.sid?8:0)+(e.set&&x.c.s===e.set?4:0)+(e.set&&e.num&&x.c.cn===e.num?2:0)+((e.f||'')===(x.f||'')?1:0)+(fo||x.fo===''?.5:0)+(e.b!==undefined&&(e.b||'')===(x.b||'')?.25:0);return sc(B)-sc(A)});
+  for(const[k]of C){if(!need)break;const x=col[k];if(!x)continue;const t=Math.min(need,x.q);x.q-=t;need-=t;n+=t;if(x.q<=0)delete col[k]}
+  if(need)miss.push(`${need}× ${e.name}`)}
+ if(!n){st.textContent='Keine der Karten im Ziel gefunden.'+(miss.length?`\n${miss.join('\n')}`:'');return}
+ const lab=`${n} ${n===1?'Karte':'Karten'} entfernt${fo&&ct[fo]?' aus '+ct[fo].n:' aus der Sammlung'}`;undoMake(snap,lab);save();render();impUndoLine();undoShow(lab);
+ st.textContent=`Entfernt: ${n} ${n===1?'Karte':'Karten'}.`+(miss.length?`\nNicht (oder nicht oft genug) im Ziel gefunden:\n${miss.join('\n')}`:'');if(!miss.length)$('#txt').value=''}
+$('#go').onclick=async()=>{if(impMode==='rm'){impRemove();return}
  const es=[...parse($('#txt').value).values()],st=$('#st');
  if(!es.length){st.textContent='Keine Karten erkannt. Bitte eine Karte pro Zeile einfügen.';return}
  $('#go').disabled=true;st.textContent='Lade Kartendaten …';
@@ -1173,10 +1191,10 @@ $('#go').onclick=async()=>{
 };
 // ===== Rückgängig: was der letzte Import geändert hat, bleibt gespeichert (auch nach dem Schließen der App) =====
 function undoSnap(){const q={};for(const k in col)q[k]=col[k].q;return{q,ref:{...col},ct:Object.keys(ct)}}
-function undoMake(sn,lab){const add=[],rem=[];
- for(const k in col){const o=sn.ref[k];if(o&&col[k]!==o){add.push([k,col[k].q]);rem.push([k,{...o,q:sn.q[k]}])}else{const d=col[k].q-(sn.q[k]||0);if(d>0)add.push([k,d])}} // ersetzt: alt zurück, neu weg
+function undoMake(sn,lab){const add=[],rem=[],dec=[];
+ for(const k in col){const o=sn.ref[k];if(o&&col[k]!==o){add.push([k,col[k].q]);rem.push([k,{...o,q:sn.q[k]}])}else{const d=col[k].q-(sn.q[k]||0);if(d>0)add.push([k,d]);else if(d<0)dec.push([k,-d])}} // ersetzt: alt zurück, neu weg
  for(const k in sn.q)if(!col[k])rem.push([k,{...sn.ref[k],q:sn.q[k]}]);
- const U={t:Date.now(),lab,add,rem,nc:Object.keys(ct).filter(id=>!sn.ct.includes(id)).map(id=>[id,ct[id].n])};
+ const U={t:Date.now(),lab,add,rem,dec,nc:Object.keys(ct).filter(id=>!sn.ct.includes(id)).map(id=>[id,ct[id].n])};
  try{localStorage.setItem('mtg-lastimp',JSON.stringify(U))}catch(e){try{localStorage.setItem('mtg-lastimp',JSON.stringify({...U,rem:[],big:1}))}catch(x){}}return U}
 const lastImp=()=>{try{return JSON.parse(localStorage.getItem('mtg-lastimp')||'null')}catch(e){return null}};
 let undoT=0;
@@ -1185,6 +1203,7 @@ function undoShow(lab){let b=$('#undo');if(!b){b=document.createElement('div');b
 function undoDo(){const U=lastImp();if(!U)return false;
  for(const[k,d]of U.add){const x=col[k];if(x){x.q-=d;if(x.q<=0)delete col[k]}}
  for(const[k,e]of U.rem){if(col[k])col[k].q+=e.q;else col[k]=e}
+ for(const[k,d]of U.dec||[])if(col[k])col[k].q+=d;
  for(const[id]of U.nc)if(ct[id]&&!Object.values(col).some(e=>e.fo===id)){delete ct[id];if(cur===id)cur=''}
  localStorage.removeItem('mtg-lastimp');save();render();if($('#undo'))$('#undo').hidden=true;clearTimeout(undoT);impUndoLine();return true}
 function impUndoLine(){let d=$('#impu');if(!d){d=document.createElement('div');d.id='impu';d.className='hint';$('#st').before(d)}const U=lastImp();
