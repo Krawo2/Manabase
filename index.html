@@ -1148,7 +1148,7 @@ $('#gu').onclick=async()=>{
 };
 function openImp(t){
  $('#tgt').innerHTML='<option value="">Sammlung</option>'+Object.entries(ct).map(([id,o])=>`<option value="${id}">${esc(o.n)}${o.k==='d'?' (Decklist)':''}</option>`).join('')+'<option value="new">➕ Neue Decklist …</option>';
- $('#tgt').value=t||'';$('#dn').style.display=$('#tgt').value==='new'?'':'none';$('#imp').showModal()}
+ $('#tgt').value=t||'';$('#dn').style.display=$('#tgt').value==='new'?'':'none';impUndoLine();$('#imp').showModal()}
 $('#cfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const t=await f.text();$('#txt').value=t;const n=[...parse(t).values()].reduce((a,x)=>a+x.q,0);$('#st').textContent=n?`Datei geladen: ${n} Karten. Ziel prüfen und auf „Importieren“ tippen.`:'Keine Karten in der Datei erkannt.'};
 $('#tgt').onchange=()=>$('#dn').style.display=$('#tgt').value==='new'?'':'none';
 $('#dn').onchange=async()=>{const q=$('#dn').value.trim();if(q.length<3||$('#txt').value.trim())return;let R=[];try{R=await preconFind(q)}catch(e){}if(!R.length||$('#dn').value.trim()!==q)return;
@@ -1169,14 +1169,28 @@ $('#go').onclick=async()=>{
  save();render();$('#go').disabled=false;
  st.textContent=`Hinzugefügt: ${res.length}/${es.length} Einträge.`+(bad.length?`\nNicht gefunden (oder keine Verbindung zu Scryfall):\n${bad.map(e=>e.name).join('\n')}`:'');
  if(!bad.length)$('#txt').value='';
- if(res.length){const n=res.reduce((t,[e])=>t+e.q,0),lab=`${n} ${n===1?'Karte':'Karten'} importiert`;const u=document.createElement('button');u.textContent='↶ '+tr('Rückgängig');u.className='undob';u.onclick=()=>{undoDo(snap);st.textContent=tr('Import rückgängig gemacht.')};st.append(document.createElement('br'),u);undoShow(snap,lab)}
+ if(res.length){const n=res.reduce((t,[e])=>t+e.q,0),lab=`${n} ${n===1?'Karte':'Karten'}${ct[fo]?' → '+ct[fo].n:' → Sammlung'}`;undoMake(snap,lab);impUndoLine();undoShow(lab+' importiert')}
 };
-// ===== Rückgängig: Stand vor einem Import merken und auf Wunsch wiederherstellen =====
-function undoSnap(){return{col:JSON.stringify(col),ct:JSON.stringify(ct),tab,cur}}
+// ===== Rückgängig: was der letzte Import geändert hat, bleibt gespeichert (auch nach dem Schließen der App) =====
+function undoSnap(){const q={};for(const k in col)q[k]=col[k].q;return{q,ref:{...col},ct:Object.keys(ct)}}
+function undoMake(sn,lab){const add=[],rem=[];
+ for(const k in col){const o=sn.ref[k];if(o&&col[k]!==o){add.push([k,col[k].q]);rem.push([k,{...o,q:sn.q[k]}])}else{const d=col[k].q-(sn.q[k]||0);if(d>0)add.push([k,d])}} // ersetzt: alt zurück, neu weg
+ for(const k in sn.q)if(!col[k])rem.push([k,{...sn.ref[k],q:sn.q[k]}]);
+ const U={t:Date.now(),lab,add,rem,nc:Object.keys(ct).filter(id=>!sn.ct.includes(id)).map(id=>[id,ct[id].n])};
+ try{localStorage.setItem('mtg-lastimp',JSON.stringify(U))}catch(e){try{localStorage.setItem('mtg-lastimp',JSON.stringify({...U,rem:[],big:1}))}catch(x){}}return U}
+const lastImp=()=>{try{return JSON.parse(localStorage.getItem('mtg-lastimp')||'null')}catch(e){return null}};
 let undoT=0;
-function undoShow(snap,lab){let b=$('#undo');if(!b){b=document.createElement('div');b.id='undo';b.setAttribute('role','status');document.body.append(b)}
- b.innerHTML=`<span>${esc(lab)}</span><button>↶ ${tr('Rückgängig')}</button>`;b.hidden=false;b.querySelector('button').onclick=()=>undoDo(snap);clearTimeout(undoT);undoT=setTimeout(()=>b.hidden=true,30000)}
-function undoDo(snap){if(!snap)return;col=JSON.parse(snap.col);ct=JSON.parse(snap.ct);tab=snap.tab;cur=snap.cur&&ct[snap.cur]?snap.cur:'';save();render();if($('#undo'))$('#undo').hidden=true;clearTimeout(undoT)}
+function undoShow(lab){let b=$('#undo');if(!b){b=document.createElement('div');b.id='undo';b.setAttribute('role','status');document.body.append(b)}
+ b.innerHTML=`<span>${esc(lab)}</span><button>↶ ${tr('Rückgängig')}</button>`;b.hidden=false;b.querySelector('button').onclick=()=>undoDo();clearTimeout(undoT);undoT=setTimeout(()=>b.hidden=true,30000)}
+function undoDo(){const U=lastImp();if(!U)return false;
+ for(const[k,d]of U.add){const x=col[k];if(x){x.q-=d;if(x.q<=0)delete col[k]}}
+ for(const[k,e]of U.rem){if(col[k])col[k].q+=e.q;else col[k]=e}
+ for(const[id]of U.nc)if(ct[id]&&!Object.values(col).some(e=>e.fo===id)){delete ct[id];if(cur===id)cur=''}
+ localStorage.removeItem('mtg-lastimp');save();render();if($('#undo'))$('#undo').hidden=true;clearTimeout(undoT);impUndoLine();return true}
+function impUndoLine(){let d=$('#impu');if(!d){d=document.createElement('div');d.id='impu';d.className='hint';$('#st').before(d)}const U=lastImp();
+ if(!U){d.innerHTML='';return}const dt=new Date(U.t);
+ d.innerHTML=`${tr('Letzter Import:')} ${esc(U.lab)} · ${dt.toLocaleDateString(ui)} ${dt.toLocaleTimeString(ui,{hour:'2-digit',minute:'2-digit'})}${U.nc.length?` · ${tr('neu:')} <span translate="no">${U.nc.map(x=>esc(x[1])).join(', ')}</span>`:''} <button class="undob" id="impub">↶ ${tr('Rückgängig')}</button>`;
+ $('#impub').onclick=()=>{if(!confirm(tr('Letzten Import rückgängig machen?')))return;if(undoDo())$('#st').textContent=tr('Import rückgängig gemacht.')}}
 
 // Backup, Text, Filter
 function dl(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;a.click()}
@@ -1668,7 +1682,7 @@ async function preconAdd(r,mine,fo){const st=t=>{if($('#pcst'))$('#pcst').textCo
  const{res,bad}=await lookup(es,(a,b)=>st(`${tr('Lade Kartendaten')} ${a}/${b} …`));if(!res.length)throw new Error('leer');st(tr('Lade Preise …'));await fixPrices(res.map(x=>x[1]));
  const snap=undoSnap();if(!fo||!ct[fo]){fo='d'+Date.now().toString(36);ct[fo]={n:d.name||r.x.name,k:'d',p:''}}ct[fo].pre=r.x.code||'';
  for(const[e,c]of res){const f=dflt(c,e.f);put(c,e.q,f,fo,e.b||'');if(mine)put(c,e.q,f,'','')}
- save();$('#xd').close();tab='dek';cur=fo;render();undoShow(snap,`${tr('Precon eingefügt:')} ${ct[fo].n}`);
+ save();$('#xd').close();tab='dek';cur=fo;render();{const lab=`${tr('Precon')} ${ct[fo].n}`;undoMake(snap,lab);undoShow(tr('Precon eingefügt:')+' '+ct[fo].n)}
  if(bad.length)alert(`${tr('Deck eingefügt. Nicht gefunden:')}\n${bad.map(e=>e.name).join('\n')}`)}
 function cmExport(id){ // Kauf-Planer: was fehlt, was kostet es, ab zu Cardmarket, Wantlist oder Proxys
  const need=new Map(),card=new Map(),has=ownCount();
@@ -2063,6 +2077,8 @@ Ja|Yes|Oui|Sí
 Nein|No|Non|No
 Rückgängig|Undo|Annuler|Deshacer
 Import rückgängig gemacht.|Import undone.|Import annulé.|Importación deshecha.
+Letzter Import:|Last import:|Dernier import :|Última importación:
+Letzten Import rückgängig machen?|Undo the last import?|Annuler le dernier import ?|¿Deshacer la última importación?
 Precon eingefügt:|Precon added:|Precon ajouté :|Precon añadido:
 Kauf-Planer|Shopping planner|Planificateur d’achats|Planificador de compras
 Kauf-Planer, Cardmarket & Proxys|Shopping planner, Cardmarket & proxies|Achats, Cardmarket et proxys|Compras, Cardmarket y proxies
