@@ -646,7 +646,7 @@ dialog.ana{width:min(560px,100vw)}
 const $=s=>document.querySelector(s), LS='mtg-sammlung-v1';
 let col={},ct={},F={col:new Set(),rar:new Set(),typ:new Set(),fol:new Set(),fav:new Set(),has:new Set()},tab='ord',cur='',selMode=false,sel=new Set(),shown=[],selTo='',cmdPick=false,favL=false,dView='grid';
 try{dView=localStorage.getItem('mtg-dv')||'grid'}catch(e){}
-const own=e=>e.fo===''||(ct[e.fo]&&ct[e.fo].k==='f');
+const own=e=>e.fo===''||(ct[e.fo]&&(ct[e.fo].k==='f'||(ct[e.fo].k==='d'&&!!ct[e.fo].own&&e.b!=='maybe'))); // besessene Decks zählen zur Sammlung
 const FL={'':'Normal',foil:'Foil',etched:'Geätzt'};
 const migrate=o=>{const r={};for(const k in o){const e=o[k];e.f=e.f||'';e.fo=e.fo||'';e.b=e.b||'';r[k.includes('|')?k:k+'||']=e}return r};
 try{col=migrate(JSON.parse(localStorage.getItem(LS)||'{}'));ct=JSON.parse(localStorage.getItem(LS+'-ct')||'{}')}catch(e){}
@@ -748,6 +748,7 @@ function bindHead(){
  if($('#fc'))$('#fc').onclick=()=>{const id=cur,o=ct[id];openWheel(o.c,(c,c2)=>{if(c){o.c=c;if(c2)o.c2=c2;else delete o.c2}else{delete o.c;delete o.c2}save();render()},o.c2)};
  if($('#fim'))$('#fim').onclick=()=>{$('#cmm').hidden=true;openImg(cur)};
  if($('#cmx'))$('#cmx').onclick=()=>{$('#cmm').hidden=true;cmExport(cur)};
+ if($('#cown'))$('#cown').onclick=()=>{$('#cmm').hidden=true;const o=ct[cur];if(o.own)delete o.own;else o.own=true;save();render()};
  if($('#crp'))$('#crp').onclick=()=>{$('#cmm').hidden=true;rpSet(cur,!rpHas(cur));render()};
  if($('#fvo'))$('#fvo').onclick=()=>{favL=!favL;render()};
  if($('#imp2'))$('#imp2').onclick=()=>openImp(cur);
@@ -760,11 +761,12 @@ function renderLists(){
  const isF=tab==='ord',items=Object.entries(ct).filter(([,x])=>x.k===(isF?'f':'d')&&(!favL||x.fav)).sort((a,b)=>(b[1].fav?1:0)-(a[1].fav?1:0)),cn=id=>Object.values(col).filter(e=>e.fo===id);
  const own0=Object.values(col).filter(own),allTile=isF&&!favL?fiTile('__all',{k:'all'},`<b>Komplette Sammlung</b><small>${own0.reduce((t,e)=>t+e.q,0)} Karten${own0.length?' · '+eur(own0.reduce((t,e)=>t+price(e)*e.q,0)):''}</small><small>Alle Karten, auch die in Ordnern</small>`,undefined,' all'):'';
  const addTile=`<button class="fadd" id="${isF?'mk':'mkd'}"><span>+</span>${isF?'Neuer Ordner':'Decklist einfügen'}</button>`+(isF?'':`<button class="fadd" id="mkp"><span>📦</span>Precon hinzufügen</button>`);
- $('#main').innerHTML=`<section><div class="lhd"><h2>${isF?'Sammlung':'Meine Decklisten'}</h2>${isF?'<button id="xst" class="pill">📊 Statistik</button>':''}<button id="fvo" class="pill${favL?' on':''}">${favL?'★ Alle zeigen':'★ Nur Favoriten'}</button></div><div class="fgrid">${allTile}${items.map(([id,x])=>{const l=cn(id),v=l.filter(e=>e.b!=='maybe').reduce((t,e)=>t+price(e)*e.q,0);return fiTile(id,x,`<b>${esc(x.n)}${x.k==='d'&&rpHas(id)?' 🎲':''}</b><small>${l.reduce((t,e)=>t+e.q,0)} Karten${v?' · '+eur(v):''}${x.k==='d'&&x.p&&ct[x.p]?' · in '+esc(ct[x.p].n):''}</small>${(()=>{const m=l.find(e=>e.b==='cmd');return m?`<small translate="no">★ ${esc(m.c.d||m.c.n)}</small>`:''})()}`,!!x.fav)}).join('')}${favL&&!items.length&&isF?'<p class="empty">Noch nichts vorhanden.</p>':addTile}</div></section>`;
+ $('#main').innerHTML=`<section>${isF?dupHtml():''}<div class="lhd"><h2>${isF?'Sammlung':'Meine Decklisten'}</h2>${isF?'<button id="xst" class="pill">📊 Statistik</button>':''}<button id="fvo" class="pill${favL?' on':''}">${favL?'★ Alle zeigen':'★ Nur Favoriten'}</button></div><div class="fgrid">${allTile}${items.map(([id,x])=>{const l=cn(id),v=l.filter(e=>e.b!=='maybe').reduce((t,e)=>t+price(e)*e.q,0);return fiTile(id,x,`<b>${esc(x.n)}${x.k==='d'&&x.own?' ✓':''}${x.k==='d'&&rpHas(id)?' 🎲':''}</b><small>${l.reduce((t,e)=>t+e.q,0)} Karten${v?' · '+eur(v):''}${x.k==='d'&&x.p&&ct[x.p]?' · in '+esc(ct[x.p].n):''}</small>${(()=>{const m=l.find(e=>e.b==='cmd');return m?`<small translate="no">★ ${esc(m.c.d||m.c.n)}</small>`:''})()}`,!!x.fav)}).join('')}${favL&&!items.length&&isF?'<p class="empty">Noch nichts vorhanden.</p>':addTile}</div></section>`;
  if($('#mk'))$('#mk').onclick=()=>{const n=(prompt(tr('Name des neuen Ordners'))||'').trim();if(!n)return;ct['f'+Date.now().toString(36)]={n,k:'f',p:''};save();render()};
  if($('#mkd'))$('#mkd').onclick=()=>openImp('new');
  if($('#mkp'))$('#mkp').onclick=()=>{const q=(prompt(tr('Welches Precon hast du? Commander oder Deckname, z. B. „Cloud, Ex-SOLDIER“'))||'').trim();if(q)preconAsk(q)};
  if($('#xst'))$('#xst').onclick=openStats;
+ if($('#dupfix'))$('#dupfix').onclick=dupFix;
  bindHead();
 }
 let CZ={};try{CZ=JSON.parse(localStorage.getItem('mtg-cz')||'{}')}catch(e){}
@@ -985,7 +987,7 @@ function render(){
  if(tab==='sam')head=`<div class="chd2"><div class="ct1"><button id="bk2" class="icb" aria-label="Zurück" title="Zurück">‹</button><h2 class="ctt">Komplette Sammlung</h2></div><div class="ct2"><small class="cst">${tot} Karten, Wert ca. ${eur(val)}</small></div></div>`;
  if(sc){const o=ct[sc],subs=Object.entries(ct).filter(([,x])=>x.p===sc);
   const mItem=(id,t,c='')=>`<button id="${id}" class="${c}" role="menuitem">${t}</button>`;
-  head=`<div class="chd2"><div class="ct1"><button id="bk2" class="icb" aria-label="Zurück" title="Zurück">‹</button><h2 class="ctt">${o.c?`<i class="cdot" style="background:${cbg(o)}"></i>`:''}<span translate="no">${esc(o.n)}</span></h2><button id="cfv" class="icb fv" aria-label="Favorit" aria-pressed="${!!o.fav}">${o.fav?'★':'☆'}</button><div class="mnu"><button id="cmn" class="icb" aria-label="Weitere Aktionen" aria-haspopup="menu" aria-expanded="false">⋯</button><div id="cmm" class="mm" role="menu" hidden>${o.k==='d'?mItem('cmdp','Commander wählen')+mItem('phd','Probehand ziehen')+mItem('cmx','Kauf-Planer, Cardmarket & Proxys')+mItem('crp',rpHas(sc)?'🎲 Aus dem Zufallspool nehmen':'🎲 In den Zufallspool'):''}${o.k==='f'?mItem('addc','Aus Sammlung einfügen'):''}${mItem('imp2','Karten hinzufügen')}${mItem('fc',`<i class="cdot" style="background:${o.c?cbg(o):'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"></i>Farbe`)}${mItem('fim',`<i class="cdot cimg">${artOf(sc,o)?`<img alt="" src="${esc(artOf(sc,o))}">`:''}</i>Bild`)}${mItem('rn','Umbenennen')}${mItem('rm2','Löschen','dng')}</div></div></div>
+  head=`<div class="chd2"><div class="ct1"><button id="bk2" class="icb" aria-label="Zurück" title="Zurück">‹</button><h2 class="ctt">${o.c?`<i class="cdot" style="background:${cbg(o)}"></i>`:''}<span translate="no">${esc(o.n)}</span></h2><button id="cfv" class="icb fv" aria-label="Favorit" aria-pressed="${!!o.fav}">${o.fav?'★':'☆'}</button><div class="mnu"><button id="cmn" class="icb" aria-label="Weitere Aktionen" aria-haspopup="menu" aria-expanded="false">⋯</button><div id="cmm" class="mm" role="menu" hidden>${o.k==='d'?mItem('cmdp','Commander wählen')+mItem('phd','Probehand ziehen')+mItem('cmx','Kauf-Planer, Cardmarket & Proxys')+mItem('cown',o.own?'✓ Ich besitze dieses Deck':'Ich besitze dieses Deck')+mItem('crp',rpHas(sc)?'🎲 Aus dem Zufallspool nehmen':'🎲 In den Zufallspool'):''}${o.k==='f'?mItem('addc','Aus Sammlung einfügen'):''}${mItem('imp2','Karten hinzufügen')}${mItem('fc',`<i class="cdot" style="background:${o.c?cbg(o):'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"></i>Farbe`)}${mItem('fim',`<i class="cdot cimg">${artOf(sc,o)?`<img alt="" src="${esc(artOf(sc,o))}">`:''}</i>Bild`)}${mItem('rn','Umbenennen')}${mItem('rm2','Löschen','dng')}</div></div></div>
 <div class="ct2"><small class="cst">${deck?dstat:`${tot} Karten, Wert ca. ${eur(val)}`}</small>${cmdPick?'<button id="cmdx">Commander-Auswahl beenden</button>':''}${o.k==='d'&&tot?'<button id="anb" class="pri">Analyse</button>':''}${o.k==='d'?`<div class="seg" role="group" aria-label="Ansicht"><button id="dv1" aria-pressed="${dView!=='text'}">Visuell</button><button id="dv2" aria-pressed="${dView==='text'}">Text</button></div>`:''}</div></div>${subs.length?`<div class="fgrid">${subs.map(([id,x])=>fiTile(id,x,`<b>${esc(x.n)}</b><small>Decklist</small>`)).join('')}</div>`:''}`}
  if(!all.length){$('#main').innerHTML=head+'<div class="empty"><h2>Noch keine Karten</h2><p>Tippe auf „Importieren“ oder „Scannen“, um Karten hinzuzufügen.</p></div>';bindHead();return}
  const g=deck?DG:GR[$('#gr').value],gs=new Map();document.body.classList.toggle('dk',deck);const gl=$('#gr').closest&&$('#gr').closest('label');if(gl)gl.style.display=deck?'none':'';
@@ -1195,16 +1197,17 @@ $('#go').onclick=async()=>{if(impMode==='rm'){impRemove();return}
 };
 // ===== Rückgängig: was der letzte Import geändert hat, bleibt gespeichert (auch nach dem Schließen der App) =====
 function undoSnap(){const q={};for(const k in col)q[k]=col[k].q;return{q,ref:{...col},ct:Object.keys(ct)}}
-function undoMake(sn,lab){const add=[],rem=[],dec=[];
+function undoMake(sn,lab,own){const add=[],rem=[],dec=[];
  for(const k in col){const o=sn.ref[k];if(o&&col[k]!==o){add.push([k,col[k].q]);rem.push([k,{...o,q:sn.q[k]}])}else{const d=col[k].q-(sn.q[k]||0);if(d>0)add.push([k,d]);else if(d<0)dec.push([k,-d])}} // ersetzt: alt zurück, neu weg
  for(const k in sn.q)if(!col[k])rem.push([k,{...sn.ref[k],q:sn.q[k]}]);
- const U={t:Date.now(),lab,add,rem,dec,nc:Object.keys(ct).filter(id=>!sn.ct.includes(id)).map(id=>[id,ct[id].n])};
+ const U={t:Date.now(),lab,add,rem,dec,own:own||[],nc:Object.keys(ct).filter(id=>!sn.ct.includes(id)).map(id=>[id,ct[id].n])};
  try{localStorage.setItem('mtg-lastimp',JSON.stringify(U))}catch(e){try{localStorage.setItem('mtg-lastimp',JSON.stringify({...U,rem:[],big:1}))}catch(x){}}return U}
 const lastImp=()=>{try{return JSON.parse(localStorage.getItem('mtg-lastimp')||'null')}catch(e){return null}};
 function undoDo(){const U=lastImp();if(!U)return false;
  for(const[k,d]of U.add){const x=col[k];if(x){x.q-=d;if(x.q<=0)delete col[k]}}
  for(const[k,e]of U.rem){if(col[k])col[k].q+=e.q;else col[k]=e}
  for(const[k,d]of U.dec||[])if(col[k])col[k].q+=d;
+ for(const id of U.own||[])if(ct[id])delete ct[id].own;
  for(const[id]of U.nc)if(ct[id]&&!Object.values(col).some(e=>e.fo===id)){delete ct[id];if(cur===id)cur=''}
  localStorage.removeItem('mtg-lastimp');save();render();impUndoLine();return true}
 function impUndoLine(){let d=$('#impu');if(!d){d=document.createElement('div');d.id='impu';d.className='hint';$('#st').before(d)}const U=lastImp();
@@ -1674,6 +1677,20 @@ const fmtL=x=>`${x.q} ${x.c.n} (${x.c.s.toUpperCase()}) ${x.c.cn}${x.f?' *'+(x.f
 const rpGet=()=>{try{return(JSON.parse(localStorage.getItem('mtg-rpool')||'[]')||[]).filter(id=>ct[id]&&ct[id].k==='d')}catch(e){return[]}};
 const rpHas=id=>rpGet().includes(id);
 function rpSet(id,on){const P=rpGet().filter(x=>x!==id);if(on)P.push(id);try{localStorage.setItem('mtg-rpool',JSON.stringify(P))}catch(e){}}
+// ===== Doppelte Karten: lose in der Sammlung und zusätzlich in einer Decklist (alte Precon-Importe) =====
+function dupFind(){const loose=new Map();for(const e of Object.values(col))if(e.fo==='')loose.set(e.c.n,(loose.get(e.c.n)||0)+e.q);const out=[];
+ for(const[id,o]of Object.entries(ct)){if(o.k!=='d'||o.own)continue;const need=new Map();for(const e of Object.values(col))if(e.fo===id&&e.b!=='maybe')need.set(e.c.n,(need.get(e.c.n)||0)+e.q);if(!need.size)continue;
+  const cov=[...need].filter(([n])=>(loose.get(n)||0)>0),full=[...need].every(([n,q])=>(loose.get(n)||0)>=q);if(!(o.pre&&cov.length)&&!full)continue; // Precon mit Kopien oder ganz abgedeckt
+  let n=0;for(const[nm,q]of need){const t=Math.min(q,loose.get(nm)||0);if(t){loose.set(nm,loose.get(nm)-t);n+=t}}if(n)out.push({id,need,n})}
+ return out}
+function dupHtml(){const D=dupFind();if(!D.length)return'';const n=D.reduce((t,x)=>t+x.n,0);
+ return`<div class="ltnight"><b>⚠ ${n} Karten liegen doppelt</b><p class="hint">Sie sind lose in der Sammlung und zusätzlich in ${D.length} ${D.length===1?'Decklist':'Decklisten'} (z. B. von eingefügten Precons): <span translate="no">${D.slice(0,5).map(x=>esc(ct[x.id].n)).join(', ')}${D.length>5?' …':''}</span>. Aufräumen entfernt die losen Kopien und markiert diese Decks als „Ich besitze dieses Deck“. Die Karten zählen dann über das Deck zur Sammlung.</p><div class="row"><button class="pri" id="dupfix">Aufräumen</button></div></div>`}
+function dupFix(){const D=dupFind();if(!D.length)return;const n=D.reduce((t,x)=>t+x.n,0);if(!confirm(`${n} doppelte Karten aus der losen Sammlung entfernen und ${D.length} ${D.length===1?'Deck':'Decks'} als besessen markieren?`))return;
+ const snap=undoSnap();
+ for(const x of D){ct[x.id].own=true;for(const[nm,q]of x.need){let r=q;
+  const L=Object.entries(col).filter(([,e])=>e.fo===''&&e.c.n===nm).sort((a,b)=>(Object.values(col).some(e=>e.fo===x.id&&e.c.id===b[1].c.id)?1:0)-(Object.values(col).some(e=>e.fo===x.id&&e.c.id===a[1].c.id)?1:0)); // gleiche Ausgabe zuerst
+  for(const[k,e]of L){if(!r)break;const t=Math.min(r,e.q);e.q-=t;r-=t;if(e.q<=0)delete col[k]}}}
+ undoMake(snap,`Aufräumen: ${n} doppelte Karten`,D.map(x=>x.id));save();render()}
 // ===== Precons: fertige Commander-Decks von MTGJSON (Decklisten aller vorkonstruierten Decks) =====
 let PCL=null;const MJ='https://mtgjson.com/api/v5/';
 async function preconList(){if(PCL)return PCL;const d=await getJson(MJ+'DeckList.json');PCL=(d.data||[]).filter(x=>/commander/i.test(x.type||''));return PCL}
@@ -1692,7 +1709,7 @@ async function preconAsk(q,o={}){xOpen(tr('Precon hinzufügen'),`<p class="hint"
  const info=r=>`<b translate="no">${esc(r.x.name)}</b> <small>(${esc(r.x.code||'')}${r.x.releaseDate?', '+r.x.releaseDate.slice(0,4):''})</small>${r.cmd?`<br><small>Commander: <span translate="no">${esc(r.cmd)}</span></small>`:''}`;
  $('#xdb').innerHTML=`${R.length===1?`<p>📦 ${tr('Gefunden:')} ${info(R[0])}</p><p>${tr('Willst du das als Precon einfügen?')}</p><div class="row"><button class="pri" data-pc="0">${tr('Ja')}</button><button id="pcno">${tr('Nein')}</button></div>`
   :`<p>${tr('Mehrere Precons gefunden. Welches hast du?')}</p><ul class="ltsl">${R.map((r,k)=>`<li><span>${info(r)}</span><button class="pri ltsm" data-pc="${k}">${tr('Ja, dieses')}</button></li>`).join('')}</ul><div class="row"><button id="pcno">${tr('Nein, keins davon')}</button></div>`}
-<label class="ck"><input type="checkbox" id="pcown" checked> ${tr('Ich besitze das Deck (Karten zählen auch zur Sammlung)')}</label><p class="hint" id="pcst" aria-live="polite"></p>`;
+<label class="ck"><input type="checkbox" id="pcown" checked> ${tr('Ich besitze das Deck (zählt zu meiner Sammlung)')}</label><p class="hint" id="pcst" aria-live="polite"></p>`;
  $('#pcno').onclick=()=>$('#xd').close();
  $('#xdb').onclick=async e=>{const b=e.target.closest('[data-pc]');if(!b)return;$('#xdb').querySelectorAll('button').forEach(x=>x.disabled=true);
   try{await preconAdd(R[+b.dataset.pc],$('#pcown').checked,o.fo)}catch(x){$('#pcst').textContent=tr('Das Deck konnte nicht geladen werden. Bitte später nochmal versuchen.');$('#xdb').querySelectorAll('button').forEach(x=>x.disabled=false)}}}
@@ -1700,8 +1717,8 @@ async function preconAdd(r,mine,fo){const st=t=>{if($('#pcst'))$('#pcst').textCo
  const ln=c=>`${c.count||1} ${c.name} (${(c.setCode||'').toUpperCase()}) ${c.number||''}`.trim(),
   txt=['Commander',...(d.commander||[]).map(ln),'Deck',...(d.mainBoard||[]).map(ln)].join('\n'),es=[...parse(txt).values()];
  const{res,bad}=await lookup(es,(a,b)=>st(`${tr('Lade Kartendaten')} ${a}/${b} …`));if(!res.length)throw new Error('leer');st(tr('Lade Preise …'));await fixPrices(res.map(x=>x[1]));
- const snap=undoSnap();if(!fo||!ct[fo]){fo='d'+Date.now().toString(36);ct[fo]={n:d.name||r.x.name,k:'d',p:''}}ct[fo].pre=r.x.code||'';
- for(const[e,c]of res){const f=dflt(c,e.f);put(c,e.q,f,fo,e.b||'');if(mine)put(c,e.q,f,'','')}
+ const snap=undoSnap();if(!fo||!ct[fo]){fo='d'+Date.now().toString(36);ct[fo]={n:d.name||r.x.name,k:'d',p:''}}ct[fo].pre=r.x.code||'';if(mine)ct[fo].own=true;
+ for(const[e,c]of res){const f=dflt(c,e.f);put(c,e.q,f,fo,e.b||'');}
  save();$('#xd').close();tab='dek';cur=fo;render();{const lab=`${tr('Precon')} ${ct[fo].n}`;undoMake(snap,lab)}
  if(bad.length)alert(`${tr('Deck eingefügt. Nicht gefunden:')}\n${bad.map(e=>e.name).join('\n')}`)}
 function cmExport(id){ // Kauf-Planer: was fehlt, was kostet es, ab zu Cardmarket, Wantlist oder Proxys
