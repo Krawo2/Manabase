@@ -538,7 +538,7 @@ dialog.ana{width:min(560px,100vw)}
 #ltmm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;display:flex;flex-direction:column;gap:6px;background:#161820;border:1px solid #333;border-radius:18px;padding:12px;width:min(78vw,280px)}#ltmm button{background:#23262f;color:#fff;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:600}#ltmm[hidden]{display:none}
 #ltws{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;display:flex;flex-direction:column;gap:6px;background:#161820;border:1px solid #333;border-radius:18px;padding:12px;width:min(78vw,280px)}#ltws[hidden]{display:none}#ltws b{text-align:center;padding:4px 0 6px}#ltws button{background:#23262f;color:#fff;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
 .ltc.turn{box-shadow:inset 0 0 0 4px #fff}.ltturn{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:4;display:flex;gap:6px;align-items:center}.ltturn span{background:#000a;color:#fff;border-radius:999px;padding:6px 10px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}.ltturn span.slow{background:#c62828}#lt .ltturn button{background:#fff;color:#111;border:0;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;min-height:0}
-.ltst{margin:14px 0}.ltnight{border:1px solid var(--ln2,#8884);border-radius:14px;padding:10px 12px;margin:10px 0}.ltnight h3{margin:0 0 6px;font-size:16px}.ltpw{display:flex;align-items:center;gap:8px;padding:5px 0}.ltpw>b{flex:0 0 72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ltpw select{flex:1;min-width:0}.ltpw .ltsm{flex:none}.ltbr{flex:none;min-width:42px;text-align:center;border-radius:999px;padding:3px 8px;font-size:13px;font-weight:700;background:#8883}.ltbr.b1,.ltbr.b2{background:#3fbf7333}.ltbr.b3{background:#f0bf4a44}.ltbr.b4,.ltbr.b5{background:#e0533d44}.ltst summary{font-weight:700;cursor:pointer;padding:6px 0}.ltst h4{margin:12px 0 4px;font-size:14px}.ltsl{list-style:none;margin:0;padding:0}.ltsl li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln2,#8883)}.ltsl li>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ltsl small{opacity:.7}
+.ltst{margin:14px 0}.ltnight{border:1px solid var(--ln2,#8884);border-radius:14px;padding:10px 12px;margin:10px 0}.ltnight h3{margin:0 0 6px;font-size:16px}.ltpw{display:flex;align-items:center;gap:6px 8px;padding:6px 0;flex-wrap:wrap}.ltpw .ltrl{display:flex;gap:6px;width:100%;padding-left:80px;box-sizing:border-box}.ltpw .ltrl button{flex:1}.ltpw>b{flex:0 0 72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ltpw select{flex:1;min-width:0}.ltpw .ltsm{flex:none}.ltbr{flex:none;min-width:42px;text-align:center;border-radius:999px;padding:3px 8px;font-size:13px;font-weight:700;background:#8883}.ltbr.b1,.ltbr.b2{background:#3fbf7333}.ltbr.b3{background:#f0bf4a44}.ltbr.b4,.ltbr.b5{background:#e0533d44}.ltst summary{font-weight:700;cursor:pointer;padding:6px 0}.ltst h4{margin:12px 0 4px;font-size:14px}.ltsl{list-style:none;margin:0;padding:0}.ltsl li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln2,#8883)}.ltsl li>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ltsl small{opacity:.7}
 #ltmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--mr,0deg)) scale(.9);z-index:7;background:#111e;color:#fff;font-size:30px;font-weight:700;padding:18px 28px;border-radius:20px;opacity:0;transition:.2s}#ltmsg.in{opacity:1;transform:translate(-50%,-50%) rotate(var(--mr,0deg)) scale(1)}#ltmsg.quip{font-size:20px;line-height:1.35;text-align:center;width:min(70vmin,340px);box-sizing:border-box;padding:18px 22px;border:2px solid #7c5cff;box-shadow:0 10px 40px #000a}#ltmsg[hidden]{display:none}
 .lthome{max-width:560px}.ltgo{width:100%;margin:12px 0;padding:14px;font-size:16px;display:flex;flex-direction:column;align-items:center}.ltgo small{font-weight:400;opacity:.8}
 .ltr{display:flex;align-items:center;gap:8px;margin:6px 0}.ltr span{flex:1;display:flex;align-items:center;gap:8px}.ltr button{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font-size:20px}.ltr b{min-width:28px;text-align:center;font-size:18px}
@@ -564,7 +564,7 @@ dialog.ana{width:min(560px,100vw)}
 <div class="srch"><input type="search" id="q" placeholder="Suchen (Name, Typ, Text)" aria-label="Suchen"><button id="tg" aria-expanded="false">Filter</button></div><div id="opts">
 <div id="chips"></div>
 <div class="fr"><span class="fl">Ansicht</span><label>Gruppieren <select id="gr"><option value="none">Keine</option><option value="farbe">Farbe</option><option value="mana">Manawert</option><option value="typ">Kartentyp</option><option value="set">Edition</option><option value="rar">Seltenheit</option></select></label>
-<label>Sortieren <select id="so"><option value="name">Name A–Z</option><option value="mana">Manakosten</option><option value="farbe">Farbe</option><option value="preis">Preis</option><option value="neu">Zuletzt hinzugefügt</option><option value="fav">Favoriten zuerst</option></select></label>
+<label>Sortieren <select id="so"><option value="name">Name A–Z</option><option value="mana">Manakosten</option><option value="farbe">Farbe</option><option value="preis">Preis: teuerste zuerst</option><option value="preis2">Preis: günstigste zuerst</option><option value="neu">Zuletzt hinzugefügt</option><option value="fav">Favoriten zuerst</option></select></label>
 <button id="dr" title="Reihenfolge umkehren">↑ aufsteigend</button>
 <button id="vw">Listenansicht</button></div></div>
 </div>
@@ -699,7 +699,8 @@ const SO={
  name:nm,
  mana:(a,b)=>a.cmc-b.cmc||nm(a,b),
  farbe:(a,b)=>ORD.indexOf(ck(a))-ORD.indexOf(ck(b))||nm(a,b),
- preis:(a,b)=>a.p-b.p||nm(a,b),
+ preis:(a,b)=>(a.pr??a.p)-(b.pr??b.p)||nm(a,b),
+ preis2:(a,b)=>(a.pr??a.p)-(b.pr??b.p)||nm(a,b),
  neu:(a,b)=>a._t-b._t,
  fav:(a,b)=>(b.fav?1:0)-(a.fav?1:0)||nm(a,b)
 };
@@ -969,7 +970,7 @@ function render(){
   for(const c of all)if(c.b!=='maybe')need.set(c.en,(need.get(c.en)||0)+c.q);
   for(const c of all)c.miss=Math.min(c.q,Math.max(0,(need.get(c.en)||c.q)-(has.get(c.en)||0)))}
  {const hr=document.querySelector('[data-fg="has"]');if(hr)hr.hidden=!(tab==='dek'&&sc)}
- const list=all.filter(c=>(!qs||(c.n+' '+c.en+' '+c.t+' '+c.o).toLowerCase().includes(qs))&&flt(F.col,x=>x==='C'?!c.co.length:c.co.includes(x))&&flt(F.rar,x=>c.r===x)&&flt(F.typ,x=>c.t.includes(x))&&flt(F.fol,x=>x==='foil'?c.f!=='':c.f==='')&&flt(F.fav,()=>c.fav)&&(c.miss===undefined||flt(F.has,x=>x==='yes'?!c.miss:c.miss>0)));
+ const list=all.filter(c=>(!qs||(c.n+' '+c.en+' '+c.t+' '+c.o).toLowerCase().includes(qs))&&(!F.col.size||(c.co.length?c.co.every(x=>F.col.has(x)):F.col.has('C')))&&flt(F.rar,x=>c.r===x)&&flt(F.typ,x=>c.t.includes(x))&&flt(F.fol,x=>x==='foil'?c.f!=='':c.f==='')&&flt(F.fav,()=>c.fav)&&(c.miss===undefined||flt(F.has,x=>x==='yes'?!c.miss:c.miss>0)));
  shown=list.map(c=>c.k);
  const tot=all.reduce((a,c)=>a+c.q,0),val=all.reduce((a,c)=>a+c.pr*c.q,0);
  const deck=tab==='dek'&&!!sc,mq=all.filter(c=>c.b!=='side'&&c.b!=='maybe'),mis=deck?all.filter(c=>c.b!=='maybe'&&c.miss):[],dstat=`${mq.reduce((a,c)=>a+c.q,0)} Karten, Wert ca. ${eur(mq.reduce((a,c)=>a+c.pr*c.q,0))}${deck?(mis.length?`, ${mis.reduce((a,c)=>a+c.miss,0)} fehlen (ca. ${eur(mis.reduce((a,c)=>a+c.pr*c.miss,0))})`:', alle in deiner Sammlung'):''}${all.length>mq.length?', Sideboard '+all.filter(c=>c.b==='side').reduce((a,c)=>a+c.q,0):''}`;
@@ -1185,7 +1186,7 @@ $('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;
  fcount();render()};
 $('#vw').onclick=()=>{const l=document.body.classList.toggle('list');$('#vw').textContent=l?'Bildansicht':'Listenansicht'};
 const dlab=()=>$('#dr').textContent=dir>0?'↑ aufsteigend':'↓ absteigend';
-$('#so').addEventListener('input',()=>{dir=['preis','neu'].includes($('#so').value)?-1:1;dlab()});
+$('#so').addEventListener('input',()=>{dir=['preis','neu'].includes($('#so').value)?-1:1;render();dlab()});
 $('#dr').onclick=()=>{dir=-dir;dlab();render()};
 ['#q','#gr','#so'].forEach(s=>$(s).addEventListener('input',render));
 // Scannen: Kartenname per Texterkennung (Tesseract.js) lesen, dann bei Scryfall suchen
@@ -2139,6 +2140,8 @@ Seltenheit|Rarity|Rareté|Rareza
 Name A–Z|Name A–Z|Nom A–Z|Nombre A–Z
 Manakosten|Mana cost|Coût de mana|Coste de maná
 Preis|Price|Prix|Precio
+Preis: teuerste zuerst|Price: highest first|Prix : du plus cher|Precio: más caro primero
+Preis: günstigste zuerst|Price: lowest first|Prix : du moins cher|Precio: más barato primero
 Zuletzt hinzugefügt|Recently added|Ajoutées récemment|Añadidas recientemente
 ↑ aufsteigend|↑ ascending|↑ croissant|↑ ascendente
 ↓ absteigend|↓ descending|↓ décroissant|↓ descendente
@@ -2829,14 +2832,25 @@ ${apps.length?`<h3 class="sh">Deck aus der App zuordnen</h3><div class="row"><se
  $('#ltdmf').onsubmit=async e=>{e.preventDefault();const n=$('#ltdmn').value.trim(),c=$('#ltdmc').value.trim(),br=$('#ltdmb').value;if(!n)return;let img='',cmd='';
   if(c){$('#ltdms').textContent='Suche Commander …';try{const r=await fetch('https://api.scryfall.com/cards/named?fuzzy='+encodeURIComponent(c));if(r.ok){const d=await r.json();cmd=d.name;img=(d.image_uris||((d.card_faces||[])[0]||{}).image_uris||{}).art_crop||''}}catch(x){}}
   upd(y=>y.dl.push({k:'c'+Date.now().toString(36),n,cmd,img,br}))}}
+function ltDeckGet(nm,k){if(!k)return null;return ltDecks(nm).find(d=>d.k===k)||(ct[k]&&ct[k].k==='d'?{k,n:ct[k].n,app:k,lent:1}:null)} // auch Decks aus der Decklist, die dem Spieler nicht gehören
+function ltListDeck(nm,cur){ // Zufallsdeck aus den Decklisten: Zufallspool, sonst alle; nicht, was am Tisch schon jemand spielt
+ const L=ltPL(),busy=new Set(L.filter(y=>y.name!==nm&&ltSel().includes(y.name)&&y.deck).map(y=>y.deck)),P=rpGet(),
+  base=(P.length?P:Object.keys(ct).filter(id=>ct[id].k==='d')).filter(id=>Object.values(col).some(e=>e.fo===id));
+ let C=base.filter(id=>!busy.has(id)&&id!==cur);if(!C.length)C=base.filter(id=>!busy.has(id));if(!C.length)return null;
+ const last=new Map();for(const g of lsj('mtg-lthist',[]))for(const x of g.p)if(x.d&&!last.has(x.d))last.set(x.d,g.t);
+ const W=C.map(id=>{const t=last.get(ct[id].n);return[id,t?1+Math.min(60,(Date.now()-t)/864e5):60]}),sum=W.reduce((a,x)=>a+x[1],0);let r=Math.random()*sum;for(const[id,w]of W){if((r-=w)<=0)return id}return W[W.length-1][0]}
 function ltPowerHtml(sel){const P=sel.map(n=>ltProf(n)).filter(Boolean).slice(0,6);if(!P.length)return'';
- const br=P.map(x=>{const d=ltDecks(x.name).find(d=>d.k===x.deck);return d?ltDeckBr(d):null}),bs=br.filter(Boolean).map(x=>x.b),spread=bs.length>=2?Math.max(...bs)-Math.min(...bs):0;
- return`<h3 class="bh">Decks am Tisch</h3><p class="hint">Jeder spielt eins seiner eigenen Decks. Wählen oder 🎲 würfeln (lange nicht gespielte Decks kommen öfter dran). Decks pro Spieler über „Decks“ in der Spielerliste.</p><div id="ltpw">${P.map((x,k)=>{const b=br[k],D=ltDecks(x.name);return`<div class="ltpw"><b translate="no">${esc(x.name)}</b>${D.length?`<select data-pdk="${esc(x.name)}" aria-label="Deck für ${esc(x.name)}"><option value="">Kein Deck</option>${D.map(d=>`<option value="${esc(d.k)}"${x.deck===d.k?' selected':''}>${esc(d.n)}</option>`).join('')}</select><button class="ltsm" data-prnd="${esc(x.name)}" aria-label="Zufallsdeck für ${esc(x.name)}">🎲</button>`:`<button class="ltsm" data-dks="${esc(x.name)}" style="flex:1">+ Decks eintragen</button>`}<span class="ltbr${b?' b'+b.b:''}" title="${b?esc(BN[b.b][0]+', '+b.how):'Kein Deck oder Bracket unbekannt'}">${b?(b.est?'≈':'')+b.b:'–'}</span></div>`}).join('')}</div>
+ const hasList=Object.values(ct).some(o=>o.k==='d'),br=P.map(x=>{const d=ltDeckGet(x.name,x.deck);return d?ltDeckBr(d):null}),bs=br.filter(Boolean).map(x=>x.b),spread=bs.length>=2?Math.max(...bs)-Math.min(...bs):0;
+ return`<h3 class="bh">Decks am Tisch</h3><p class="hint">Jeder wählt sein Deck oder würfelt: <b>🎲 Profil</b> aus den eigenen Decks des Spielers, <b>🎲 Decklisten</b> aus deinen Decklisten (aus dem Zufallspool, wenn einer eingerichtet ist). Lange nicht gespielte Decks kommen öfter dran.</p><div id="ltpw">${P.map((x,k)=>{const b=br[k],D=ltDecks(x.name),cd=ltDeckGet(x.name,x.deck),extra=cd&&cd.lent?[cd]:[];
+  return`<div class="ltpw"><b translate="no">${esc(x.name)}</b><select data-pdk="${esc(x.name)}" aria-label="Deck für ${esc(x.name)}"><option value="">Kein Deck</option>${[...D,...extra].map(d=>`<option value="${esc(d.k)}"${x.deck===d.k?' selected':''}>${esc(d.n)}${d.lent?' (Decklist)':''}</option>`).join('')}</select><span class="ltbr${b?' b'+b.b:''}" title="${b?esc(BN[b.b][0]+', '+b.how):'Kein Deck oder Bracket unbekannt'}">${b?(b.est?'≈':'')+b.b:'–'}</span>
+<div class="ltrl">${D.length?`<button class="ltsm" data-prnd="${esc(x.name)}">🎲 Profil</button>`:`<button class="ltsm" data-dks="${esc(x.name)}">+ Decks ins Profil</button>`}${hasList?`<button class="ltsm" data-lrnd="${esc(x.name)}">🎲 Decklisten</button>`:''}</div></div>`}).join('')}</div>
 ${bs.length>=2?(spread>=2?`<p class="hint"><b class="xwarn">⚠ Großer Unterschied im Power-Level (Bracket ${Math.min(...bs)} bis ${Math.max(...bs)}). Vielleicht ein anderes Deck wählen.</b></p>`:`<p class="hint">✓ Die Decks passen vom Power-Level zusammen.</p>`):''}<p class="hint">Bracket 1–5: bei App-Decks Ziel aus dem Deckbuilder oder Ergebnis der Deck-Analyse (≈ = grob geschätzt), bei eigenen Einträgen die eigene Angabe.</p>`}
 function ltPowerBind(){const box=$('#ltpw');if(!box)return;
- const setD=(nm,k)=>{const L=ltPL(),x=L.find(y=>y.name===nm);if(!x)return;x.deck=k;const d=ltDecks(nm).find(d=>d.k===k),im=d?ltDeckImg(d):'';if(im&&!/^data:/.test(x.img||''))x.img=im;ltPLSet(L);renderGame()};
+ const setD=(nm,k)=>{const L=ltPL(),x=L.find(y=>y.name===nm);if(!x)return;x.deck=k;const d=ltDeckGet(nm,k),im=d?ltDeckImg(d):'';if(im&&!/^data:/.test(x.img||''))x.img=im;ltPLSet(L);renderGame()};
  box.onchange=e=>{const s=e.target.closest('[data-pdk]');if(s)setD(s.dataset.pdk,s.value)};
- box.onclick=e=>{const m=e.target.closest('[data-dks]');if(m){ltDeckMan(m.dataset.dks);return}const b=e.target.closest('[data-prnd]');if(!b)return;const nm=b.dataset.prnd,d=ltRandDeck(nm,(ltProf(nm)||{}).deck);if(d)setD(nm,d.k)}}
+ box.onclick=e=>{const m=e.target.closest('[data-dks]');if(m){ltDeckMan(m.dataset.dks);return}
+  const b=e.target.closest('[data-prnd]');if(b){const nm=b.dataset.prnd,d=ltRandDeck(nm,(ltProf(nm)||{}).deck);if(d)setD(nm,d.k);return}
+  const l=e.target.closest('[data-lrnd]');if(l){const nm=l.dataset.lrnd,id=ltListDeck(nm,(ltProf(nm)||{}).deck);if(id)setD(nm,id);else alert('Keine freie Decklist mit Karten gefunden.')}}}
 function ltStats(){const H=lsj('mtg-lthist',[]);if(!H.length)return'';const P=new Map(),D=new Map();
  for(const g of H)for(const x of g.p){const a=P.get(x.n)||{g:0,w:0,tt:0,tc:0};a.g++;if(x.n===g.w)a.w++;a.tt+=x.tt||0;a.tc+=x.tc||0;P.set(x.n,a);if(x.d){const b=D.get(x.d)||{g:0,w:0};b.g++;if(x.n===g.w)b.w++;D.set(x.d,b)}}
  const srt=M=>[...M].sort((a,b)=>b[1].w/b[1].g-a[1].w/a[1].g||b[1].g-a[1].g),pc=a=>Math.round(a.w/a.g*100)+' %';
@@ -2947,7 +2961,7 @@ function ltPlayer(i){const p=G.p[i],decks=Object.entries(ct).filter(([,o])=>o.k=
  $('#ltpb').innerHTML=`${(()=>{const L=ltPL().filter(x=>x.name!==p.name);return L.length?`<p class="hint">Gespeicherte Spieler</p><div class="bchips" id="ltpls">${L.map((x,k)=>`<button class="bchip ltplb" data-pl="${k}">${x.img?`<i class="ltdot" style="${bgi(x.img)}"></i>`:`<i class="ltdot" style="${bgi(solid(x.col))}"></i>`}${esc(x.name)}</button>`).join('')}</div>`:''})()}
 <label class="fld">Name<input id="ltname" value="${esc(p.name)}" maxlength="20"></label>
 <div class="ltcols">${LTC.map(c=>`<button class="ltcol${p.col===c?' on':''}" data-col="${c}" aria-label="Farbe"><img alt="" src="${solid(c)}"></button>`).join('')}</div>
-${(()=>{const D=ltDecks(p.name);return D.length?`<label class="fld">Deck von ${esc(p.name)}<select id="ltdeck" class="sl"><option value="">Kein Deck</option>${D.map(d=>`<option value="${esc(d.k)}"${p.deck===d.k?' selected':''}>${esc(d.n)}</option>`).join('')}</select></label>`:`<p class="hint">${esc(p.name)} hat noch keine Decks. Eintragen auf der Lifetracker-Startseite unter „Decks“.</p>`})()}
+${(()=>{const D=ltDecks(p.name),cd=ltDeckGet(p.name,p.deck);if(cd&&cd.lent)D.push(cd);return D.length?`<label class="fld">Deck von ${esc(p.name)}<select id="ltdeck" class="sl"><option value="">Kein Deck</option>${D.map(d=>`<option value="${esc(d.k)}"${p.deck===d.k?' selected':''}>${esc(d.n)}</option>`).join('')}</select></label>`:`<p class="hint">${esc(p.name)} hat noch keine Decks. Eintragen auf der Lifetracker-Startseite unter „Decks“.</p>`})()}
 <h3 class="sh">Bild</h3>${p.img?`<div class="ltcur"><img alt="" src="${esc(p.img)}"><button id="ltimgx">Bild entfernen</button></div>`:''}
 <div class="row"><label class="lb" for="ltup">Eigenes Bild hochladen</label><input type="file" id="ltup" accept="image/*" hidden></div><p class="hint">Oder ein Kartenbild suchen:</p>
 <form id="ltaf" class="srch"><input id="ltaq" type="search" placeholder="Karte suchen, z. B. Sol Ring" aria-label="Karte für das Bild suchen"><button class="pri">Suchen</button></form><div id="ltar" class="ltarts"></div>
@@ -2969,7 +2983,7 @@ ${(()=>{const D=ltDecks(p.name);return D.length?`<label class="fld">Deck von ${e
   if(k.startsWith('cd')){const j=+k.slice(2);if(p.cd[j]+v<0)return;p.cd[j]+=v;ltChange(i,-v)} // Commander-Schaden zieht auch Leben ab
   else{if(p[k]+v<0)return;p[k]+=v;ltSave()}
   c.parentElement.querySelector('b').textContent=k.startsWith('cd')?p.cd[+k.slice(2)]:p[k];ltDraw()};
- if($('#ltdeck'))$('#ltdeck').onchange=e=>{p.deck=e.target.value;const d=ltDecks(p.name).find(d=>d.k===p.deck),im=d?ltDeckImg(d):'';if(im)p.img=im;ltRemember(p);ltSave();ltDraw();ltPlayer(i)}}
+ if($('#ltdeck'))$('#ltdeck').onchange=e=>{p.deck=e.target.value;const d=ltDeckGet(p.name,p.deck),im=d?ltDeckImg(d):'';if(im)p.img=im;ltRemember(p);ltSave();ltDraw();ltPlayer(i)}}
 $('#ltpx').onclick=()=>$('#ltp').close();
 $('#lt').addEventListener('close',()=>{try{ltLock&&ltLock.release()}catch(e){}ltLock=null});
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&$('#lt').open&&!ltLock)try{ltLock=await navigator.wakeLock.request('screen')}catch(e){}});
