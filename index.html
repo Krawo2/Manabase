@@ -538,7 +538,7 @@ dialog.ana{width:min(560px,100vw)}
 #ltmm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;display:flex;flex-direction:column;gap:6px;background:#161820;border:1px solid #333;border-radius:18px;padding:12px;width:min(78vw,280px)}#ltmm button{background:#23262f;color:#fff;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:600}#ltmm[hidden]{display:none}
 #ltws{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;display:flex;flex-direction:column;gap:6px;background:#161820;border:1px solid #333;border-radius:18px;padding:12px;width:min(78vw,280px)}#ltws[hidden]{display:none}#ltws b{text-align:center;padding:4px 0 6px}#ltws button{background:#23262f;color:#fff;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
 .ltc.turn{box-shadow:inset 0 0 0 4px #fff}.ltturn{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:4;display:flex;gap:6px;align-items:center}.ltturn span{background:#000a;color:#fff;border-radius:999px;padding:6px 10px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}.ltturn span.slow{background:#c62828}#lt .ltturn button{background:#fff;color:#111;border:0;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;min-height:0}
-.ltst{margin:14px 0}.ltst summary{font-weight:700;cursor:pointer;padding:6px 0}.ltst h4{margin:12px 0 4px;font-size:14px}.ltsl{list-style:none;margin:0;padding:0}.ltsl li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln2,#8883)}.ltsl li>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ltsl small{opacity:.7}
+.ltst{margin:14px 0}.ltnight{border:1px solid var(--ln2,#8884);border-radius:14px;padding:10px 12px;margin:10px 0}.ltnight h3{margin:0 0 6px;font-size:16px}.ltpw{display:flex;align-items:center;gap:8px;padding:5px 0}.ltpw>b{flex:0 0 72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ltpw select{flex:1;min-width:0}.ltpw .ltsm{flex:none}.ltbr{flex:none;min-width:42px;text-align:center;border-radius:999px;padding:3px 8px;font-size:13px;font-weight:700;background:#8883}.ltbr.b1,.ltbr.b2{background:#3fbf7333}.ltbr.b3{background:#f0bf4a44}.ltbr.b4,.ltbr.b5{background:#e0533d44}.ltst summary{font-weight:700;cursor:pointer;padding:6px 0}.ltst h4{margin:12px 0 4px;font-size:14px}.ltsl{list-style:none;margin:0;padding:0}.ltsl li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln2,#8883)}.ltsl li>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ltsl small{opacity:.7}
 #ltmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--mr,0deg)) scale(.9);z-index:7;background:#111e;color:#fff;font-size:30px;font-weight:700;padding:18px 28px;border-radius:20px;opacity:0;transition:.2s}#ltmsg.in{opacity:1;transform:translate(-50%,-50%) rotate(var(--mr,0deg)) scale(1)}#ltmsg.quip{font-size:20px;line-height:1.35;text-align:center;width:min(70vmin,340px);box-sizing:border-box;padding:18px 22px;border:2px solid #7c5cff;box-shadow:0 10px 40px #000a}#ltmsg[hidden]{display:none}
 .lthome{max-width:560px}.ltgo{width:100%;margin:12px 0;padding:14px;font-size:16px;display:flex;flex-direction:column;align-items:center}.ltgo small{font-weight:400;opacity:.8}
 .ltr{display:flex;align-items:center;gap:8px;margin:6px 0}.ltr span{flex:1;display:flex;align-items:center;gap:8px}.ltr button{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font-size:20px}.ltr b{min-width:28px;text-align:center;font-size:18px}
@@ -1917,7 +1917,7 @@ async function analyze(id){
  const box=$('#anb2'),dl=$('#ana');box.innerHTML='<p class="hint">Analysiere das Deck … Kartendaten werden bei Scryfall und EDHREC geladen.</p>';if(!dl.open)dl.showModal();
  try{await anaLoad(Object.values(col).filter(e=>e.fo===id).map(e=>e.c.id))}catch(e){box.innerHTML='<p class="hint">Die Kartendaten konnten nicht geladen werden. Bitte Internetverbindung prüfen und erneut versuchen.</p>';return}
  const cn=Object.values(col).filter(e=>e.fo===id&&e.b==='cmd').map(e=>(AN.get(e.c.id)||{}).name).filter(Boolean);
- const edh=cn.length?await edhPage(cn):null,R=deckReport(id,edh);box.innerHTML=reportHtml(R);
+ const edh=cn.length?await edhPage(cn):null,R=deckReport(id,edh);box.innerHTML=reportHtml(R);if(R.isC&&R.b&&ct[id]&&ct[id].ab!==R.b){ct[id].ab=R.b;save()}
  $('#ansb').onclick=()=>suggest(R);$('#anr').onclick=()=>analyze(id)}
 $('#anx').onclick=()=>$('#ana').close();
 $('#ana').addEventListener('click',e=>{if(e.target===$('#ana'))$('#ana').close()});
@@ -2695,13 +2695,13 @@ function renderGame(){
  const useSel=sel.length>=2;
  $('#main').innerHTML=`<div class="lthome">
 ${G?`<button class="pri ltgo" id="ltcont">Spiel fortsetzen <small>${G.n} Spieler · ${G.p.map(p=>esc(p.name)+' '+p.life).join(' / ')}</small></button>`:''}
-${ltStats()}
+${ltNightHtml()}${ltStats()}
 <h3 class="bh">Neues Spiel</h3>
 <p class="hint">Spielerliste: antippen, wer mitspielt. Aufs runde Bild tippen, um ein eigenes Bild hochzuladen.</p>
 <form id="ltaddf" class="srch"><input id="ltaddn" placeholder="Name eintragen" maxlength="20" aria-label="Spieler zur Liste hinzufügen"><button class="pri">Hinzufügen</button></form>
 ${L.length?`<div class="ltlist" id="ltlist">${L.map((x,k)=>{const on=sel.includes(x.name),pos=sel.indexOf(x.name)+1;return`<div class="ltli${on?' on':''}"><label class="ltav" style="${bgi(x.img||solid(x.col))}" aria-label="Bild für ${esc(x.name)} hochladen"><input type="file" accept="image/*" hidden data-up="${k}"></label><button class="ltin" data-sel="${k}"><b translate="no">${esc(x.name)}</b><small>${on?'Im Spiel · Platz '+pos:'Nicht dabei'}</small></button>${x.img?`<button class="ltsm" data-noimg="${k}">Bild entfernen</button>`:''}<button class="ltsm" data-del="${k}" aria-label="${esc(x.name)} aus der Liste löschen">✕</button></div>`}).join('')}</div>`:'<p class="hint">Noch keine Spieler gespeichert.</p>'}
 ${useSel?`<p class="hint">${Math.min(sel.length,6)} Spieler ausgewählt${sel.length>6?' (nur die ersten 6 spielen)':''}.</p>`:`<p class="hint">Spieler${sel.length===1?' (mindestens 2 auswählen, sonst zählt die Anzahl hier)':''}</p><div class="bchips" id="ltn">${[2,3,4,5,6].map(n=>`<button class="bchip${ltH.n===n?' on pri':''}" data-n="${n}">${n}</button>`).join('')}</div>`}
-<p class="hint">Startleben</p><div class="bchips" id="ltl">${[20,30,40].map(n=>`<button class="bchip${ltH.l===n?' on pri':''}" data-l="${n}">${n}${n===40?' (Commander)':n===20?' (Standard)':''}</button>`).join('')}</div>
+${ltPowerHtml(sel)}<p class="hint">Startleben</p><div class="bchips" id="ltl">${[20,30,40].map(n=>`<button class="bchip${ltH.l===n?' on pri':''}" data-l="${n}">${n}${n===40?' (Commander)':n===20?' (Standard)':''}</button>`).join('')}</div>
 <button class="pri ltgo" id="ltstart">Spiel starten</button>
 <p class="hint">Tipp: Links tippen = −1, rechts = +1, gedrückt halten = −10/+10. Zur Seite wischen: Commander-Schaden und Zähler (Gift, Energie, Erfahrung, Steuer) direkt am Platz. Über das Menü in der Mitte: Spieler hinzufügen/entfernen, Würfel, Münze, Startspieler, neues Spiel. Pro Spieler (⋯): Name, Farbe, Kartenbild oder eigenes Bild.</p></div>`;
  if($('#ltn'))$('#ltn').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;ltH.n=+b.dataset.n;$('#ltn').querySelectorAll('button').forEach(x=>x.classList.remove('on','pri'));b.classList.add('pri','on')};
@@ -2719,8 +2719,45 @@ ${useSel?`<p class="hint">${Math.min(sel.length,6)} Spieler ausgewählt${sel.len
   const L2=ltPL(),S=ltSel().map(n=>L2.find(x=>x.name===n)).filter(Boolean).slice(0,6);
   if(S.length>=2)ltNew(S.length,ltH.l,S);else ltNew(ltH.n,ltH.l);ltOpen()};
  if($('#ltcont'))$('#ltcont').onclick=ltOpen;
+ ltNightBind();ltPowerBind();
  if($('#ltsth'))$('#ltsth').onclick=e=>{const b=e.target.closest('[data-hdel]');if(!b||!confirm('Dieses Spiel aus dem Verlauf löschen?'))return;const H=lsj('mtg-lthist',[]);H.splice(+b.dataset.hdel,1);lss('mtg-lthist',H);ltStOpen=1;renderGame()}}
 let ltStOpen=0;
+// ===== Spielabend: mehrere Partien, Tageswertung, Spieler des Abends =====
+function ltNightRes(nt){const H=lsj('mtg-lthist',[]).filter(g=>g.nt===nt),P=new Map();
+ for(const g of H)for(const x of g.p){const a=P.get(x.n)||{n:x.n,w:0,g:0};a.g++;if(x.n===g.w)a.w++;P.set(x.n,a)}
+ return{games:H.length,L:[...P.values()].sort((a,b)=>b.w-a.w||a.g-b.g||a.n.localeCompare(b.n))}} // gleich viele Siege: weniger Spiele vorn
+const ltMvp=L=>L.length&&L[0].w&&(L.length<2||L[1].w<L[0].w||L[1].g>L[0].g)?L[0]:null;
+function ltNightTable(R){return`<ul class="ltsl">${R.L.map((a,k)=>`<li><span translate="no">${k===0&&a.w?'🥇 ':k===1&&a.w?'🥈 ':k===2&&a.w?'🥉 ':''}${esc(a.n)}</span><small>${a.g} ${a.g===1?'Spiel':'Spiele'}</small><b>${a.w} ${a.w===1?'Sieg':'Siege'}</b></li>`).join('')}</ul>`}
+function ltNightHtml(){const N=lsj('mtg-ltnight',null),past=lsj('mtg-ltnights',[]);
+ if(!N)return`<div class="row"><button id="ltnst">🎉 Spielabend starten</button></div>${past.length?`<details class="ltst"><summary>🎉 Frühere Spielabende (${past.length})</summary><ul class="ltsl">${past.slice(0,10).map(x=>`<li><span>${new Date(x.t).toLocaleDateString(ui)}${x.mvp?` · 👑 <b translate="no">${esc(x.mvp)}</b>`:''}</span><small>${x.games} ${x.games===1?'Spiel':'Spiele'}</small></li>`).join('')}</ul></details>`:''}`;
+ const R=ltNightRes(N.t),m=ltMvp(R.L);
+ return`<div class="ltnight"><h3>🎉 Spielabend seit ${new Date(N.t).toLocaleTimeString(ui,{hour:'2-digit',minute:'2-digit'})} · ${R.games} ${R.games===1?'Spiel':'Spiele'}</h3>${R.games?ltNightTable(R)+(m?`<p class="hint">Vorne: <b translate="no">${esc(m.n)}</b></p>`:'<p class="hint">Noch Gleichstand an der Spitze.</p>'):'<p class="hint">Jede Partie mit Sieger zählt jetzt für die Tageswertung.</p>'}<div class="row"><button id="ltnend">Spielabend beenden</button></div></div>`}
+function ltNightBind(){
+ if($('#ltnst'))$('#ltnst').onclick=()=>{lss('mtg-ltnight',{t:Date.now()});renderGame()};
+ if($('#ltnend'))$('#ltnend').onclick=()=>{const N=lsj('mtg-ltnight',null);if(!N)return;const R=ltNightRes(N.t),m=ltMvp(R.L);
+  if(!confirm(R.games?`Spielabend beenden?${m?`\n\n👑 Spieler des Abends: ${m.n} (${m.w} ${m.w===1?'Sieg':'Siege'})`:''}`:'Spielabend ohne Spiele beenden?'))return;
+  if(R.games){const P=lsj('mtg-ltnights',[]);P.unshift({t:N.t,end:Date.now(),games:R.games,mvp:m?m.n:'',res:R.L.map(a=>[a.n,a.w,a.g])});lss('mtg-ltnights',P.slice(0,100))}
+  localStorage.removeItem('mtg-ltnight');renderGame();if(m)alert(`👑 Spieler des Abends: ${m.n}!`)}}
+function ltNightToast(){const N=lsj('mtg-ltnight',null);if(!N||!$('#lt').open)return;const R=ltNightRes(N.t);if(!R.games)return;
+ ltMsg(`🎉 Spiel ${R.games} · `+R.L.slice(0,4).map(a=>`${a.n} ${a.w}`).join(' · '),{quip:1})}
+// ===== Decks am Tisch: Zufallsdeck und Power-Level =====
+function deckBr(id){const o=ct[id];if(!o)return null;if(o.br)return{b:+o.br,how:'Ziel aus dem Deckbuilder'};if(o.ab)return{b:o.ab,how:'laut Deck-Analyse'};
+ const D=Object.values(col).filter(e=>e.fo===id&&e.b!=='side'&&e.b!=='maybe');if(!D.length)return null;const gc=D.filter(e=>e.c.gc).reduce((t,e)=>t+e.q,0);
+ return{b:gc>=4?4:gc?3:2,how:'grob geschätzt nach Game Changern',est:1}}
+function ltLastPlayed(){const m=new Map();for(const g of lsj('mtg-lthist',[]))for(const x of g.p)if(x.d&&!m.has(x.d))m.set(x.d,g.t);return m} // Verlauf ist neueste zuerst
+function ltRandDeck(skip){const D=Object.entries(ct).filter(([id,o])=>o.k==='d'&&!skip.has(id)&&Object.values(col).some(e=>e.fo===id));if(!D.length)return'';
+ const last=ltLastPlayed(),W=D.map(([id,o])=>{const t=last.get(o.n);return[id,t?1+Math.min(60,(Date.now()-t)/864e5):60]}),sum=W.reduce((a,x)=>a+x[1],0);
+ let r=Math.random()*sum;for(const[id,w]of W){if((r-=w)<=0)return id}return W[W.length-1][0]} // lange nicht gespielt = höhere Chance
+function ltPowerHtml(sel){const L=ltPL(),P=sel.map(n=>L.find(x=>x.name===n)).filter(Boolean).slice(0,6),decks=Object.entries(ct).filter(([,o])=>o.k==='d');
+ if(!P.length||!decks.length)return'';
+ const br=P.map(x=>x.deck&&ct[x.deck]?deckBr(x.deck):null),bs=br.filter(Boolean).map(x=>x.b),spread=bs.length>=2?Math.max(...bs)-Math.min(...bs):0;
+ return`<h3 class="bh">Decks am Tisch</h3><p class="hint">Deck pro Spieler wählen oder 🎲 würfeln (Decks, die lange nicht gespielt wurden, kommen öfter dran).</p><div id="ltpw">${P.map((x,k)=>{const b=br[k];return`<div class="ltpw"><b translate="no">${esc(x.name)}</b><select data-pdk="${esc(x.name)}" aria-label="Deck für ${esc(x.name)}"><option value="">Kein Deck</option>${decks.map(([id,o])=>`<option value="${id}"${x.deck===id?' selected':''}>${esc(o.n)}</option>`).join('')}</select><button class="ltsm" data-prnd="${esc(x.name)}" aria-label="Zufallsdeck für ${esc(x.name)}">🎲</button><span class="ltbr${b?' b'+b.b:''}" title="${b?esc(BN[b.b][0]+', '+b.how):'Kein Deck'}">${b?(b.est?'≈':'')+b.b:'–'}</span></div>`}).join('')}</div>
+${bs.length>=2?(spread>=2?`<p class="hint"><b class="xwarn">⚠ Großer Unterschied im Power-Level (Bracket ${Math.min(...bs)} bis ${Math.max(...bs)}). Vielleicht ein anderes Deck wählen.</b></p>`:`<p class="hint">✓ Die Decks passen vom Power-Level zusammen.</p>`):''}<p class="hint">Bracket 1–5: Ziel aus dem Deckbuilder, sonst Ergebnis der Deck-Analyse, sonst grob geschätzt (≈).</p>`}
+function ltPowerBind(){const box=$('#ltpw');if(!box)return;
+ const setD=(nm,id)=>{const L=ltPL(),x=L.find(y=>y.name===nm);if(!x)return;x.deck=id;const cm=Object.values(col).find(e=>e.fo===id&&e.b==='cmd');if(id&&cm&&cm.c.i&&!/^data:/.test(x.img||''))x.img=cm.c.i.replace('/normal/','/art_crop/');ltPLSet(L);renderGame()};
+ box.onchange=e=>{const s=e.target.closest('[data-pdk]');if(s)setD(s.dataset.pdk,s.value)};
+ box.onclick=e=>{const b=e.target.closest('[data-prnd]');if(!b)return;const L=ltPL(),taken=new Set(L.filter(y=>y.name!==b.dataset.prnd&&ltSel().includes(y.name)&&y.deck).map(y=>y.deck)),cur=(L.find(y=>y.name===b.dataset.prnd)||{}).deck;if(cur)taken.add(cur);
+  const id=ltRandDeck(taken)||ltRandDeck(new Set());if(!id){alert('Keine Decks mit Karten vorhanden.');return}setD(b.dataset.prnd,id)}}
 function ltStats(){const H=lsj('mtg-lthist',[]);if(!H.length)return'';const P=new Map(),D=new Map();
  for(const g of H)for(const x of g.p){const a=P.get(x.n)||{g:0,w:0,tt:0,tc:0};a.g++;if(x.n===g.w)a.w++;a.tt+=x.tt||0;a.tc+=x.tc||0;P.set(x.n,a);if(x.d){const b=D.get(x.d)||{g:0,w:0};b.g++;if(x.n===g.w)b.w++;D.set(x.d,b)}}
  const srt=M=>[...M].sort((a,b)=>b[1].w/b[1].g-a[1].w/a[1].g||b[1].g-a[1].g),pc=a=>Math.round(a.w/a.g*100)+' %';
@@ -2795,11 +2832,11 @@ $('#ltmm').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a
  if(a==='turn'){if(G.turn>=0){ltTurnEnd();G.turn=-1}else{G.turn=G.first>=0?G.first:0;G.ts=Date.now();G.tn=1;G.t0=G.turn}ltSave();ltDraw()}
  if(a==='mon')ltChoose('👑 Wer ist Monarch?',i=>{G.mon=G.mon===i?-1:i;ltSave();ltDraw();if(G.mon===i)ltMsg('👑 '+G.p[i].name)},G.mon);
  if(a==='ini')ltChoose('🏰 Wer hat die Initiative?',i=>{G.ini=G.ini===i?-1:i;ltSave();ltDraw();if(G.ini===i)ltMsg('🏰 '+G.p[i].name)},G.ini);
- if(a==='win')ltChoose('🏆 Wer hat gewonnen?',i=>{ltRecord(i);ltMsg('🏆 '+G.p[i].name+' gewinnt!')},-1)};
+ if(a==='win')ltChoose('🏆 Wer hat gewonnen?',i=>{ltRecord(i);ltMsg('🏆 '+G.p[i].name+' gewinnt!');setTimeout(ltNightToast,2500)},-1)};
 function ltChoose(t,cb,on){const w=$('#ltws');w.innerHTML=`<b>${esc(t)}</b>${G.p.map((p,i)=>`<button data-w="${i}"><i class="ltdot" style="${bgi(p.img||solid(p.col))}"></i>${esc(p.name)}${on===i?' ✓':''}</button>`).join('')}<button data-w="-1">Abbrechen</button>`;w.hidden=false;
  w.onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;w.hidden=true;const i=+b.dataset.w;if(i>=0)cb(i)}}
 function ltRecord(w){if(!G)return;if(G.turn>=0)ltTurnEnd(true);const H=lsj('mtg-lthist',[]);if(G.rec)H.shift(); // nochmal eingetragen: letzten Eintrag ersetzen
- G.rec=1;ltSave();H.unshift({t:Date.now(),dur:Date.now()-(G.t||Date.now()),w:G.p[w].name,p:G.p.map(p=>({n:p.name,d:p.deck&&ct[p.deck]?ct[p.deck].n:'',l:p.life,tt:p.tt||0,tc:p.tc||0}))});lss('mtg-lthist',H.slice(0,300))}
+ G.rec=1;ltSave();H.unshift({nt:(lsj('mtg-ltnight',null)||{}).t||0,t:Date.now(),dur:Date.now()-(G.t||Date.now()),w:G.p[w].name,p:G.p.map(p=>({n:p.name,d:p.deck&&ct[p.deck]?ct[p.deck].n:'',l:p.life,tt:p.tt||0,tc:p.tc||0}))});lss('mtg-lthist',H.slice(0,300))}
 function ltOrder(){ // Spieler im Uhrzeigersinn um den Tisch, nach Lage der Felder auf dem Bildschirm
  const g=$('#ltg').getBoundingClientRect(),cx=g.left+g.width/2,cy=g.top+g.height/2;
  return[...document.querySelectorAll('#ltg .ltc')].map(c=>{const r=c.getBoundingClientRect();return{i:+c.dataset.i,a:Math.atan2(r.top+r.height/2-cy,r.left+r.width/2-cx)}}).sort((x,y)=>x.a-y.a).map(x=>x.i)}
@@ -2823,7 +2860,7 @@ function ltOut(i){const p=G.p[i],j=p.cd.findIndex(x=>x>=21),lost=p.life<=0||p.po
  const t=ltPick(p.poison>=10?LTQ.poison:j>=0?LTQ.cd:LTQ.life).replace(/\{n\}/g,p.name).replace(/\{c\}/g,j>=0?G.p[j].name:'');
  ltMsg('💀 '+t,{quip:1,rot,ms:5000});try{navigator.vibrate&&navigator.vibrate([60,60,120])}catch(e){}
  const alive=G.p.map((q,k)=>k).filter(k=>!G.p[k].out);
- if(alive.length===1&&G.n>1&&!G.rec)ltRecord(alive[0]);if(alive.length===1&&G.n>1)setTimeout(()=>{const w=alive[0],wr=+((document.querySelector(`#ltg .ltc[data-i="${w}"] .lti`)||{dataset:{}}).dataset.r||0);ltMsg('🏆 '+ltPick(LTW).replace(/\{n\}/g,G.p[w].name),{quip:1,rot:wr,ms:5000})},5200)}
+ if(alive.length===1&&G.n>1&&!G.rec){ltRecord(alive[0]);setTimeout(ltNightToast,10500)}if(alive.length===1&&G.n>1)setTimeout(()=>{const w=alive[0],wr=+((document.querySelector(`#ltg .ltc[data-i="${w}"] .lti`)||{dataset:{}}).dataset.r||0);ltMsg('🏆 '+ltPick(LTW).replace(/\{n\}/g,G.p[w].name),{quip:1,rot:wr,ms:5000})},5200)}
 $('#ltmsg').onclick=()=>$('#ltmsg').hidden=true;
 function ltPlayer(i){const p=G.p[i],decks=Object.entries(ct).filter(([,o])=>o.k==='d');
  const ctr=(k,l)=>`<div class="ltr"><span>${l}</span><button data-c="${k}" data-v="-1">−</button><b>${k.startsWith('cd')?p.cd[+k.slice(2)]:p[k]}</b><button data-c="${k}" data-v="1">+</button></div>`;
