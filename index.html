@@ -93,8 +93,8 @@ dialog{width:100vw;max-width:100vw;max-height:100dvh;border-radius:0;border:0}
 .list .card.sel::after,.list .card .fd{display:none}
 .fd{position:absolute;right:4px;top:4px;max-width:70%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#000b;color:#fff;font:600 10px var(--ff);padding:1px 6px;border-radius:8px;font-style:normal}
 .card.sel .fd{right:34px}
-#sbar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--pn);border-top:2px solid var(--ac);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-#sbar[hidden]{display:none}body.selm main{padding-bottom:170px}
+#sbar,#dsbar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--pn);border-top:2px solid var(--ac);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#sbar[hidden],#dsbar[hidden]{display:none}#dsbar b{margin-right:-4px}.fi.dsel{outline:3px solid var(--ac);outline-offset:-1px}.fi.dsel:after{content:'✓';position:absolute;top:8px;left:10px;width:24px;height:24px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}.dsm .fi[data-c]:not(.dsel){opacity:.7}.fi.lp{transform:scale(.97);transition:transform 1s}#main .fi{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body.selm main{padding-bottom:170px}
 @media(max-width:640px){body.selm .acts{display:none}#sto{flex:1;min-width:140px}}
 .grid.big{grid-template-columns:repeat(auto-fill,minmax(220px,250px))}.hint{color:var(--mu);font-size:13px;margin:8px 0}
 body.dk.list .card{grid-template-columns:44px 1fr 150px 80px}body.dk.list .card .lq.x{display:none}
@@ -193,7 +193,7 @@ dialog::backdrop{background:rgba(5,15,14,.55);-webkit-backdrop-filter:blur(3px);
 .fgrid{gap:14px}.chd{padding:16px 0 6px}.chd.cl{border-radius:16px;padding:14px 16px}
 .seg{border-radius:10px;padding:3px;gap:3px;background:var(--bg)}.seg button{border-radius:8px;padding:6px 14px;background:none}
 .empty{padding:80px 20px}.empty h2{font-size:22px;margin-bottom:6px}
-#sbar{left:12px;right:12px;bottom:12px;border:1px solid var(--ac);border-radius:16px;box-shadow:var(--sh)}
+#sbar,#dsbar{left:12px;right:12px;bottom:12px;border:1px solid var(--ac);border-radius:16px;box-shadow:var(--sh)}
 .sg,.pcard{border-radius:16px}
 .vw{border-radius:16px}
 .gd{border:0;border-radius:4.5%;box-shadow:0 0 0 9999px rgba(0,0,0,.35);transition:box-shadow .2s}
@@ -318,7 +318,7 @@ dialog.sheet{background:var(--bg);border:0;border-left:1px solid var(--ln);borde
 .sh{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
 .av{background:var(--pn2);color:var(--tx);border:1px solid var(--ln2)}#pf:hover{border-color:var(--tx)}
 .mm{background:var(--pn2);border:1px solid var(--ln)}.mm button:hover,.mm button:focus-visible{background:var(--hov2)}
-#sbar{background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--ln2)}
+#sbar,#dsbar{background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--ln2)}
 .sst,#sres{background:var(--bg);border-color:var(--ln)}
 @media(max-width:640px){
  header{background:var(--bg);padding:12px 16px}
@@ -406,7 +406,7 @@ section{margin-top:18px}
 /* Seitenleiste und Fenster */
 .sg,.pcard{border-radius:18px}
 dialog{border-radius:24px}
-#sbar{border-radius:999px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);padding:8px 10px 8px 20px}
+#sbar,#dsbar{border-radius:999px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);padding:8px 10px 8px 20px}
 #sbar #smsg:empty{display:none}
 @media(max-width:640px){
  header{padding:12px 16px;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none} /* Unschärfe würde die feste Aktionsleiste an die Kopfzeile binden */
@@ -415,7 +415,7 @@ dialog{border-radius:24px}
  .bar{padding:14px 16px 4px}main{padding:0 16px calc(110px + env(safe-area-inset-bottom))}
  .fgrid{grid-template-columns:1fr;gap:10px}
  .acts{border-radius:999px;padding:6px}.acts button{border-radius:999px;min-height:46px}
- #sbar{border-radius:20px;left:12px;right:12px;transform:none;width:auto}
+ #sbar,#dsbar{border-radius:20px;left:12px;right:12px;transform:none;width:auto}
  dialog:not(.sheet){border-radius:24px 24px 0 0}
 }
 /* Deck-Analyse */
@@ -571,7 +571,7 @@ dialog.ana{width:min(560px,100vw)}
 <button id="vw">Listenansicht</button></div></div>
 </div>
 <main id="main"></main>
-<div id="sbar" hidden><b id="sc2">0</b><span>ausgewählt</span><button id="sall">Alle angezeigten</button><button id="snone">Keine</button><select id="sto" aria-label="Ziel"></select><button class="pri" id="smv">In Ordner einfügen</button><button id="sx">Fertig</button><span id="smsg" style="flex-basis:100%;color:var(--mu);font-size:13px"></span></div>
+<div id="dsbar" hidden><b id="dsc">0</b><span>ausgewählt</span><button id="dsa">Alle</button><button class="pri" id="dsadd">＋ Zur Sammlung</button><button id="dsrem">− Aus Sammlung</button><button id="dsx">Fertig</button><span id="dss" style="flex-basis:100%;color:var(--mu);font-size:13px"></span></div><div id="sbar" hidden><b id="sc2">0</b><span>ausgewählt</span><button id="sall">Alle angezeigten</button><button id="snone">Keine</button><select id="sto" aria-label="Ziel"></select><button class="pri" id="smv">In Ordner einfügen</button><button id="sx">Fertig</button><span id="smsg" style="flex-basis:100%;color:var(--mu);font-size:13px"></span></div>
 
 <dialog id="imp"><div class="dl"><div style="width:100%">
 <h2 id="imh">Karten importieren</h2>
@@ -738,7 +738,7 @@ function stats(){ // Wertanzeige oben passt zum Reiter: Sammlung, alle Deckliste
  $('#stats').innerHTML=a.length||d.length?`<span class="sv"><small>Gesamtwert ca.</small> <b>${eur(av+dv)}</b></span><span class="sd">${a.length?`Sammlung: ${n} ${n===1?'Karte':'Karten'}, ${eur(av)}`:'Sammlung leer'}${dn?`${a.length?' · ':', '}dazu ${dn} ${dn===1?'Karte':'Karten'} nur in Decklisten: ${eur(dv)}`:d.length?' · Decklisten-Karten sind alle in der Sammlung':''}${miss?`, ${miss} ohne Preis`:''}${!FX&&CUR[reg]!==(EUSRC.has(reg)?'EUR':'USD')?', Wechselkurse werden geladen …':''}</span>`:'';
 }
 function bindHead(){
- document.querySelectorAll('#main .fi').forEach(el=>el.onclick=e=>{if(el.dataset.c==='__all'){tab='sam';cur='';render();return}if(e.target.closest('.fvb')){const o=ct[el.dataset.c];o.fav=!o.fav;save();render();return}cur=el.dataset.c;tab=ct[cur].k==='d'?'dek':'ord';render()});
+ document.querySelectorAll('#main .fi').forEach(el=>el.onclick=e=>{if(el.dataset.lp){delete el.dataset.lp;return}if(dsOn()){if(!e.target.closest('.fvb'))dsToggle(el.dataset.c);return}if(el.dataset.c==='__all'){tab='sam';cur='';render();return}if(e.target.closest('.fvb')){const o=ct[el.dataset.c];o.fav=!o.fav;save();render();return}cur=el.dataset.c;tab=ct[cur].k==='d'?'dek':'ord';render()});
  if($('#bk2'))$('#bk2').onclick=()=>{cur='';if(tab==='sam')tab='ord';render()};
  if($('#dv1')){$('#dv1').onclick=()=>{dView='grid';try{localStorage.setItem('mtg-dv',dView)}catch(x){}render()};$('#dv2').onclick=()=>{dView='text';try{localStorage.setItem('mtg-dv',dView)}catch(x){}render()}}
  if($('#cmdp'))$('#cmdp').onclick=()=>{cmdPick=!cmdPick;render()};
@@ -764,12 +764,12 @@ function renderLists(){
  const isF=tab==='ord',items=Object.entries(ct).filter(([,x])=>x.k===(isF?'f':'d')&&(!favL||x.fav)).sort((a,b)=>(b[1].fav?1:0)-(a[1].fav?1:0)),cn=id=>Object.values(col).filter(e=>e.fo===id);
  const own0=Object.values(col).filter(own),allTile=isF&&!favL?fiTile('__all',{k:'all'},`<b>Komplette Sammlung</b><small>${own0.reduce((t,e)=>t+e.q,0)} Karten${own0.length?' · '+eur(own0.reduce((t,e)=>t+price(e)*e.q,0)):''}</small><small>Alle Karten, auch die in Ordnern und besessenen Decks</small>`,undefined,' all'):'';
  const addTile=`<button class="fadd" id="${isF?'mk':'mkd'}"><span>+</span>${isF?'Neuer Ordner':'Decklist einfügen'}</button>`+(isF?'':`<button class="fadd" id="mkp"><span>📦</span>Precon hinzufügen</button>`);
- $('#main').innerHTML=`<section>${isF?dupHtml():''}<div class="lhd"><h2>${isF?'Sammlung':'Meine Decklisten'}</h2>${isF?'<button id="xst" class="pill">📊 Statistik</button>':'<button id="dsel" class="pill">☑ Mehrere auswählen</button>'}<button id="fvo" class="pill${favL?' on':''}">${favL?'★ Alle zeigen':'★ Nur Favoriten'}</button></div><div class="fgrid">${allTile}${items.map(([id,x])=>{const l=cn(id),v=l.filter(e=>e.b!=='maybe').reduce((t,e)=>t+price(e)*e.q,0);return fiTile(id,x,`<b>${esc(x.n)}${mcIcons(x)}${x.k==='d'&&x.own?' ✓':''}${x.k==='d'&&rpHas(id)?' 🎲':''}</b><small>${l.reduce((t,e)=>t+e.q,0)} Karten${v?' · '+eur(v):''}${x.k==='d'&&x.p&&ct[x.p]?' · in '+esc(ct[x.p].n):''}</small>${(()=>{const m=l.find(e=>e.b==='cmd');return m?`<small translate="no">★ ${esc(m.c.d||m.c.n)}</small>`:''})()}`,!!x.fav)}).join('')}${favL&&!items.length&&isF?'<p class="empty">Noch nichts vorhanden.</p>':addTile}</div></section>`;
+ $('#main').innerHTML=`<section>${isF?dupHtml():''}<div class="lhd"><h2>${isF?'Sammlung':'Meine Decklisten'}</h2>${isF?'<button id="xst" class="pill">📊 Statistik</button>':''}<button id="fvo" class="pill${favL?' on':''}">${favL?'★ Alle zeigen':'★ Nur Favoriten'}</button></div><div class="fgrid">${allTile}${items.map(([id,x])=>{const l=cn(id),v=l.filter(e=>e.b!=='maybe').reduce((t,e)=>t+price(e)*e.q,0);return fiTile(id,x,`<b>${esc(x.n)}${mcIcons(x)}${x.k==='d'&&x.own?' ✓':''}${x.k==='d'&&rpHas(id)?' 🎲':''}</b><small>${l.reduce((t,e)=>t+e.q,0)} Karten${v?' · '+eur(v):''}${x.k==='d'&&x.p&&ct[x.p]?' · in '+esc(ct[x.p].n):''}</small>${(()=>{const m=l.find(e=>e.b==='cmd');return m?`<small translate="no">★ ${esc(m.c.d||m.c.n)}</small>`:''})()}`,!!x.fav)}).join('')}${favL&&!items.length&&isF?'<p class="empty">Noch nichts vorhanden.</p>':addTile}</div></section>`;
  if($('#mk'))$('#mk').onclick=()=>fColors('');
  if($('#mkd'))$('#mkd').onclick=()=>openImp('new');
  if($('#mkp'))$('#mkp').onclick=()=>{const q=(prompt(tr('Welches Precon hast du? Commander oder Deckname, z. B. „Cloud, Ex-SOLDIER“'))||'').trim();if(q)preconAsk(q)};
  if($('#xst'))$('#xst').onclick=openStats;
- if($('#dsel'))$('#dsel').onclick=()=>dSel();
+ dsBind();
  if($('#dupfix'))$('#dupfix').onclick=dupFix;
  if($('#lclr'))$('#lclr').onclick=looseClear;
  bindHead();
@@ -968,7 +968,7 @@ function bindBld(id){
   if(c){bMsg=tr('Commander gesetzt:')+' '+(s.d||s.n);bRes=[];bQ='';bCat='ramp';bSearch()}else{bMsg=tr('Ins Deck gelegt:')+' '+(s.d||s.n);render()}};
 }
 
-function render(){
+function render(){if(typeof dsBar==='function'&&DS&&!(tab==='dek'&&!cur)){DS=null;dsBar()}
  stats();{const hr=document.querySelector('[data-fg="has"]');if(hr)hr.hidden=!(tab==='dek'&&cur&&ct[cur])} // Filter „In Sammlung/Fehlt“ nur in Decklisten
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='ord'?!['dek','want','bld'].includes(tab):b.dataset.t===tab)); // Reiter Sammlung: komplette Sammlung und Ordner
  if(tab==='want'||tab==='bld'||tab==='game'){cur='';cmdPick=false;if(selMode){selMode=false;sel.clear();document.body.classList.remove('selm')}$('#sbar').hidden=true;$('#bar').style.display='none';return tab==='want'?renderWant():tab==='game'?renderGame():renderBld()}
@@ -2868,16 +2868,25 @@ function rpHtml(){const P=rpGet(),d=rpLast&&ct[rpLast]?rpLast:'',cm=d&&Object.va
  return`<h3 class="bh">🎲 Zufallsdeck</h3><p class="hint">${P.length?`Gezogen wird aus ${P.length} ${P.length===1?'Deck':'Decks'} im Pool. Lange nicht gespielte kommen öfter dran.`:'Der Pool ist leer. Wähle aus, welche Decks drin sein sollen, oder nimm Decks über ⋯ in der Decklist auf.'}</p>
 ${d?`<div class="ltnight" style="display:flex;gap:10px;align-items:center">${im?`<img alt="" src="${esc(im)}" style="width:72px;height:54px;object-fit:cover;border-radius:8px">`:''}<div style="flex:1;min-width:0"><b translate="no">${esc(ct[d].n)}</b>${cm?`<br><small translate="no">${esc(cm.c.d||cm.c.n)}</small>`:''}</div><button class="ltsm" id="rpopen">Öffnen</button></div>`:''}
 <div class="row"><button class="pri" id="rpgo"${P.length?'':' disabled'}>${d?'🎲 Nochmal':'🎲 Zufallsdeck ziehen'}</button><button id="rped">Pool bearbeiten (${P.length})</button></div>`}
-// ===== Mehrere Decks auf einmal in die Sammlung aufnehmen / herausnehmen =====
-function dSel(pre){const D=Object.entries(ct).filter(([,o])=>o.k==='d').sort((a,b)=>a[1].n.localeCompare(b[1].n)),S=new Set(pre||[]),cnt=id=>Object.values(col).filter(e=>e.fo===id&&e.b!=='maybe').reduce((t,e)=>t+e.q,0);
- if(!D.length){xOpen('Decks auswählen','<p class="hint">Noch keine Decklisten vorhanden.</p>');return}
- xOpen('Decks auswählen',`<p class="hint">Decks anhaken und dann gemeinsam in die Sammlung aufnehmen oder herausnehmen. ✓ = zählt schon zur Sammlung.</p><div class="row"><button class="ltsm" id="dsa">Alle</button><button class="ltsm" id="dsn">Keine</button><button class="ltsm" id="dso">Nur fehlende</button></div><div id="dsl" style="display:grid;gap:8px;margin:10px 0">${D.map(([id,o])=>`<label class="ck"><input type="checkbox" data-ds="${id}"${S.has(id)?' checked':''}> <span translate="no">${esc(o.n)}</span> <small>${cnt(id)} Karten${o.own?' · ✓ in der Sammlung':''}</small></label>`).join('')}</div><p class="hint" id="dss" aria-live="polite"></p><div class="row"><button class="pri" id="dsadd">＋ Zur Sammlung hinzufügen</button><button id="dsrem">− Aus der Sammlung nehmen</button></div>`);
- const sel=()=>[...$('#dsl').querySelectorAll('[data-ds]:checked')].map(x=>x.dataset.ds),upd=()=>{const L=sel();$('#dss').textContent=L.length?`${L.length} ausgewählt · ${L.filter(id=>!ct[id].own).length} noch nicht in der Sammlung`:'Nichts ausgewählt';$('#dsadd').disabled=!L.some(id=>!ct[id].own);$('#dsrem').disabled=!L.some(id=>ct[id].own)};
- const all=v=>{$('#dsl').querySelectorAll('[data-ds]').forEach(x=>x.checked=v(x.dataset.ds));upd()};
- $('#dsl').onchange=upd;$('#dsa').onclick=()=>all(()=>true);$('#dsn').onclick=()=>all(()=>false);$('#dso').onclick=()=>all(id=>!ct[id].own);
- const go=v=>{const L=sel().filter(id=>!!ct[id].own!==v);if(!L.length)return;if(!v&&!confirm(`${L.length} Deck(s) aus der Sammlung nehmen? Die Decklisten bleiben, die Karten zählen dann nicht mehr als Besitz.`))return;
-  for(const id of L)if(v)ct[id].own=true;else delete ct[id].own;save();render();dSel(sel());$('#dss').textContent=`${L.length} Deck(s) ${v?'zur Sammlung hinzugefügt':'aus der Sammlung genommen'}.`};
- $('#dsadd').onclick=()=>go(true);$('#dsrem').onclick=()=>go(false);upd()}
+// ===== Mehrere Decks auswählen (1 s gedrückt halten) und gemeinsam in die Sammlung aufnehmen / herausnehmen =====
+let DS=null;
+function dsOn(){return DS&&tab==='dek'&&!cur}
+function dsBar(){const on=dsOn();if(!on&&DS)DS=null;$('#dsbar').hidden=!on;document.body.classList.toggle('selm',!!on||!$('#sbar').hidden);const m=$('#main .fgrid');if(m)m.classList.toggle('dsm',!!on);if(!on)return;
+ const L=[...DS];$('#dsc').textContent=L.length;$('#dsadd').disabled=!L.some(id=>ct[id]&&!ct[id].own);$('#dsrem').disabled=!L.some(id=>ct[id]&&ct[id].own);
+ document.querySelectorAll('#main .fi[data-c]').forEach(el=>el.classList.toggle('dsel',DS.has(el.dataset.c)))}
+function dsToggle(id){if(!ct[id]||ct[id].k!=='d')return;DS.has(id)?DS.delete(id):DS.add(id);$('#dss').textContent='';dsBar()}
+function dsGo(v){const L=[...DS].filter(id=>ct[id]&&!!ct[id].own!==v);if(!L.length)return;if(!v&&!confirm(`${L.length} Deck(s) aus der Sammlung nehmen? Die Decklisten bleiben, die Karten zählen dann nicht mehr als Besitz.`))return;
+ for(const id of L)if(v)ct[id].own=true;else delete ct[id].own;save();render();$('#dss').textContent=`${L.length} Deck(s) ${v?'zur Sammlung hinzugefügt':'aus der Sammlung genommen'}.`}
+$('#dsa').onclick=()=>{const A=Object.keys(ct).filter(id=>ct[id].k==='d'&&(!favL||ct[id].fav));if(A.every(id=>DS.has(id)))DS.clear();else A.forEach(id=>DS.add(id));dsBar()};
+$('#dsadd').onclick=()=>dsGo(true);$('#dsrem').onclick=()=>dsGo(false);$('#dsx').onclick=()=>{DS=null;dsBar()};
+function dsBind(){ // langes Drücken auf eine Deck-Kachel startet die Auswahl
+ document.querySelectorAll('#main .fi[data-c]').forEach(el=>{const id=el.dataset.c;if(!ct[id]||ct[id].k!=='d')return;let t=0,x0=0,y0=0;
+  const stop=()=>{clearTimeout(t);t=0;el.classList.remove('lp')};
+  el.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('.fvb'))return;x0=e.clientX;y0=e.clientY;el.classList.add('lp');t=setTimeout(()=>{t=0;el.classList.remove('lp');el.dataset.lp=1;if(!DS)DS=new Set();DS.add(id);$('#dss').textContent='';try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}dsBar()},1000)});
+  el.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)stop()});
+  ['pointerup','pointercancel','pointerleave'].forEach(k=>el.addEventListener(k,stop));
+  el.addEventListener('contextmenu',e=>e.preventDefault())});
+ dsBar()}
 function rpEdit(){const D=Object.entries(ct).filter(([,o])=>o.k==='d').sort((a,b)=>a[1].n.localeCompare(b[1].n));
  xOpen('🎲 Zufallspool',D.length?`<p class="hint">Haken setzen = Deck kann gezogen werden.</p><div class="row"><button class="ltsm" id="rpall">Alle</button><button class="ltsm" id="rpnone">Keine</button></div><div id="rplist">${D.map(([id,o])=>`<label class="ck"><input type="checkbox" data-rp="${id}"${rpHas(id)?' checked':''}> <span translate="no">${esc(o.n)}</span></label>`).join('')}</div>`:'<p class="hint">Noch keine Decklisten vorhanden.</p>');
  const upd=()=>{if(tab==='game')renderGame()};
