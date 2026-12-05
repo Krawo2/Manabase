@@ -2659,7 +2659,7 @@ let G=lsj('mtg-game',null),ltLock=null;
 const ltSave=()=>lss('mtg-game',G);
 const ltSort=L=>L.sort((x,y)=>x.name.localeCompare(y.name,'de',{sensitivity:'base'}));
 const ltPL=()=>ltSort(lsj('mtg-ltpl',[])); // Spielerliste immer alphabetisch
-function ltRemember(p){if(!p.name||/^Spieler \d+$/.test(p.name))return;const L=ltPL(),x={name:p.name,col:p.col,img:p.img||'',deck:p.deck||''},k=L.findIndex(y=>y.name.toLowerCase()===p.name.toLowerCase());if(k>=0)L[k]=x;else L.push(x);ltPLSet(L)} // Name, Farbe und Artwork bleiben gespeichert
+function ltRemember(p){if(!p.name||/^Spieler \d+$/.test(p.name))return;const L=ltPL(),k=L.findIndex(y=>y.name.toLowerCase()===p.name.toLowerCase()),x={...(k>=0?L[k]:{}),name:p.name,col:p.col,img:p.img||'',deck:p.deck||''};if(k>=0)L[k]=x;else L.push(x);ltPLSet(L)} // Name, Farbe und Artwork bleiben gespeichert
 function ltMk(x,i,n,life){return{name:(x&&x.name)||'Spieler '+(i+1),col:(x&&x.col)||LTC[i%LTC.length],img:(x&&x.img)||'',deck:(x&&x.deck)||'',life,poison:0,energy:0,exp:0,tax:0,cd:Array(n).fill(0)}}
 function ltNew(n,life,list){const old=list||(G&&G.p)||ltPL();if(list)n=list.length;for(const k in ltPage)delete ltPage[k];G={n,life,t:Date.now(),first:-1,p:Array.from({length:n},(_,i)=>ltMk(old[i],i,n,life))};ltSave()}
 const ltSel=()=>lsj('mtg-ltsel',[]),ltSelSet=v=>lss('mtg-ltsel',v);
@@ -2690,7 +2690,7 @@ ${G.n<6?`<h3 class="sh">Hinzufügen</h3>${L.length?`<div class="ltlist">${L.map(
   if(a){ltAddP(L[+a.dataset.ad]);ltManage()}};
  if($('#ltmf'))$('#ltmf').onsubmit=e=>{e.preventDefault();const nm=$('#ltmn').value.trim();if(!nm)return;const x={name:nm,col:LTC[G.n%LTC.length],img:'',deck:''};ltAddP(x);ltRemember(G.p[G.n-1]);ltManage()}}
 const ltH={n:0,l:0};
-function renderGame(){
+function renderGame(){ltDeckMigrate();
  const L=ltPL(),sel=ltSel().filter(nm=>L.some(x=>x.name===nm));if(!ltH.n){ltH.n=G?G.n:4;ltH.l=G?G.life:40}
  const useSel=sel.length>=2;
  $('#main').innerHTML=`<div class="lthome">
@@ -2699,7 +2699,7 @@ ${ltNightHtml()}${ltStats()}
 <h3 class="bh">Neues Spiel</h3>
 <p class="hint">Spielerliste: antippen, wer mitspielt. Aufs runde Bild tippen, um ein eigenes Bild hochzuladen.</p>
 <form id="ltaddf" class="srch"><input id="ltaddn" placeholder="Name eintragen" maxlength="20" aria-label="Spieler zur Liste hinzufügen"><button class="pri">Hinzufügen</button></form>
-${L.length?`<div class="ltlist" id="ltlist">${L.map((x,k)=>{const on=sel.includes(x.name),pos=sel.indexOf(x.name)+1;return`<div class="ltli${on?' on':''}"><label class="ltav" style="${bgi(x.img||solid(x.col))}" aria-label="Bild für ${esc(x.name)} hochladen"><input type="file" accept="image/*" hidden data-up="${k}"></label><button class="ltin" data-sel="${k}"><b translate="no">${esc(x.name)}</b><small>${on?'Im Spiel · Platz '+pos:'Nicht dabei'}</small></button>${x.img?`<button class="ltsm" data-noimg="${k}">Bild entfernen</button>`:''}<button class="ltsm" data-del="${k}" aria-label="${esc(x.name)} aus der Liste löschen">✕</button></div>`}).join('')}</div>`:'<p class="hint">Noch keine Spieler gespeichert.</p>'}
+${L.length?`<div class="ltlist" id="ltlist">${L.map((x,k)=>{const on=sel.includes(x.name),pos=sel.indexOf(x.name)+1;return`<div class="ltli${on?' on':''}"><label class="ltav" style="${bgi(x.img||solid(x.col))}" aria-label="Bild für ${esc(x.name)} hochladen"><input type="file" accept="image/*" hidden data-up="${k}"></label><button class="ltin" data-sel="${k}"><b translate="no">${esc(x.name)}</b><small>${on?'Im Spiel · Platz '+pos:'Nicht dabei'} · ${(x.dl||[]).length} ${(x.dl||[]).length===1?'Deck':'Decks'}</small></button><button class="ltsm" data-dks="${esc(x.name)}">Decks</button>${x.img?`<button class="ltsm" data-noimg="${k}">Bild entfernen</button>`:''}<button class="ltsm" data-del="${k}" aria-label="${esc(x.name)} aus der Liste löschen">✕</button></div>`}).join('')}</div>`:'<p class="hint">Noch keine Spieler gespeichert.</p>'}
 ${useSel?`<p class="hint">${Math.min(sel.length,6)} Spieler ausgewählt${sel.length>6?' (nur die ersten 6 spielen)':''}.</p>`:`<p class="hint">Spieler${sel.length===1?' (mindestens 2 auswählen, sonst zählt die Anzahl hier)':''}</p><div class="bchips" id="ltn">${[2,3,4,5,6].map(n=>`<button class="bchip${ltH.n===n?' on pri':''}" data-n="${n}">${n}</button>`).join('')}</div>`}
 ${ltPowerHtml(sel)}<p class="hint">Startleben</p><div class="bchips" id="ltl">${[20,30,40].map(n=>`<button class="bchip${ltH.l===n?' on pri':''}" data-l="${n}">${n}${n===40?' (Commander)':n===20?' (Standard)':''}</button>`).join('')}</div>
 <button class="pri ltgo" id="ltstart">Spiel starten</button>
@@ -2709,12 +2709,13 @@ ${ltPowerHtml(sel)}<p class="hint">Startleben</p><div class="bchips" id="ltl">${
  $('#ltaddf').onsubmit=e=>{e.preventDefault();const nm=$('#ltaddn').value.trim();if(!nm)return;const L2=ltPL();if(!L2.some(x=>x.name.toLowerCase()===nm.toLowerCase())){L2.push({name:nm,col:LTC[L2.length%LTC.length],img:'',deck:''});ltPLSet(L2)}
   const S=ltSel();if(!S.includes(nm))S.push(nm);ltSelSet(S);renderGame()};
  if($('#ltlist')){
+  $('#ltlist').addEventListener('click',e=>{const b=e.target.closest('[data-dks]');if(b)ltDeckMan(b.dataset.dks)});
   $('#ltlist').onclick=e=>{const sb=e.target.closest('[data-sel]'),nb=e.target.closest('[data-noimg]'),db=e.target.closest('[data-del]'),L2=ltPL();
    if(sb){const nm=L2[+sb.dataset.sel].name,S=ltSel().filter(x=>L2.some(y=>y.name===x));const k=S.indexOf(nm);if(k>=0)S.splice(k,1);else S.push(nm);ltSelSet(S);renderGame()}
-   if(nb){L2[+nb.dataset.noimg].img='';L2[+nb.dataset.noimg].deck='';ltPLSet(L2);renderGame()}
+   if(nb){L2[+nb.dataset.noimg].img='';ltPLSet(L2);renderGame()}
    if(db){const x=L2[+db.dataset.del];if(!confirm(`${x.name} aus der Spielerliste löschen?`))return;L2.splice(+db.dataset.del,1);ltPLSet(L2);ltSelSet(ltSel().filter(n=>n!==x.name));renderGame()}};
-  $('#ltlist').onchange=async e=>{const f=e.target.closest('[data-up]');if(!f||!f.files[0])return;try{const img=await ltImg(f.files[0]),L2=ltPL();L2[+f.dataset.up].img=img;L2[+f.dataset.up].deck='';ltPLSet(L2);
-   if(G)G.p.forEach(p=>{if(p.name===L2[+f.dataset.up].name){p.img=img;p.deck=''}}),ltSave();renderGame()}catch(x){alert('Bild konnte nicht geladen werden.')}}}
+  $('#ltlist').onchange=async e=>{const f=e.target.closest('[data-up]');if(!f||!f.files[0])return;try{const img=await ltImg(f.files[0]),L2=ltPL();L2[+f.dataset.up].img=img;ltPLSet(L2);
+   if(G)G.p.forEach(p=>{if(p.name===L2[+f.dataset.up].name){p.img=img}}),ltSave();renderGame()}catch(x){alert('Bild konnte nicht geladen werden.')}}}
  $('#ltstart').onclick=()=>{if(G&&!confirm('Neues Spiel starten? Das laufende Spiel wird zurückgesetzt.'))return;
   const L2=ltPL(),S=ltSel().map(n=>L2.find(x=>x.name===n)).filter(Boolean).slice(0,6);
   if(S.length>=2)ltNew(S.length,ltH.l,S);else ltNew(ltH.n,ltH.l);ltOpen()};
@@ -2744,20 +2745,39 @@ function ltNightToast(){const N=lsj('mtg-ltnight',null);if(!N||!$('#lt').open)re
 function deckBr(id){const o=ct[id];if(!o)return null;if(o.br)return{b:+o.br,how:'Ziel aus dem Deckbuilder'};if(o.ab)return{b:o.ab,how:'laut Deck-Analyse'};
  const D=Object.values(col).filter(e=>e.fo===id&&e.b!=='side'&&e.b!=='maybe');if(!D.length)return null;const gc=D.filter(e=>e.c.gc).reduce((t,e)=>t+e.q,0);
  return{b:gc>=4?4:gc?3:2,how:'grob geschätzt nach Game Changern',est:1}}
-function ltLastPlayed(){const m=new Map();for(const g of lsj('mtg-lthist',[]))for(const x of g.p)if(x.d&&!m.has(x.d))m.set(x.d,g.t);return m} // Verlauf ist neueste zuerst
-function ltRandDeck(skip){const D=Object.entries(ct).filter(([id,o])=>o.k==='d'&&!skip.has(id)&&Object.values(col).some(e=>e.fo===id));if(!D.length)return'';
- const last=ltLastPlayed(),W=D.map(([id,o])=>{const t=last.get(o.n);return[id,t?1+Math.min(60,(Date.now()-t)/864e5):60]}),sum=W.reduce((a,x)=>a+x[1],0);
- let r=Math.random()*sum;for(const[id,w]of W){if((r-=w)<=0)return id}return W[W.length-1][0]} // lange nicht gespielt = höhere Chance
-function ltPowerHtml(sel){const L=ltPL(),P=sel.map(n=>L.find(x=>x.name===n)).filter(Boolean).slice(0,6),decks=Object.entries(ct).filter(([,o])=>o.k==='d');
- if(!P.length||!decks.length)return'';
- const br=P.map(x=>x.deck&&ct[x.deck]?deckBr(x.deck):null),bs=br.filter(Boolean).map(x=>x.b),spread=bs.length>=2?Math.max(...bs)-Math.min(...bs):0;
- return`<h3 class="bh">Decks am Tisch</h3><p class="hint">Deck pro Spieler wählen oder 🎲 würfeln (Decks, die lange nicht gespielt wurden, kommen öfter dran).</p><div id="ltpw">${P.map((x,k)=>{const b=br[k];return`<div class="ltpw"><b translate="no">${esc(x.name)}</b><select data-pdk="${esc(x.name)}" aria-label="Deck für ${esc(x.name)}"><option value="">Kein Deck</option>${decks.map(([id,o])=>`<option value="${id}"${x.deck===id?' selected':''}>${esc(o.n)}</option>`).join('')}</select><button class="ltsm" data-prnd="${esc(x.name)}" aria-label="Zufallsdeck für ${esc(x.name)}">🎲</button><span class="ltbr${b?' b'+b.b:''}" title="${b?esc(BN[b.b][0]+', '+b.how):'Kein Deck'}">${b?(b.est?'≈':'')+b.b:'–'}</span></div>`}).join('')}</div>
-${bs.length>=2?(spread>=2?`<p class="hint"><b class="xwarn">⚠ Großer Unterschied im Power-Level (Bracket ${Math.min(...bs)} bis ${Math.max(...bs)}). Vielleicht ein anderes Deck wählen.</b></p>`:`<p class="hint">✓ Die Decks passen vom Power-Level zusammen.</p>`):''}<p class="hint">Bracket 1–5: Ziel aus dem Deckbuilder, sonst Ergebnis der Deck-Analyse, sonst grob geschätzt (≈).</p>`}
+// Jeder Spieler hat seine eigene Deckliste: App-Decks (gehören genau einem Spieler) oder eigene Einträge mit Name, Commander und Bracket
+const ltProf=nm=>ltPL().find(x=>x.name.toLowerCase()===(nm||'').toLowerCase());
+function ltDecks(nm){const x=ltProf(nm);return((x&&x.dl)||[]).map(d=>d.app?(ct[d.app]&&ct[d.app].k==='d'?{k:d.app,n:ct[d.app].n,app:d.app}:null):{k:d.k,n:d.n,br:d.br,img:d.img,cmd:d.cmd}).filter(Boolean)}
+function ltDeckName(nm,k){if(!k)return'';const d=ltDecks(nm).find(d=>d.k===k);return d?d.n:ct[k]&&ct[k].k==='d'?ct[k].n:''}
+function ltDeckImg(d){if(d.app){const cm=Object.values(col).find(e=>e.fo===d.app&&e.b==='cmd');return cm&&cm.c.i?cm.c.i.replace('/normal/','/art_crop/'):''}return d.img||''}
+const ltDeckBr=d=>d.app?deckBr(d.app):d.br?{b:+d.br,how:'eigene Angabe'}:null;
+const ltOwners=()=>{const m=new Map();for(const x of ltPL())for(const d of x.dl||[])if(d.app&&!m.has(d.app))m.set(d.app,x.name);return m}; // App-Deck → Spieler
+function ltDeckMigrate(){const L=ltPL();if(L.every(x=>x.dl))return;const own=ltOwners(); // alte Profile: gewähltes App-Deck wird zum ersten eigenen Deck, wenn es noch niemandem gehört
+ for(const x of L)if(!x.dl){x.dl=[];if(x.deck&&ct[x.deck]&&ct[x.deck].k==='d'&&!own.has(x.deck)){x.dl.push({app:x.deck});own.set(x.deck,x.name)}else x.deck=''}ltPLSet(L)}
+function ltLastPlayed(nm){const m=new Map();for(const g of lsj('mtg-lthist',[]))for(const x of g.p)if(x.n===nm&&x.d&&!m.has(x.d))m.set(x.d,g.t);return m} // Verlauf ist neueste zuerst
+function ltRandDeck(nm,cur){let D=ltDecks(nm);if(D.length>1)D=D.filter(d=>d.k!==cur);if(!D.length)return null;
+ const last=ltLastPlayed(nm),W=D.map(d=>{const t=last.get(d.n);return[d,t?1+Math.min(60,(Date.now()-t)/864e5):60]}),sum=W.reduce((a,x)=>a+x[1],0);
+ let r=Math.random()*sum;for(const[d,w]of W){if((r-=w)<=0)return d}return W[W.length-1][0]} // lange nicht gespielt = höhere Chance
+function ltDeckMan(nm){ // Decks eines Spielers verwalten
+ const x=ltProf(nm);if(!x)return;const own=ltOwners(),D=ltDecks(nm),apps=Object.entries(ct).filter(([id,o])=>o.k==='d'&&!(x.dl||[]).some(d=>d.app===id));
+ xOpen(`Decks von ${nm}`,`${D.length?`<ul class="ltsl">${D.map((d,k)=>{const b=ltDeckBr(d);return`<li><span translate="no">${esc(d.n)}${d.app?' <small>(aus der App)</small>':d.cmd?` <small>(${esc(d.cmd)})</small>`:''}</span><span class="ltbr${b?' b'+b.b:''}">${b?(b.est?'≈':'')+b.b:'–'}</span><button class="ltsm" data-dr="${esc(d.k)}" aria-label="${esc(d.n)} entfernen">✕</button></li>`}).join('')}</ul>`:'<p class="hint">Noch keine Decks.</p>'}
+${apps.length?`<h3 class="sh">Deck aus der App zuordnen</h3><div class="row"><select id="ltdma" class="sl"><option value="">Deck wählen …</option>${apps.map(([id,o])=>`<option value="${id}"${own.has(id)?' disabled':''}>${esc(o.n)}${own.has(id)?' (gehört '+esc(own.get(id))+')':''}</option>`).join('')}</select></div><p class="hint">Ein App-Deck kann nur einem Spieler gehören. Zum Umhängen erst beim anderen Spieler entfernen.</p>`:''}
+<h3 class="sh">Eigenes Deck eintragen</h3><form id="ltdmf"><label class="fld">Name<input id="ltdmn" maxlength="40" placeholder="z. B. Atraxa Superfriends" required></label><label class="fld">Commander (optional, für das Bild)<input id="ltdmc" maxlength="80" placeholder="z. B. Atraxa"></label>
+<label class="fld">Bracket<select id="ltdmb" class="sl"><option value="">unbekannt</option>${[1,2,3,4,5].map(n=>`<option value="${n}">${n} · ${BN[n][0]}</option>`).join('')}</select></label><div class="row"><button class="pri">Deck hinzufügen</button></div><p class="hint" id="ltdms" aria-live="polite"></p></form>`);
+ const upd=f=>{const L=ltPL(),y=L.find(z=>z.name===x.name);if(!y)return;y.dl=y.dl||[];f(y);ltPLSet(L);ltDeckMan(nm);if(tab==='game')renderGame()};
+ $('#xdb').onclick=e=>{const b=e.target.closest('[data-dr]');if(!b)return;const k=b.dataset.dr;upd(y=>{y.dl=y.dl.filter(d=>(d.app||d.k)!==k);if(y.deck===k)y.deck=''})};
+ if($('#ltdma'))$('#ltdma').onchange=e=>{const id=e.target.value;if(!id||ltOwners().has(id))return;upd(y=>y.dl.push({app:id}))};
+ $('#ltdmf').onsubmit=async e=>{e.preventDefault();const n=$('#ltdmn').value.trim(),c=$('#ltdmc').value.trim(),br=$('#ltdmb').value;if(!n)return;let img='',cmd='';
+  if(c){$('#ltdms').textContent='Suche Commander …';try{const r=await fetch('https://api.scryfall.com/cards/named?fuzzy='+encodeURIComponent(c));if(r.ok){const d=await r.json();cmd=d.name;img=(d.image_uris||((d.card_faces||[])[0]||{}).image_uris||{}).art_crop||''}}catch(x){}}
+  upd(y=>y.dl.push({k:'c'+Date.now().toString(36),n,cmd,img,br}))}}
+function ltPowerHtml(sel){const P=sel.map(n=>ltProf(n)).filter(Boolean).slice(0,6);if(!P.length)return'';
+ const br=P.map(x=>{const d=ltDecks(x.name).find(d=>d.k===x.deck);return d?ltDeckBr(d):null}),bs=br.filter(Boolean).map(x=>x.b),spread=bs.length>=2?Math.max(...bs)-Math.min(...bs):0;
+ return`<h3 class="bh">Decks am Tisch</h3><p class="hint">Jeder spielt eins seiner eigenen Decks. Wählen oder 🎲 würfeln (lange nicht gespielte Decks kommen öfter dran). Decks pro Spieler über „Decks“ in der Spielerliste.</p><div id="ltpw">${P.map((x,k)=>{const b=br[k],D=ltDecks(x.name);return`<div class="ltpw"><b translate="no">${esc(x.name)}</b>${D.length?`<select data-pdk="${esc(x.name)}" aria-label="Deck für ${esc(x.name)}"><option value="">Kein Deck</option>${D.map(d=>`<option value="${esc(d.k)}"${x.deck===d.k?' selected':''}>${esc(d.n)}</option>`).join('')}</select><button class="ltsm" data-prnd="${esc(x.name)}" aria-label="Zufallsdeck für ${esc(x.name)}">🎲</button>`:`<button class="ltsm" data-dks="${esc(x.name)}" style="flex:1">+ Decks eintragen</button>`}<span class="ltbr${b?' b'+b.b:''}" title="${b?esc(BN[b.b][0]+', '+b.how):'Kein Deck oder Bracket unbekannt'}">${b?(b.est?'≈':'')+b.b:'–'}</span></div>`}).join('')}</div>
+${bs.length>=2?(spread>=2?`<p class="hint"><b class="xwarn">⚠ Großer Unterschied im Power-Level (Bracket ${Math.min(...bs)} bis ${Math.max(...bs)}). Vielleicht ein anderes Deck wählen.</b></p>`:`<p class="hint">✓ Die Decks passen vom Power-Level zusammen.</p>`):''}<p class="hint">Bracket 1–5: bei App-Decks Ziel aus dem Deckbuilder oder Ergebnis der Deck-Analyse (≈ = grob geschätzt), bei eigenen Einträgen die eigene Angabe.</p>`}
 function ltPowerBind(){const box=$('#ltpw');if(!box)return;
- const setD=(nm,id)=>{const L=ltPL(),x=L.find(y=>y.name===nm);if(!x)return;x.deck=id;const cm=Object.values(col).find(e=>e.fo===id&&e.b==='cmd');if(id&&cm&&cm.c.i&&!/^data:/.test(x.img||''))x.img=cm.c.i.replace('/normal/','/art_crop/');ltPLSet(L);renderGame()};
+ const setD=(nm,k)=>{const L=ltPL(),x=L.find(y=>y.name===nm);if(!x)return;x.deck=k;const d=ltDecks(nm).find(d=>d.k===k),im=d?ltDeckImg(d):'';if(im&&!/^data:/.test(x.img||''))x.img=im;ltPLSet(L);renderGame()};
  box.onchange=e=>{const s=e.target.closest('[data-pdk]');if(s)setD(s.dataset.pdk,s.value)};
- box.onclick=e=>{const b=e.target.closest('[data-prnd]');if(!b)return;const L=ltPL(),taken=new Set(L.filter(y=>y.name!==b.dataset.prnd&&ltSel().includes(y.name)&&y.deck).map(y=>y.deck)),cur=(L.find(y=>y.name===b.dataset.prnd)||{}).deck;if(cur)taken.add(cur);
-  const id=ltRandDeck(taken)||ltRandDeck(new Set());if(!id){alert('Keine Decks mit Karten vorhanden.');return}setD(b.dataset.prnd,id)}}
+ box.onclick=e=>{const m=e.target.closest('[data-dks]');if(m){ltDeckMan(m.dataset.dks);return}const b=e.target.closest('[data-prnd]');if(!b)return;const nm=b.dataset.prnd,d=ltRandDeck(nm,(ltProf(nm)||{}).deck);if(d)setD(nm,d.k)}}
 function ltStats(){const H=lsj('mtg-lthist',[]);if(!H.length)return'';const P=new Map(),D=new Map();
  for(const g of H)for(const x of g.p){const a=P.get(x.n)||{g:0,w:0,tt:0,tc:0};a.g++;if(x.n===g.w)a.w++;a.tt+=x.tt||0;a.tc+=x.tc||0;P.set(x.n,a);if(x.d){const b=D.get(x.d)||{g:0,w:0};b.g++;if(x.n===g.w)b.w++;D.set(x.d,b)}}
  const srt=M=>[...M].sort((a,b)=>b[1].w/b[1].g-a[1].w/a[1].g||b[1].g-a[1].g),pc=a=>Math.round(a.w/a.g*100)+' %';
@@ -2836,7 +2856,7 @@ $('#ltmm').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a
 function ltChoose(t,cb,on){const w=$('#ltws');w.innerHTML=`<b>${esc(t)}</b>${G.p.map((p,i)=>`<button data-w="${i}"><i class="ltdot" style="${bgi(p.img||solid(p.col))}"></i>${esc(p.name)}${on===i?' ✓':''}</button>`).join('')}<button data-w="-1">Abbrechen</button>`;w.hidden=false;
  w.onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;w.hidden=true;const i=+b.dataset.w;if(i>=0)cb(i)}}
 function ltRecord(w){if(!G)return;if(G.turn>=0)ltTurnEnd(true);const H=lsj('mtg-lthist',[]);if(G.rec)H.shift(); // nochmal eingetragen: letzten Eintrag ersetzen
- G.rec=1;ltSave();H.unshift({nt:(lsj('mtg-ltnight',null)||{}).t||0,t:Date.now(),dur:Date.now()-(G.t||Date.now()),w:G.p[w].name,p:G.p.map(p=>({n:p.name,d:p.deck&&ct[p.deck]?ct[p.deck].n:'',l:p.life,tt:p.tt||0,tc:p.tc||0}))});lss('mtg-lthist',H.slice(0,300))}
+ G.rec=1;ltSave();H.unshift({nt:(lsj('mtg-ltnight',null)||{}).t||0,t:Date.now(),dur:Date.now()-(G.t||Date.now()),w:G.p[w].name,p:G.p.map(p=>({n:p.name,d:ltDeckName(p.name,p.deck),l:p.life,tt:p.tt||0,tc:p.tc||0}))});lss('mtg-lthist',H.slice(0,300))}
 function ltOrder(){ // Spieler im Uhrzeigersinn um den Tisch, nach Lage der Felder auf dem Bildschirm
  const g=$('#ltg').getBoundingClientRect(),cx=g.left+g.width/2,cy=g.top+g.height/2;
  return[...document.querySelectorAll('#ltg .ltc')].map(c=>{const r=c.getBoundingClientRect();return{i:+c.dataset.i,a:Math.atan2(r.top+r.height/2-cy,r.left+r.width/2-cx)}}).sort((x,y)=>x.a-y.a).map(x=>x.i)}
@@ -2868,7 +2888,7 @@ function ltPlayer(i){const p=G.p[i],decks=Object.entries(ct).filter(([,o])=>o.k=
  $('#ltpb').innerHTML=`${(()=>{const L=ltPL().filter(x=>x.name!==p.name);return L.length?`<p class="hint">Gespeicherte Spieler</p><div class="bchips" id="ltpls">${L.map((x,k)=>`<button class="bchip ltplb" data-pl="${k}">${x.img?`<i class="ltdot" style="${bgi(x.img)}"></i>`:`<i class="ltdot" style="${bgi(solid(x.col))}"></i>`}${esc(x.name)}</button>`).join('')}</div>`:''})()}
 <label class="fld">Name<input id="ltname" value="${esc(p.name)}" maxlength="20"></label>
 <div class="ltcols">${LTC.map(c=>`<button class="ltcol${p.col===c?' on':''}" data-col="${c}" aria-label="Farbe"><img alt="" src="${solid(c)}"></button>`).join('')}</div>
-${decks.length?`<label class="fld">Deck (Commander-Bild als Hintergrund)<select id="ltdeck" class="sl"><option value="">Kein Deck</option>${decks.map(([id,o])=>`<option value="${id}"${p.deck===id?' selected':''}>${esc(o.n)}</option>`).join('')}</select></label>`:''}
+${(()=>{const D=ltDecks(p.name);return D.length?`<label class="fld">Deck von ${esc(p.name)}<select id="ltdeck" class="sl"><option value="">Kein Deck</option>${D.map(d=>`<option value="${esc(d.k)}"${p.deck===d.k?' selected':''}>${esc(d.n)}</option>`).join('')}</select></label>`:`<p class="hint">${esc(p.name)} hat noch keine Decks. Eintragen auf der Lifetracker-Startseite unter „Decks“.</p>`})()}
 <h3 class="sh">Bild</h3>${p.img?`<div class="ltcur"><img alt="" src="${esc(p.img)}"><button id="ltimgx">Bild entfernen</button></div>`:''}
 <div class="row"><label class="lb" for="ltup">Eigenes Bild hochladen</label><input type="file" id="ltup" accept="image/*" hidden></div><p class="hint">Oder ein Kartenbild suchen:</p>
 <form id="ltaf" class="srch"><input id="ltaq" type="search" placeholder="Karte suchen, z. B. Sol Ring" aria-label="Karte für das Bild suchen"><button class="pri">Suchen</button></form><div id="ltar" class="ltarts"></div>
@@ -2877,20 +2897,20 @@ ${decks.length?`<label class="fld">Deck (Commander-Bild als Hintergrund)<select 
  $('#ltp').showModal();
  $('#ltname').onchange=e=>{p.name=e.target.value.trim()||('Spieler '+(i+1));const k=ltPL().find(x=>x.name.toLowerCase()===p.name.toLowerCase());if(k&&!p.img){p.img=k.img;p.col=k.col;p.deck=k.deck}ltRemember(p);ltSave();ltDraw();$('#ltpt').textContent=p.name};
  if($('#ltpls'))$('#ltpls').onclick=e=>{const b=e.target.closest('[data-pl]');if(!b)return;const x=ltPL().filter(y=>y.name!==p.name)[+b.dataset.pl];Object.assign(p,{name:x.name,col:x.col,img:x.img,deck:x.deck});ltRemember(p);ltSave();ltDraw();ltPlayer(i)};
- $('#ltup').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{p.img=await ltImg(f);p.deck='';ltRemember(p);ltSave();ltDraw();ltPlayer(i)}catch(x){alert('Bild konnte nicht geladen werden.')}};
- if($('#ltimgx'))$('#ltimgx').onclick=()=>{p.img='';p.deck='';ltRemember(p);ltSave();ltDraw();ltPlayer(i)};
+ $('#ltup').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{p.img=await ltImg(f);ltRemember(p);ltSave();ltDraw();ltPlayer(i)}catch(x){alert('Bild konnte nicht geladen werden.')}};
+ if($('#ltimgx'))$('#ltimgx').onclick=()=>{p.img='';ltRemember(p);ltSave();ltDraw();ltPlayer(i)};
  $('#ltaf').onsubmit=async e=>{e.preventDefault();const q=$('#ltaq').value.trim();if(!q)return;$('#ltar').innerHTML='<p class="hint">Suche …</p>';
   const art=c=>(c.image_uris||((c.card_faces||[])[0]||{}).image_uris||{}).art_crop;let L=[];
   for(const u of[`!"${q}"`,q]){try{const r=await fetch('https://api.scryfall.com/cards/search?unique=art&order=released&q='+encodeURIComponent(u+' include:extras'));if(r.ok){L=(await r.json()).data||[];if(L.length)break}}catch(x){}}
   L=L.filter(art).slice(0,36);$('#ltar').innerHTML=L.length?L.map((c,k)=>`<button data-art="${k}" aria-label="${esc(c.name)} (${esc(c.set_name)})"><img alt="" loading="lazy" src="${esc(art(c))}"><small translate="no">${esc(c.set.toUpperCase())}</small></button>`).join(''):'<p class="hint">Keine Karte gefunden.</p>';
-  $('#ltar').onclick=ev=>{const b=ev.target.closest('[data-art]');if(!b)return;p.img=art(L[+b.dataset.art]);p.deck='';ltRemember(p);ltSave();ltDraw();ltPlayer(i)}};
+  $('#ltar').onclick=ev=>{const b=ev.target.closest('[data-art]');if(!b)return;p.img=art(L[+b.dataset.art]);ltRemember(p);ltSave();ltDraw();ltPlayer(i)}};
  $('#ltpb').onclick=e=>{const c=e.target.closest('[data-c]'),col=e.target.closest('[data-col]');
   if(col){p.col=col.dataset.col;ltRemember(p);ltSave();ltDraw();$('#ltpb').querySelectorAll('.ltcol').forEach(x=>x.classList.toggle('on',x===col));return}
   if(!c)return;const k=c.dataset.c,v=+c.dataset.v;
   if(k.startsWith('cd')){const j=+k.slice(2);if(p.cd[j]+v<0)return;p.cd[j]+=v;ltChange(i,-v)} // Commander-Schaden zieht auch Leben ab
   else{if(p[k]+v<0)return;p[k]+=v;ltSave()}
   c.parentElement.querySelector('b').textContent=k.startsWith('cd')?p.cd[+k.slice(2)]:p[k];ltDraw()};
- if($('#ltdeck'))$('#ltdeck').onchange=e=>{p.deck=e.target.value;const cm=Object.values(col).find(x=>x.fo===p.deck&&x.b==='cmd');p.img=cm&&cm.c.i?cm.c.i.replace('/normal/','/art_crop/'):'';ltRemember(p);ltSave();ltDraw();ltPlayer(i)}}
+ if($('#ltdeck'))$('#ltdeck').onchange=e=>{p.deck=e.target.value;const d=ltDecks(p.name).find(d=>d.k===p.deck),im=d?ltDeckImg(d):'';if(im)p.img=im;ltRemember(p);ltSave();ltDraw();ltPlayer(i)}}
 $('#ltpx').onclick=()=>$('#ltp').close();
 $('#lt').addEventListener('close',()=>{try{ltLock&&ltLock.release()}catch(e){}ltLock=null});
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&$('#lt').open&&!ltLock)try{ltLock=await navigator.wakeLock.request('screen')}catch(e){}});
