@@ -535,7 +535,7 @@ dialog.ana{width:min(560px,100vw)}
 .ltx{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:4px}.ltx em{font-style:normal;font-size:13px;font-weight:700;background:#0006;border-radius:999px;padding:2px 8px;border-left:4px solid var(--c,transparent)}
 .ltmore{position:absolute;right:8px;top:6px;z-index:3;background:#0005;border:0;color:#fff;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;font-size:20px}
 #ltmenu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:56px;height:56px;min-height:0;padding:0;border-radius:50%;background:#111;border:3px solid #000;color:#fff;display:flex;align-items:center;justify-content:center}#ltmenu svg{width:26px;height:26px}
-#ltmm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;display:flex;flex-direction:column;gap:6px;background:#161820;border:1px solid #333;border-radius:18px;padding:12px;width:min(78vw,280px)}#ltmm button{background:#23262f;color:#fff;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:600}#ltmm[hidden]{display:none}
+#ltmm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;display:flex;flex-direction:column;gap:6px;background:#161820;border:1px solid #333;border-radius:18px;padding:12px;width:min(78vw,280px)}#ltmm button{background:#23262f;color:#fff;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:600}#ltmm[hidden]{display:none}#ltr{position:absolute;inset:0}#lt.lrot #ltr{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--lr,-90deg))}#ltws .ltlays{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#ltws .ltlay{flex-direction:column;justify-content:center;gap:6px;padding:10px 6px;font-size:13px;line-height:1.2;text-align:center}#ltws .ltlay.on{outline:2px solid #7c5cff;background:#2d2a4a}#ltws .ltlay svg{width:46px;height:64px;display:block}#ltsw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;display:flex;align-items:center;gap:10px;background:#161820ee;border:1px solid #7c5cff;border-radius:999px;padding:8px 8px 8px 16px;font-size:14px;font-weight:600;white-space:nowrap}#ltsw[hidden]{display:none}#ltsw button{background:#7c5cff;color:#fff;border:0;border-radius:999px;padding:8px 14px;min-height:0;font-weight:700}#lt.swm #ltmenu{display:none}#lt.swm .ltc{cursor:pointer}#lt.swm .ltc:after{content:'';position:absolute;inset:0;border-radius:16px;border:3px dashed #fff6;pointer-events:none;z-index:4}#lt.swm .ltc.swp:after{border:5px solid #7c5cff;background:#7c5cff33}
 #ltws{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;display:flex;flex-direction:column;gap:6px;background:#161820;border:1px solid #333;border-radius:18px;padding:12px;width:min(78vw,280px)}#ltws[hidden]{display:none}#ltws b{text-align:center;padding:4px 0 6px}#ltws button{background:#23262f;color:#fff;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
 .ltc.turn{box-shadow:inset 0 0 0 4px #fff}.ltturn{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:4;display:flex;gap:6px;align-items:center}.ltturn span{background:#000a;color:#fff;border-radius:999px;padding:6px 10px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}.ltturn span.slow{background:#c62828}#lt .ltturn button{background:#fff;color:#111;border:0;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;min-height:0}
 .undob{background:#a99cff;color:#111;border:0;border-radius:999px;padding:8px 14px;font-weight:700;min-height:0}.undob{margin-top:8px}
@@ -608,9 +608,9 @@ dialog.ana{width:min(560px,100vw)}
 <dialog id="det"></dialog>
 <dialog id="ana" class="sheet ana"><div class="sp"><div class="shd"><h2>Deck-Analyse</h2><button id="anx">Schließen</button></div><div id="anb2" aria-live="polite"></div></div></dialog>
 
-<dialog id="lt" class="ltd0"><div id="ltg"></div><button id="ltmenu" aria-label="Spielmenü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
-<div id="ltmm" hidden><button data-a="pl">Spieler hinzufügen/entfernen</button><button data-a="first">Startspieler auslosen</button><button data-a="turn">Zug-Anzeige an/aus</button><button data-a="mon">👑 Monarch vergeben</button><button data-a="ini">🏰 Initiative vergeben</button><button data-a="win">🏆 Sieger eintragen</button><button data-a="d6">Würfel W6</button><button data-a="d20">Würfel W20</button><button data-a="coin">Münze werfen</button><button data-a="reset">Neues Spiel</button><button data-a="x">Beenden</button></div>
-<div id="ltws" hidden></div><div id="ltmsg" hidden></div></dialog>
+<dialog id="lt" class="ltd0"><div id="ltr"><div id="ltg"></div><button id="ltmenu" aria-label="Spielmenü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+<div id="ltmm" hidden><button data-a="pl">Spieler hinzufügen/entfernen</button><button data-a="lay">Anordnung</button><button data-a="swap">Plätze tauschen</button><button data-a="first">Startspieler auslosen</button><button data-a="turn">Zug-Anzeige an/aus</button><button data-a="mon">👑 Monarch vergeben</button><button data-a="ini">🏰 Initiative vergeben</button><button data-a="win">🏆 Sieger eintragen</button><button data-a="d6">Würfel W6</button><button data-a="d20">Würfel W20</button><button data-a="coin">Münze werfen</button><button data-a="reset">Neues Spiel</button><button data-a="x">Beenden</button></div>
+<div id="ltws" hidden></div><div id="ltmsg" hidden></div><div id="ltsw" hidden><span>Plätze tauschen: Spieler antippen</span><button id="ltswx">Fertig</button></div></div></dialog>
 <dialog id="ltp" class="sheet"><div class="sp"><div class="shd"><h2 id="ltpt"></h2><button id="ltpx">Fertig</button></div><div id="ltpb"></div></div></dialog>
 <dialog id="xd" class="sheet"><div class="sp"><div class="shd"><h2 id="xdt"></h2><button id="xdx">Schließen</button></div><div id="xdb"></div></div></dialog>
 <dialog id="set" class="sheet"><div class="sp">
@@ -2798,7 +2798,7 @@ const ltSort=L=>L.sort((x,y)=>x.name.localeCompare(y.name,'de',{sensitivity:'bas
 const ltPL=()=>ltSort(lsj('mtg-ltpl',[])); // Spielerliste immer alphabetisch
 function ltRemember(p){if(!p.name||/^Spieler \d+$/.test(p.name))return;const L=ltPL(),k=L.findIndex(y=>y.name.toLowerCase()===p.name.toLowerCase()),x={...(k>=0?L[k]:{}),name:p.name,col:p.col,img:p.img||'',deck:p.deck||''};if(k>=0)L[k]=x;else L.push(x);ltPLSet(L)} // Name, Farbe und Artwork bleiben gespeichert
 function ltMk(x,i,n,life){return{name:(x&&x.name)||'Spieler '+(i+1),col:(x&&x.col)||LTC[i%LTC.length],img:(x&&x.img)||'',deck:(x&&x.deck)||'',life,poison:0,energy:0,exp:0,tax:0,cd:Array(n).fill(0)}}
-function ltNew(n,life,list){const old=list||(G&&G.p)||ltPL();if(list)n=list.length;for(const k in ltPage)delete ltPage[k];G={n,life,t:Date.now(),first:-1,p:Array.from({length:n},(_,i)=>ltMk(old[i],i,n,life))};ltSave()}
+function ltNew(n,life,list){const old=list||(G&&G.p)||ltPL();if(list)n=list.length;for(const k in ltPage)delete ltPage[k];G={n,life,t:Date.now(),first:-1,lay:(G&&G.lay)||{},p:Array.from({length:n},(_,i)=>ltMk(old[i],i,n,life))};ltSave()}
 const ltSel=()=>lsj('mtg-ltsel',[]),ltSelSet=v=>lss('mtg-ltsel',v);
 // Eigenes Bild verkleinern (spart Speicher), als Daten-URL speichern
 function ltFocus(im){ // eigene Bilder: einfarbige Ränder abschneiden (Anzeige zeigt das Bild ganz, siehe .ltbg.fit)
@@ -2966,12 +2966,41 @@ function ltStats(){const H=lsj('mtg-lthist',[]);if(!H.length)return'';const P=ne
 ${D.size?`<h4>Siegquote Decks</h4><ul class="ltsl">${srt(D).map(([n,a])=>`<li><span translate="no">${esc(n)}</span><small>${a.w}/${a.g}</small><b>${pc(a)}</b></li>`).join('')}</ul>`:''}
 <h4>Letzte Spiele</h4><ul class="ltsl" id="ltsth">${H.slice(0,15).map((g,k)=>{const wd=(g.p.find(x=>x.n===g.w)||{}).d;return`<li><span>🏆 <b translate="no">${esc(g.w)}</b>${wd?` <small translate="no">(${esc(wd)})</small>`:''}<br><small>${new Date(g.t).toLocaleDateString(ui)} · ${Math.max(1,Math.round(g.dur/60000))} min · ${g.p.map(x=>esc(x.n)).join(', ')}</small></span><button class="ltsm" data-hdel="${k}" aria-label="Spiel löschen">✕</button></li>`}).join('')}</ul></details>`}
 // Sitzordnung: wer wohin schaut (Grad), damit jeder seine Zahl richtig herum sieht
-function ltSeats(n){const S={2:[[180,'1/3'],[0,'1/3']],3:[[180,'1/3'],[90,''],[270,'']],4:[[90,''],[270,''],[90,''],[270,'']],5:[[180,'1/3'],[90,''],[270,''],[90,''],[270,'']],6:[[90,''],[270,''],[90,''],[270,''],[90,''],[270,'']]};return S[n]||S[4]}
-async function ltOpen(){const d=$('#lt');d.showModal();ltDraw();try{if(d.requestFullscreen)await d.requestFullscreen().catch(()=>{})}catch(e){}
+// Feste Sitzanordnungen: Raster R×C (Hochformat), je Platz [Zeile, Spalte, Zeilen, Spalten, Drehung]; 0 = sitzt unten, 180 = oben, 90 = links, 270 = rechts
+const LTL={
+ 2:[{id:'2a',nm:'Gegenüber',R:2,C:1,s:[[1,1,1,1,180],[2,1,1,1,0]]},{id:'2b',nm:'Links und rechts',R:1,C:2,s:[[1,1,1,1,90],[1,2,1,1,270]]}],
+ 3:[{id:'3a',nm:'1 oben, 2 seitlich',R:2,C:2,s:[[1,1,1,2,180],[2,1,1,1,90],[2,2,1,1,270]]},{id:'3b',nm:'2 oben, 1 unten',R:2,C:2,s:[[1,1,1,1,180],[1,2,1,1,180],[2,1,1,2,0]]},{id:'3c',nm:'1 oben, 2 unten',R:2,C:2,s:[[1,1,1,2,180],[2,1,1,1,0],[2,2,1,1,0]]},{id:'3d',nm:'1 links, 2 rechts',R:2,C:2,s:[[1,1,2,1,90],[1,2,1,1,270],[2,2,1,1,270]]}],
+ 4:[{id:'4a',nm:'2×2',R:2,C:2,s:[[1,1,1,1,90],[1,2,1,1,270],[2,1,1,1,90],[2,2,1,1,270]]},{id:'4b',nm:'1–2–1',R:3,C:2,s:[[1,1,1,2,180],[2,1,1,1,90],[2,2,1,1,270],[3,1,1,2,0]]},{id:'4c',nm:'3 + 1',R:3,C:2,s:[[1,1,1,1,90],[2,1,1,1,90],[3,1,1,1,90],[1,2,3,1,270]]},{id:'4d',nm:'2 oben, 2 unten',R:2,C:2,s:[[1,1,1,1,180],[1,2,1,1,180],[2,1,1,1,0],[2,2,1,1,0]]}],
+ 5:[{id:'5a',nm:'1 oben, 4 seitlich',R:3,C:2,s:[[1,1,1,2,180],[2,1,1,1,90],[2,2,1,1,270],[3,1,1,1,90],[3,2,1,1,270]]},{id:'5b',nm:'4 seitlich, 1 unten',R:3,C:2,s:[[1,1,1,1,90],[1,2,1,1,270],[2,1,1,1,90],[2,2,1,1,270],[3,1,1,2,0]]},{id:'5c',nm:'3 + 2',R:6,C:2,s:[[1,1,2,1,90],[3,1,2,1,90],[5,1,2,1,90],[1,2,3,1,270],[4,2,3,1,270]]},{id:'5d',nm:'2 oben, 3 unten',R:2,C:6,s:[[1,1,1,3,180],[1,4,1,3,180],[2,1,1,2,0],[2,3,1,2,0],[2,5,1,2,0]]}],
+ 6:[{id:'6a',nm:'3×2 seitlich',R:3,C:2,s:[[1,1,1,1,90],[1,2,1,1,270],[2,1,1,1,90],[2,2,1,1,270],[3,1,1,1,90],[3,2,1,1,270]]},{id:'6b',nm:'1–4–1',R:4,C:2,s:[[1,1,1,2,180],[2,1,1,1,90],[2,2,1,1,270],[3,1,1,1,90],[3,2,1,1,270],[4,1,1,2,0]]},{id:'6c',nm:'3 oben, 3 unten',R:2,C:3,s:[[1,1,1,1,180],[1,2,1,1,180],[1,3,1,1,180],[2,1,1,1,0],[2,2,1,1,0],[2,3,1,1,0]]}]};
+function ltLay(n){const L=LTL[n]||LTL[4],id=G&&G.lay&&G.lay[n];return L.find(x=>x.id===id)||L[0]}
+function ltSeats(n){return ltLay(n).s.map(([r,c,rs,cs,rot])=>[rot,`grid-area:${r} / ${c} / span ${rs} / span ${cs}`])}
+function ltLaySvg(l){const W=46,H=64,g=2,cw=(W-g)/l.C,rh=(H-g)/l.R; // Vorschau: Felder, der Balken zeigt, wo der Spieler sitzt
+ return`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${l.s.map(([r,c,rs,cs,rot])=>{const x=g+(c-1)*cw,y=g+(r-1)*rh,w=cs*cw-g,h=rs*rh-g,b=3.5,bar=rot===0?[x,y+h-b,w,b]:rot===180?[x,y,w,b]:rot===90?[x,y,b,h]:[x+w-b,y,b,h];
+  return`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#ffffff2a" stroke="#ffffff66"/><rect x="${bar[0]}" y="${bar[1]}" width="${bar[2]}" height="${bar[3]}" rx="1.5" fill="#7c5cff"/>`}).join('')}</svg>`}
+function ltLayPick(){const w=$('#ltws'),cur=ltLay(G.n).id;
+ w.innerHTML=`<b>Anordnung · ${G.n} Spieler</b><div class="ltlays">${(LTL[G.n]||[]).map(l=>`<button class="ltlay${l.id===cur?' on':''}" data-l="${l.id}">${ltLaySvg(l)}<span>${esc(l.nm)}</span></button>`).join('')}</div><button data-l="">Schließen</button>`;w.hidden=false;
+ w.onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;w.hidden=true;if(b.dataset.l){G.lay=G.lay||{};G.lay[G.n]=b.dataset.l;ltSave();ltDraw()}}}
+// Plätze tauschen: zwei Spieler antippen, alles wandert mit
+let ltSw=null;
+function ltSwMode(on){ltSw=on?{a:-1}:null;$('#lt').classList.toggle('swm',!!on);$('#ltsw').hidden=!on;document.querySelectorAll('#ltg .ltc.swp').forEach(c=>c.classList.remove('swp'))}
+function ltSwTap(i){if(ltSw.a<0){ltSw.a=i;document.querySelector(`#ltg .ltc[data-i="${i}"]`).classList.add('swp');return}
+ if(ltSw.a===i){ltSwMode(false);return}const a=ltSw.a;ltSw.a=-1;ltSwap(a,i);ltSwMode(true)}
+function ltSwap(a,b){if(a===b)return;[G.p[a],G.p[b]]=[G.p[b],G.p[a]];G.p.forEach(p=>{[p.cd[a],p.cd[b]]=[p.cd[b],p.cd[a]]});const m=x=>x===a?b:x===b?a:x;
+ for(const k of['mon','ini','turn','first','t0'])if(typeof G[k]==='number')G[k]=m(G[k]);const pa=ltPage[a],pb=ltPage[b];delete ltPage[a];delete ltPage[b];if(pb!==undefined)ltPage[a]=pb;if(pa!==undefined)ltPage[b]=pa;
+ const da=ltDelta[a],db=ltDelta[b];ltDelta[a]=db;ltDelta[b]=da;if(!ltDelta[a])delete ltDelta[a];if(!ltDelta[b])delete ltDelta[b];ltSave();ltDraw();try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}}
+// Handydrehung: Layout bleibt im Hochformat (Sperre im Vollbild, sonst per CSS gedreht)
+let ltRA=0;
+function ltOrient(){const d=$('#lt');if(!d||!d.open)return;const r=$('#ltr'),land=innerWidth>innerHeight&&matchMedia('(pointer:coarse)').matches;d.classList.toggle('lrot',land);
+ if(land){const a=screen.orientation&&typeof screen.orientation.angle==='number'?screen.orientation.angle:(window.orientation||90);ltRA=(a===270||a===-90)?90:-90;r.style.width=innerHeight+'px';r.style.height=innerWidth+'px';r.style.setProperty('--lr',ltRA+'deg')}
+ else{ltRA=0;r.style.width=r.style.height=''}
+ requestAnimationFrame(ltFit)}
+async function ltOpen(){const d=$('#lt');d.showModal();ltSwMode(false);ltDraw();ltOrient();try{if(d.requestFullscreen)await d.requestFullscreen().catch(()=>{})}catch(e){}
+ try{await screen.orientation.lock('portrait')}catch(e){}ltOrient();
  try{ltLock=await navigator.wakeLock.request('screen')}catch(e){ltLock=null}} // Bildschirm bleibt an
-function ltClose(){try{ltLock&&ltLock.release()}catch(e){}ltLock=null;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}$('#lt').close();render()}
+function ltClose(){ltSwMode(false);try{screen.orientation.unlock()}catch(e){}try{ltLock&&ltLock.release()}catch(e){}ltLock=null;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}$('#lt').close();render()}
 function ltDraw(){const n=G.n,S=ltSeats(n),rows=n===2?2:Math.ceil(n/2)+(n%2?0:0);
- $('#ltg').style.gridTemplateRows=n===2?'1fr 1fr':`repeat(${n%2?Math.floor(n/2)+1:n/2},1fr)`;
+ const L=ltLay(n);$('#ltg').style.gridTemplateRows=`repeat(${L.R},1fr)`;$('#ltg').style.gridTemplateColumns=`repeat(${L.C},1fr)`;
  $('#ltg').innerHTML=G.p.map((p,i)=>ltCard(p,i,S[i])).join('');
  requestAnimationFrame(ltFit)}
 const ltPage={}; // welche Seite pro Spieler offen ist: 0 Leben, 1 Commander-Schaden, 2 Zähler
@@ -2982,7 +3011,7 @@ function ltCard(p,i,seat){const[r,span]=seat||ltSeats(G.n)[i],lost=p.life<=0||p.
  const opp=G.p.map((q,j)=>j===i?'':ltTile('cd'+j,q.name,p.cd[j],ltBgOf(q),p.cd[j]>=21)).filter(Boolean);
  const dark='background:#ffffff14';
  const ctr=[ltTile('poison','☠ Gift',p.poison,dark,p.poison>=10),ltTile('energy','⚡ Energie',p.energy,dark),ltTile('exp','★ Erfahrung',p.exp,dark),ltTile('tax','Commander-Steuer',p.tax,dark)];
- return`<div class="ltc${lost?' lost':''}${G.first===i?' first':''}${G.turn===i?' turn':''}" style="${span?'grid-column:'+span:''}" data-i="${i}"><div class="lti" data-r="${r}" style="--rot:${r}deg">
+ return`<div class="ltc${lost?' lost':''}${G.first===i?' first':''}${G.turn===i?' turn':''}" style="${span||''}" data-i="${i}"><div class="lti" data-r="${r}" style="--rot:${r}deg">
   ${/^data:image\/(jpeg|png|webp)/.test(p.img||'')?`<div class="ltbg fit" style="--im:url(&quot;${p.img}&quot;)"></div>`:`<div class="ltbg" style="${ltBgOf(p)}"></div>`}
   <div class="ltpg" style="transform:translateX(${-pg*100}%)">
   <div class="ltpage lf"><button class="ltm" data-d="-1" aria-label="Leben minus">−</button><button class="ltp" data-d="1" aria-label="Leben plus">+</button>
@@ -3001,14 +3030,14 @@ function ltCtr(i,k,v){const p=G.p[i];
  else{if(p[k]+v<0)return;p[k]+=v;ltSave();ltRef(i);ltOut(i)}
  try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
 function ltFit(){document.querySelectorAll('#ltg .ltc').forEach(c=>{const i=c.firstElementChild,r=+i.dataset.r,w=c.clientWidth,h=c.clientHeight,sw=r%180!==0;i.style.width=(sw?h:w)+'px';i.style.height=(sw?w:h)+'px'})}
-addEventListener('resize',()=>{if($('#lt')&&$('#lt').open)ltFit()});
+addEventListener('resize',()=>{if($('#lt')&&$('#lt').open)ltOrient()});try{screen.orientation.addEventListener('change',()=>setTimeout(ltOrient,50))}catch(e){}
 const ltDelta={};
 function ltChange(i,d){const p=G.p[i];p.life+=d;ltSave();const c=document.querySelector(`#ltg .ltc[data-i="${i}"]`);if(!c)return;c.querySelector('.ltv b').textContent=p.life;
  c.classList.toggle('lost',p.life<=0||p.poison>=10||p.cd.some(x=>x>=21));ltOut(i);
  const k=ltDelta[i]||{v:0,t:0};k.v+=d;clearTimeout(k.t);const el=$('#ltd'+i);el.textContent=(k.v>0?'+':'')+k.v;el.classList.add('on');k.t=setTimeout(()=>{el.classList.remove('on');k.v=0},1600);ltDelta[i]=k;try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
 // Tippen und gedrückt halten
-$('#ltg').addEventListener('pointerdown',e=>{const c=e.target.closest('.ltc');if(!c||e.target.closest('.ltmore,.ltturn'))return;e.preventDefault();
- const i=+c.dataset.i,lti=c.firstElementChild,r=+lti.dataset.r*Math.PI/180,g=lti.querySelector('.ltpg'),W=lti.offsetWidth||1,pg=ltPage[i]||0;
+$('#ltg').addEventListener('pointerdown',e=>{const c=e.target.closest('.ltc');if(ltSw){e.preventDefault();return}if(!c||e.target.closest('.ltmore,.ltturn'))return;e.preventDefault();
+ const i=+c.dataset.i,lti=c.firstElementChild,r=(+lti.dataset.r+ltRA)*Math.PI/180,g=lti.querySelector('.ltpg'),W=lti.offsetWidth||1,pg=ltPage[i]||0;
  const b=e.target.closest('[data-d],[data-c]'),st={x:e.clientX,y:e.clientY,drag:false,big:false,t:0,lx:0};
  if(b&&b.dataset.d)st.t=setTimeout(function rep(){st.big=true;ltChange(i,+b.dataset.d*10);st.t=setTimeout(rep,600)},500);
  const mv=ev=>{const dx=ev.clientX-st.x,dy=ev.clientY-st.y,lx=dx*Math.cos(r)+dy*Math.sin(r),ly=-dx*Math.sin(r)+dy*Math.cos(r);
@@ -3019,11 +3048,14 @@ $('#ltg').addEventListener('pointerdown',e=>{const c=e.target.closest('.ltc');if
   if(ev.type==='pointercancel'||!b)return;
   if(b.dataset.d){if(!st.big)ltChange(i,+b.dataset.d)}else ltCtr(i,b.dataset.c,+b.dataset.v)};
  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
-$('#ltg').addEventListener('click',e=>{if(e.target.closest('[data-next]')){ltNext();return}const o=e.target.closest('[data-o]');if(o)ltPlayer(+o.dataset.o)});
+$('#ltg').addEventListener('click',e=>{if(ltSw){const c=e.target.closest('.ltc');if(c)ltSwTap(+c.dataset.i);return}if(e.target.closest('[data-next]')){ltNext();return}const o=e.target.closest('[data-o]');if(o)ltPlayer(+o.dataset.o)});
+$('#ltswx').onclick=()=>ltSwMode(false);
 $('#ltmenu').onclick=()=>{const m=$('#ltmm');m.hidden=!m.hidden};
 $('#ltmm').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;$('#ltmm').hidden=true;
  if(a==='x')ltClose();
  if(a==='pl')ltManage();
+ if(a==='lay')ltLayPick();
+ if(a==='swap')ltSwMode(!ltSw);
  if(a==='reset'&&confirm('Leben und Zähler aller Spieler zurücksetzen?')){ltNew(G.n,G.life,G.p);ltDraw()}
  if(a==='first'){G.first=Math.random()*G.n|0;ltSave();ltDraw();ltMsg(`${G.p[G.first].name} beginnt!`)}
  if(a==='coin')ltMsg(Math.random()<.5?'Kopf':'Zahl');
